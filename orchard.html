@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محطات البستان | رحلة في بستان الضاد</title>
+  <meta name="description" content="ستّ محطات عربية تفاعلية للصف الخامس الأساسي في فلسطين، من وحدة عظمة الخالق.">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/journey.css">
+  <link rel="stylesheet" href="css/welcome.css">
+  <link rel="icon" href="assets/images/identity/book-tree-logo.webp">
+
+  <script type="module" src="js/home.js"></script>
+<link rel="stylesheet" href="css/settings.css">
+<script type="module" src="js/settings.js"></script>
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/orchard-design.css">
+<link rel="stylesheet" href="css/bustan.css">
+</head>
+<body>
+<a class="skip" href="#main">تَخَطَّ إِلَى الْمُحْتَوَى</a>
+<header class="site-header dashboard-header"><div class="wrap header-row">
+    <a class="brand" href="./"><img src="assets/images/identity/book-tree-logo.webp" alt="" width="36" height="36">بستان الضاد</a>
+    <nav aria-label="التنقل الرئيسي">
+      <a href="./">الغلاف</a><a href="orchard.html" aria-current="page">المحطات</a>
+      <a href="sections.html#games">ساحة الألعاب</a><a href="sections.html#achievements">إنجازي</a>
+    </nav>
+    <button id="mute" class="quiet" type="button" aria-label="كتم الصوت" aria-pressed="false">الصوت</button>
+    <button class="quiet" type="button" data-settings aria-haspopup="dialog">الإعدادات</button>
+  </div></header>
+<main id="main" tabindex="-1">
+  <section class="orchard" id="orchard" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h1 id="map-title">محطات البستان</h1>
+        <div class="orchard-score"><span>النجوم <strong id="dashboard-stars">٠</strong></span><span>النقاط <strong id="dashboard-points">٠</strong></span><span>الإتقان <strong id="dashboard-percent">٠٪</strong></span></div>
+      </div>
+      <nav class="actions orchard-actions" aria-label="مراحل رحلتك">
+        <a class="button" href="sections.html#diagnostic">اكتشف قدراتك</a>
+        <a class="button secondary" id="continue" href="#orchard" hidden>تابع رحلتك</a>
+        <a class="button secondary" href="sections.html#story">حكاية البستان</a>
+        <a class="button secondary" href="sections.html#assessment">التقويم البعدي</a>
+      </nav>
+      <div class="orchard-layout">
+      <ol id="station-cards" class="station-cards" aria-label="المحطات الست"></ol>
+      <details class="garden-map">
+        <summary>خريطة البستان المصوّرة</summary>
+        <nav class="trail" aria-label="مَحَطَّاتُ الْبُسْتَانِ">
+        <ol>
+        <li style="--x:79%; --y:79%">
+          <a href="sections.html#listening">
+            <img src="assets/images/stations/listening-tree.webp" alt="" loading="lazy">
+            <span><b>١</b>شجرة العطاء</span>
+          </a>
+        </li>
+        <li style="--x:25%; --y:73%">
+          <a href="sections.html#reading">
+            <img src="assets/images/stations/reading-tree.webp" alt="" loading="lazy">
+            <span><b>٢</b>شجرة النعم</span>
+          </a>
+        </li>
+        <li style="--x:27%; --y:52%">
+          <a href="sections.html#grammar">
+            <img src="assets/images/stations/grammar-tree.webp" alt="" loading="lazy">
+            <span><b>٣</b>شجرة الكلمات</span>
+          </a>
+        </li>
+        <li style="--x:73%; --y:42%">
+          <a href="sections.html#spelling">
+            <img src="assets/images/stations/spelling-tree.webp" alt="" loading="lazy">
+            <span><b>٤</b>شجرة الشمس والقمر</span>
+          </a>
+        </li>
+        <li style="--x:30%; --y:33%">
+          <a href="sections.html#handwriting">
+            <img src="assets/images/stations/handwriting-tree.webp" alt="" loading="lazy">
+            <span><b>٥</b>شجرة الحروف</span>
+          </a>
+        </li>
+        <li style="--x:56%; --y:17%">
+          <a href="sections.html#expression">
+            <img src="assets/images/stations/expression-tree.webp" alt="" loading="lazy">
+            <span><b>٦</b>شجرة الإبداع</span>
+          </a>
+        </li>
+        </ol>
+        </nav>
+      </details>
+      </div>
+    </div>
+  </section>
+  <details class="wrap dashboard-goals" id="goals">
+    <summary>ماذا سأتعلم؟</summary>
+    <ol id="goal-cards" class="goal-cards"></ol>
+  </details>
+</main>
+<footer class="site-footer"><div class="wrap footer-row"><span>رِحْلَةٌ فِي بُسْتَانِ الضَّادِ</span><a href="teacher-guide.html">دليل المعلم</a><a href="about.html">عن المشروع</a><a href="references.html">المراجع والمصادر</a><a href="sections.html#assessment">التقويم البعدي</a><a href="sections.html#results">تقرير الأداء</a></div></footer>
+</body>
+</html>

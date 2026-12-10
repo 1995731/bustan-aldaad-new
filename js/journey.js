@@ -8,7 +8,7 @@ import { questionsFor, handwritingTasks, listeningClip } from "../content/assess
 import { remedies } from "./guide.js";
 
 const main = document.querySelector("#main");
-const home = "./#orchard";
+const home = "orchard.html#orchard";
 const keys = Object.keys(trees);
 const screen = id => "sections.html#" + id;
 const fruitArt = id => img("rewards/" + id + ".webp", skills[id].fruit, "fruit");

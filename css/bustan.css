@@ -94,7 +94,7 @@
   .journey-strip small { color:var(--muted); }
   #orchard { background:var(--sage); padding-block:clamp(1.65rem,4vw,3.25rem); }
   #orchard .section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.65rem; margin-block:0 .8rem; }
-  #orchard .section-head h2 { font-size:clamp(2.05rem,5.1vw,3.3rem); }
+  #orchard .section-head h1 { font-size:clamp(2.05rem,5.1vw,3.3rem); }
   .orchard-score { display:flex; flex-wrap:wrap; gap:.35rem; }
   .orchard-score span { display:flex; gap:.4rem; align-items:center; padding:.25rem .8rem; background:var(--white); border-radius:99px; color:var(--muted); font-size:.88rem; }
   .orchard-score strong { color:var(--green); }

@@ -75,9 +75,25 @@ async function run() {
     }
 
     await open("");
+    await page.locator(".welcome-art").evaluate(async image=>await image.decode());
+    assert.deepEqual(await page.locator(".welcome-art").evaluate(image=>[image.naturalWidth,image.naturalHeight]),[1751,2336]);
+    assert.equal(await page.locator(".station-link").count(),0);
+    await page.getByRole("link",{name:"دليل المعلم"}).click();
+    await page.waitForURL("**/teacher-guide.html");
+    await page.goBack();
+    await page.locator("[data-settings]").click();
+    await page.getByLabel("داكن",{exact:true}).check();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+    await page.getByLabel("فاتح",{exact:true}).check();
+    await page.getByRole("button",{name:"تم",exact:true}).click();
+    await page.locator("#learner-name").fill("قارئ الضاد");
+    await page.locator("#start-journey").click();
+    await page.waitForURL("**/orchard.html");
     await page.locator(".station-link").first().waitFor();
     assert.equal(await page.locator(".station-link").count(),6);
     assert.equal(await page.locator(".trail a[data-growth]").count(),6);
+    assert.match(await page.locator(".map-greeting").innerText(),/قارئ الضاد/);
+    assert.equal((await saved()).profile.name,"قارئ الضاد");
     const {forms,games,bookCloze} = await page.evaluate(async()=>{
       const assessment = await import("./content/assessment.js");
       const activities = await import("./content/activities.js");
@@ -86,13 +102,7 @@ async function run() {
     await page.locator("#mute").click();
     assert.equal(await page.locator("#mute").getAttribute("aria-pressed"),"true");
     await page.locator("#mute").click();
-    await page.locator("[data-settings]").click();
-    await page.getByLabel("داكن",{exact:true}).check();
-    assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
-    await page.getByLabel("فاتح",{exact:true}).check();
-    await page.getByRole("button",{name:"تم",exact:true}).click();
-    await page.locator("#learner-name").fill("قارئ الضاد");
-    await page.locator("#start-story").click();
+    await page.getByRole("link",{name:"حكاية البستان"}).click();
     await page.getByRole("button",{name:"تابع الحكاية"}).click();
     await page.getByRole("link",{name:"تخطّ الحكاية"}).click();
     await position(0).getByRole("button").click();
@@ -247,7 +257,7 @@ async function run() {
     assert.ok(media.every(n=>Number.isFinite(n) && n>0));
     for (const width of [320,390,768,1280]) {
       await page.setViewportSize({width,height:880});
-      for (const path of ["","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
+      for (const path of ["","orchard.html","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
         assert.equal((await open(path))?.status() ?? 200,200);
         await page.locator("h1").waitFor();
         assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
@@ -255,7 +265,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: all pre/post/formative activities, 18 station routes, mastery recovery, 16 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, 16 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

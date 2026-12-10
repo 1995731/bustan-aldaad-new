@@ -1,9 +1,9 @@
 import { trees } from "../content/project.js";
 import { skills } from "../content/activities.js";
-import { state, save, growth, medals, stars, points, arabic } from "./progress.js";
+import { state, growth, medals, stars, points, arabic } from "./progress.js";
 import { node, img, player, stopAudio, hasNewAudio, rafiq, link, paragraph } from "./widgets.js";
 
-document.querySelector(".hero-actions").after(node("details",{class:"hero-welcome"},
+document.querySelector("#goals").after(node("details",{class:"wrap dashboard-goals"},
   node("summary",{},"استمع إلى الترحيب"),player("welcome")));
 const illustratedMap = document.querySelector(".garden-map");
 illustratedMap.open = matchMedia("(min-width: 1050px)").matches;
@@ -12,7 +12,7 @@ if (hasNewAudio("map")) illustratedMap.append(node("details",{class:"map-audio"}
 const map = document.querySelector("#orchard .wrap");
 if (state.profile?.name) {
   const avatar = Object.hasOwn(skills,state.profile.avatar) ? state.profile.avatar : "reading";
-  map.querySelector(".section-head h2").after(node("p",{class:"map-greeting"},img("stations/"+avatar+"-tree.webp"),
+  map.querySelector(".section-head h1").after(node("p",{class:"map-greeting"},img("stations/"+avatar+"-tree.webp"),
     "أَهْلًا بِكَ، ",node("bdi",{},state.profile.name)));
 }
 const cards = document.querySelector("#station-cards");
@@ -65,27 +65,6 @@ document.querySelector("#dashboard-points").textContent = arabic(points());
 const resume = document.querySelector("#continue");
 resume.hidden = !state.current;
 if (state.current) resume.href = "sections.html#" + state.current;
-const form = document.querySelector("#welcome-form");
-const nameField = document.querySelector("#learner-name");
-nameField.value = state.profile?.name ?? "";
-const gate = document.querySelector(".gate-transition");
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!gate.hidden) return;
-  const name = nameField.value.trim();
-  if (name || state.profile) {
-    state.profile = { ...state.profile, name };
-    save();
-  }
-  stopAudio();
-  if (!state.reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches && gate.animate) {
-    gate.hidden = false;
-    await Promise.all(Array.from(gate.querySelectorAll("i"), (door,i) =>
-      door.animate([{transform:"translateX(0)"},{transform:`translateX(${i ? 104 : -104}%)`}],
-        {duration:510,easing:"ease-in-out",fill:"forwards"}).finished.catch(() => {})));
-  }
-  location.assign(form.action);
-});
 window.addEventListener("hashchange", () => stopAudio());
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 
