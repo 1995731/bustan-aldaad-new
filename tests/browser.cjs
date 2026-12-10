@@ -1,0 +1,261 @@
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+
+const base = process.env.BUSTAN_TEST_URL || "http://127.0.0.1:3030/";
+const skillIds = ["listening","reading","grammar","spelling","handwriting","expression"];
+const storageKey = "bustan-progress-v1";
+
+async function run() {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || "/usr/bin/chromium",args:["--no-sandbox"]});
+  try {
+    const context = await browser.newContext({acceptDownloads:true,viewport:{width:1280,height:900},reducedMotion:"reduce"});
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror",error=>errors.push(error.message));
+    const open = path => page.goto(base+path);
+    const saved = () => page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
+    const quiz = page.locator(".quiz");
+    const next = () => quiz.locator(":scope > .actions button").last().click();
+    const position = i => page.locator(".assessment-menu > li").nth(i);
+    const finish = () => quiz.getByRole("button",{name:"تَسْلِيمُ الْإِجَابَاتِ"}).click();
+    const chooseStep = async index => {
+      const details = page.locator(".lesson-steps");
+      await details.evaluate(element=>{element.open=true;});
+      await details.locator(".steps button").nth(index).click();
+    };
+
+    async function playToEnd(locator) {
+      await locator.evaluate(async audio => {
+        await audio.play();
+        if (!Number.isFinite(audio.duration) || !(audio.duration>0)) throw new Error("Audio has no duration");
+        audio.pause();
+        // Trigger the completion transition after real playback without waiting through every clip.
+        audio.dispatchEvent(new Event("ended"));
+      });
+    }
+
+    async function answer(item, correct=true) {
+      if (item.audio) await playToEnd(quiz.locator(":scope > .voice-panel audio").last());
+      if (item.type === "choice") {
+        const target = quiz.locator(".target");
+        const control = item.correct + Number(!correct);
+        const index = control % item.answers.length;
+        if (await target.count()) await target.nth(index).click();
+        else await quiz.locator('input[type="radio"]').nth(index).check();
+      }
+      if (item.type === "fill") await quiz.locator('input[type="text"]').fill(correct ? item.correct[0] : "جواب مختلف");
+      if (item.type === "match") {
+        for (const [i,pair] of item.pairs.entries()) await quiz.locator("select").nth(i).selectOption(pair[1]);
+      }
+      if (item.type === "order") {
+        for (const i of correct ? item.correct : [...item.correct].reverse()) await quiz.locator(".choices button").nth(i).click();
+      }
+    }
+
+    async function formal(items, pass = items.length) {
+      for (const [i,item] of items.entries()) {
+        await answer(item,i<pass);
+        await next();
+      }
+      await finish();
+    }
+
+    async function rateHandwriting(required, pass = required) {
+      const rubric = page.locator(".rubric");
+      assert.equal(await rubric.locator("fieldset").count(),required);
+      for (let i=0;i<required;i++) await rubric.locator("select[name^='task-']").nth(i).selectOption(i<pass ? "1" : "0");
+      await rubric.locator("input[type=checkbox]").check();
+      await rubric.getByRole("button",{name:"احفظ تقدير المعلم"}).click();
+    }
+    async function ratePerformance() {
+      const rubric=page.locator(".rubric");
+      for (const select of await rubric.locator("select").all()) await select.selectOption("3");
+      await rubric.locator("input[type=checkbox]").check();
+      await rubric.getByRole("button",{name:"حِفْظُ تَقْوِيمِ الْمُعَلِّمِ"}).click();
+    }
+
+    await open("");
+    await page.locator(".station-link").first().waitFor();
+    assert.equal(await page.locator(".station-link").count(),6);
+    assert.equal(await page.locator(".trail a[data-growth]").count(),6);
+    const {forms,games,bookCloze} = await page.evaluate(async()=>{
+      const assessment = await import("./content/assessment.js");
+      const activities = await import("./content/activities.js");
+      return {forms:assessment.forms,games:activities.games,bookCloze:activities.bookCloze};
+    });
+    await page.locator("#mute").click();
+    assert.equal(await page.locator("#mute").getAttribute("aria-pressed"),"true");
+    await page.locator("#mute").click();
+    await page.locator("[data-settings]").click();
+    await page.getByLabel("داكن",{exact:true}).check();
+    assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+    await page.getByLabel("فاتح",{exact:true}).check();
+    await page.getByRole("button",{name:"تم",exact:true}).click();
+    await page.locator("#learner-name").fill("قارئ الضاد");
+    await page.locator("#start-story").click();
+    await page.getByRole("button",{name:"تابع الحكاية"}).click();
+    await page.getByRole("link",{name:"تخطّ الحكاية"}).click();
+    await position(0).getByRole("button").click();
+    assert.equal(await quiz.locator(".transcript").count(),0);
+    await answer(forms.diagnostic.listening[0]);
+    await next();
+    assert.match(await quiz.locator(".feedback").innerText(),/استمع إلى التسجيل/);
+    await playToEnd(quiz.locator("audio"));
+    await formal(forms.diagnostic.listening,1);
+    await page.getByRole("button",{name:"مهارة أخرى"}).click();
+
+    for (const [i,id] of skillIds.entries()) {
+      if (!i) continue;
+      await position(i).getByRole("button").click();
+      if (id==="handwriting") await rateHandwriting(4,3);
+      else if (id==="grammar") {
+        await answer(forms.diagnostic.grammar[0]);
+        await next();
+        await page.reload();
+        await position(i).getByRole("button",{name:"تابع المحاولة"}).click();
+        await formal(forms.diagnostic.grammar.slice(1));
+      } else await formal(forms.diagnostic[id],id==="reading" ? 3 : 4);
+      await page.getByRole("button",{name:"مهارة أخرى"}).click();
+    }
+    assert.deepEqual(Object.values((await saved()).routes),[0,1,2,2,1,2]);
+    assert.equal((await saved()).diagnostic.skills.grammar,100);
+
+    console.log("Verified six diagnostic routes and resumption");
+    const before = await saved();
+    for (const route of [0,1,2]) {
+      await page.evaluate(({storageKey,before,skillIds,route})=>{
+        localStorage.setItem(storageKey,JSON.stringify({...before,routes:Object.fromEntries(skillIds.map(id=>[id,route]))}));
+      },{storageKey,before,skillIds,route});
+      await page.reload();
+      for (const id of skillIds) {
+        await open("sections.html#"+id);
+        await chooseStep(2);
+        if (id==="handwriting") assert.equal(await page.locator("canvas").count(),1);
+        else assert.ok(Number(await quiz.locator("progress").getAttribute("max"))>=2);
+      }
+    }
+    await page.evaluate(({storageKey,before})=>localStorage.setItem(storageKey,JSON.stringify(before)),{storageKey,before});
+    await page.reload();
+    await open("sections.html#listening");
+    await chooseStep(2);
+    await page.locator(".rafiq-float summary").click();
+    await page.locator("#rafiq-question").fill("ما الإجابة؟");
+    await page.getByRole("button",{name:"أرسل",exact:true}).click();
+    assert.match(await page.locator(".rafiq-reply").innerText(),/جرّب أولًا/);
+    await page.locator(".rafiq-reply audio").evaluate(async audio=>{ await audio.play(); audio.pause(); });
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".rafiq-float").getAttribute("open"),null);
+    await chooseStep(4);
+    await playToEnd(quiz.locator("audio"));
+    await formal(forms.formative.listening,2);
+    assert.equal((await saved()).practice.listening,40);
+    assert.ok((await saved()).errors.listening.includes("تفاصيل مسموعة"));
+    await page.getByRole("button",{name:"عالج موضع الصعوبة"}).click();
+    assert.match(await page.locator(".lesson-board").innerText(),/موضع التدريب/);
+    await chooseStep(4);
+    await playToEnd(quiz.locator("audio"));
+    await formal(forms.review.listening);
+    assert.equal((await saved()).routes.listening,2);
+    assert.ok((await saved()).mastery.listening);
+
+    for (const id of skillIds.slice(1)) {
+      await open("sections.html#"+id);
+      if (id==="reading") {
+        await chooseStep(1);
+        assert.equal(await page.locator(".quran-text span").count(),10);
+        await page.getByLabel("تلاوة سورة النحل — إسلام صبحي").evaluate(async audio=>{await audio.play();audio.pause();});
+      }
+      if (id==="expression") {
+        await chooseStep(3);
+        await page.getByLabel("عنواني المقترح").fill("رحمة بالحيوان");
+        for (const [i,value] of bookCloze.order.entries()) await page.locator(".book-cloze select").nth(i).selectOption(String(value));
+        await page.getByRole("button",{name:"تحقّق من الفراغات"}).click();
+        assert.match(await page.locator(".book-cloze .feedback").innerText(),/٩ من ٩/);
+        await page.getByLabel("مسودتي").fill("سقيتُ عصفورًا. تركتُه يشرب بأمان.");
+      }
+      await chooseStep(4);
+      if (id==="handwriting") await rateHandwriting(5);
+      else await formal(forms.formative[id]);
+      if (id==="reading" || id==="expression") await ratePerformance();
+      assert.ok((await saved()).mastery[id],id+" has no fruit");
+    }
+
+    console.log("Verified guided treatment and formative mastery");
+    await open("sections.html#certificate");
+    await page.getByText("بعد إتقان المهارات الست",{exact:false}).waitFor();
+    await open("sections.html#assessment");
+    for (const [i,id] of skillIds.entries()) {
+      await position(i).getByRole("button").click();
+      if (id==="handwriting") await rateHandwriting(5);
+      else {
+        if (id==="listening") await playToEnd(quiz.locator("audio"));
+        await formal(forms.assessment[id]);
+      }
+      await page.getByRole("button",{name:"مهارة أخرى"}).click();
+    }
+    await open("sections.html#certificate");
+    await page.locator(".certificate").waitFor();
+    assert.match(await page.locator(".certificate").innerText(),/قارئ الضاد/);
+    assert.deepEqual(await page.locator(".certificate .credits p").allTextContents(),[
+      "إعداد الطالبة: فاطمة نعيم قبلان","إشراف الأستاذ الدكتور: مجدي عقل",
+    ]);
+    assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
+
+    console.log("Verified six post-tests and printable certificate");
+    for (const [id,game] of Object.entries(games)) {
+      for (const [level,items] of game.pools.entries()) {
+        await open("sections.html#game-"+id);
+        if (level) await page.reload();
+        await page.getByRole("button",{name:level ? "ابْدَأِ الْمُسْتَوَى الثَّانِيَ" : "ابْدَأِ الْمُسْتَوَى الْأَوَّلَ"}).click();
+        for (const item of items) {
+          await answer(item);
+          await next();
+          await next();
+        }
+        assert.equal((await saved()).games[id+"-"+level],3,id+" level "+level);
+      }
+    }
+    await open("sections.html#game-draw");
+    const canvas = page.locator("canvas");
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x+40,box.y+40);
+    await page.mouse.down();
+    await page.mouse.move(box.x+100,box.y+60,{steps:10});
+    await page.mouse.up();
+
+    await open("sections.html#results");
+    assert.match(await page.locator(".report").innerText(),/\+٧٥ نقطة مئوية/);
+    const download = page.waitForEvent("download");
+    await page.getByRole("button",{name:"تصدير النتائج"}).click();
+    assert.equal((await download).suggestedFilename(),"bustan-progress.json");
+    const media = await page.evaluate(async()=>{
+      const {voices,teacherAudioPath,audioPath} = await import("./js/widgets.js");
+      const urls = [...Object.keys(voices).map(teacherAudioPath),audioPath];
+      const timings = [];
+      for (let i=0;i<urls.length;i+=6) {
+        timings.push(...await Promise.all(urls.slice(i,i+6).map(url=>new Promise((resolve,reject)=>{
+          const audio = new Audio(url);
+          audio.preload = "metadata";
+          audio.addEventListener("loadedmetadata",()=>resolve(audio.duration),{once:true});
+          audio.addEventListener("error",()=>reject(new Error(url)),{once:true});
+        }))));
+      }
+      return timings;
+    });
+    assert.equal(media.length,60);
+    assert.ok(media.every(n=>Number.isFinite(n) && n>0));
+    for (const width of [320,390,768,1280]) {
+      await page.setViewportSize({width,height:880});
+      for (const path of ["","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
+        assert.equal((await open(path))?.status() ?? 200,200);
+        await page.locator("h1").waitFor();
+        assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+" overflows at "+width);
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.log("Passed: all pre/post/formative activities, 18 station routes, mastery recovery, 16 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+  } finally { await browser.close(); }
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

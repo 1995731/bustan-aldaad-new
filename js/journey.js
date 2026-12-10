@@ -1,0 +1,694 @@
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js";
+import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq } from "./widgets.js";
+
+import { lessonNotes } from "../content/lesson-notes.js";
+import { project, trees, pages, rubricRequired } from "../content/project.js";
+import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
+import { remedies } from "./guide.js";
+
+const main = document.querySelector("#main");
+const home = "./#orchard";
+const keys = Object.keys(trees);
+const screen = id => "sections.html#" + id;
+const fruitArt = id => img("rewards/" + id + ".webp", skills[id].fruit, "fruit");
+const back = () => link("الْعَوْدَةُ إِلَى الْبُسْتَانِ", home);
+const actions = (...items) => node("div",{class:"actions"},items);
+const heading = (tag, text) => node(tag, {}, text);
+const card = (...items) => node("section", { class:"card" },items);
+const meter = (current,total,label) => node("progress", {value:current,max:total,"aria-label":label});
+const percent = n => arabic(n)+"٪";
+const objective = rubricRequired;
+const rubric = {
+  reading:["سَلَامَةُ النُّطْقِ","الطَّلَاقَةُ","مُرَاعَاةُ الْوَقْفِ"],
+  handwriting:["شكل الجسم","النقطة","الاتصال","السطر","الوضوح"],
+  expression:["المعنى","الترابط","ملاءمة الكلمات","سلامة الجمل","علامات الترقيم"],
+};
+const readQuran = fetch("content/quran.json").then(r => {
+  if (!r.ok) throw new Error("Quran text unavailable");
+  return r.json();
+}).catch(() => []);
+
+function scene(title, { voice, art, showTeacher = true } = {}) {
+  const h1 = node("h1", {id:"scene-title",tabindex:"-1"}, title);
+  const hero = node("header", {class:"scene-hero"},
+    node("div", {class:"scene-copy"}, h1, voice ? player(voice) : null),
+    node("div", {class:"scene-picture"}, art ? img(art) : null, showTeacher ? node("img",{class:"guide-teacher",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}) : null));
+  const body = node("div", {class:"scene-content"});
+  main.replaceChildren(hero,body);
+  document.title = title + " | بُسْتَانُ الضَّادِ";
+  h1.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  return body;
+}
+
+function profile() {
+  const body = scene("التَّعَارُفُ", {voice:"profile",art:"identity/book-tree-logo.webp"});
+  const name = node("input",{id:"learner-name",maxlength:"32",autocomplete:"off",value:state.profile?.name || ""});
+  const avatars = [["listening","الْمُسْتَمِعُ"],["reading","الْقَارِئُ"],["expression","الْمُبْدِعُ"]];
+  const choices = node("fieldset",{class:"avatar-choices"},heading("legend","اخْتَرْ شَخْصِيَّةً رَمْزِيَّةً"));
+  for (const [id,label] of avatars) {
+    const input = node("input",{type:"radio",name:"avatar",value:id});
+    input.checked = id === (state.profile?.avatar || "listening");
+    choices.append(node("label",{},input,img("stations/"+id+"-tree.webp"),label));
+  }
+  const form = node("form",{class:"card profile-card",onsubmit:event => {
+    event.preventDefault();
+    state.profile = {name:name.value.trim(),avatar:new FormData(event.target).get("avatar")};
+    save();
+    location.assign(canCertify(state) ? screen("certificate") : home);
+  }},
+  node("label",{for:"learner-name"},"اسْمُكَ الْأَوَّلُ أَوِ اسْمٌ مُسْتَعَارٌ (اخْتِيَارِيٌّ)"),name,choices,
+  paragraph("يُحْفَظُ الِاسْمُ وَالتَّقَدُّمُ فِي هَذَا الْمُتَصَفِّحِ فَقَطْ."),
+  node("button",{class:"button",type:"submit"},"هَيَّا بِنَا"));
+  body.append(form,back());
+}
+
+const score = results => results.length ? Math.round(100 * results.filter(x => x.correct).length / results.length) : null;
+const mark = value => isScore(value) ? percent(value) : "لم تُقَس بعد";
+const nameOf = id => trees[id] + " — " + skills[id].title;
+
+function assessment(final) {
+  const id = final ? "assessment" : "diagnostic";
+  const body = scene(final ? "التقويم البعدي" : "اكتشف قدراتك",
+    {voice:id,art:final ? "sections/assessment-checklist.webp" : "scenes/orchard-growth.webp"});
+  const result = state[id] || {skills:{}, attempts:{}, details:{}};
+  result.attempts ||= {};
+  result.details ||= {};
+  const title = final ? "اختر مهارة للتقويم البعدي" : "اختر مهارة لتكتشف نقطة بدايتك";
+  function menu() {
+    stopAudio();
+    body.replaceChildren(card(heading("h2",title),
+      paragraph("يمكنك إكمال كل مهارة في وقت مختلف. تظهر النتيجة بعد التسليم، وتُحفظ الإجابات عند المغادرة."),
+      node("ul",{class:"assessment-menu"},keys.map(skill=>{
+        const status = final && !isScore(state.practice[skill]) ? "أكمل التقويم القصير في المحطة أولًا." : mark(result.skills[skill]);
+        const complete = isScore(result.skills[skill]);
+        return node("li",{},heading("h3",nameOf(skill)),paragraph(status),
+          final && !isScore(state.practice[skill]) ? link("تدرّب في المحطة",screen(skill))
+            : !final && complete ? link("ابدأ التدريب",screen(skill))
+            : button(state.drafts[id+"-"+skill] ? "تابع المحاولة" : complete ? "أعد المحاولة" : "ابدأ",()=>start(skill)));
+      })),
+      actions(link("تقرير الأداء",screen("results")),back())));
+  }
+  function finish(skill, value, method, details = []) {
+    state[id] = result;
+    result.skills[skill] = value;
+    result.attempts[skill] = (result.attempts[skill] || 0) + 1;
+    result.details[skill] = {method, details};
+    delete state.drafts[id+"-"+skill];
+    logAttempt(skill,id,value,details);
+    routeFrom(skill,value, final ? "بعدي" : "قبلي");
+    updateCertificate();
+    save();
+    const missed = state.errors[skill];
+    const title = node("h2",{tabindex:"-1"},nameOf(skill) + "، " + mark(value));
+    body.replaceChildren(card(title,paragraph(routes[state.routes[skill]].support),
+      missed.length ? paragraph("تدريبك التالي: "+missed.join("، ")) : null,
+      actions(button("مهارة أخرى",menu),link("تدرّب في المحطة",screen(skill)),link("تقرير الأداء",screen("results")))));
+    title.focus();
+  }
+  function start(skill) {
+    stopAudio();
+    const draftKey = id+"-"+skill;
+    if (skill === "handwriting") {
+      body.replaceChildren(handwritingAssessment(id,(value,details)=>finish(skill,value,"المعلم",details)),button("احفظ وارجع إلى المهارات",menu,true));
+    } else {
+      body.replaceChildren(quiz(questionsFor(skill,id),{formal:true,draft:state.drafts[draftKey],
+        onDraft:draft => { state.drafts[draftKey]={...state.drafts[draftKey],...draft}; save(); },
+        ...assessmentMedia(skill,draftKey),
+        onDone:results => finish(skill,score(results),"آلي",results),
+      }),button("احفظ وارجع إلى المهارات",menu,true));
+    }
+    body.querySelector("h3, h2")?.focus();
+  }
+  menu();
+}
+
+function assessmentMedia(skill, draftKey) {
+  let heard = Boolean(draftKey && state.drafts[draftKey]?.heard);
+  return {
+    canProceed:()=>skill !== "listening" || heard || "استمع إلى التسجيل كاملًا قبل المتابعة.",
+    resources:() => {
+      if (skill === "reading") return node("details",{},node("summary",{},"اقرأ الآيات"),quran(false));
+      if (skill !== "listening") return null;
+      const panel = player(listeningClip,{transcript:false});
+      panel.querySelector("audio").addEventListener("ended",()=>{
+        heard = true;
+        if (draftKey) {
+          (state.drafts[draftKey] ||= {}).heard = true;
+          save();
+        }
+      });
+      return panel;
+    },
+  };
+}
+
+function handwritingAssessment(form, finish) {
+  const tasks = handwritingTasks[form];
+  const draftKey = form+"-handwriting";
+  const draft = state.drafts[draftKey] ||= {ratings:{}};
+  draft.ratings ||= {};
+  const displays = tasks.map((task,index)=>{
+    const rating = node("select",{name:"task-"+index, required:""},
+      node("option",{value:""},"اختر تقديرًا"),
+      node("option",{value:"1"},"تحققت المعايير"),
+      node("option",{value:"0"},"يحتاج إلى تدريب"));
+    const error = node("select",{name:"error-"+index},
+      rubric.handwriting.map(criterion=>node("option",{value:criterion},criterion)));
+    const errorLabel = node("label",{},"أبرز موضع للتحسين",error);
+    const stored = draft.ratings[index];
+    rating.value = stored?.score ?? "";
+    error.value = stored?.error ?? rubric.handwriting[0];
+    const update = ()=>{
+      errorLabel.hidden = rating.value !== "0";
+      draft.ratings[index] = {score:rating.value,error:error.value};
+      save();
+    };
+    rating.addEventListener("change",update);
+    error.addEventListener("change",update);
+    errorLabel.hidden = rating.value !== "0";
+    return node("fieldset",{},node("legend",{},"اكتب «"+task+"» بخط النسخ"),
+      node("label",{},"تقدير المعلم",rating),errorLabel);
+  });
+  return node("form",{class:"card rubric printing-area",onsubmit:event=>{
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const details = tasks.map((task,i)=>({task,correct:data.get("task-"+i)==="1",subskill:data.get("error-"+i)}));
+    delete state.drafts[draftKey];
+    finish(score(details),details);
+  }},node("h2",{tabindex:"-1"},"مهمة الخط للطالب والمعلم"),
+    player("assessment-handwriting",{transcript:false}),
+    paragraph("اكتب كل نموذج في دفترك. يمنح المعلم درجة لكل بند يحقّق شكل الحرف والنقطة والاتصال والسطر والوضوح."),
+    displays,button("اطبع مهام الخط",()=>window.print(),true),
+    node("label",{},node("input",{type:"checkbox",required:""}),"أؤكّد أنني المعلم وراجعت الكتابة."),
+    node("button",{class:"button",type:"submit"},"احفظ تقدير المعلم"));
+}
+
+function quran(withAudio = true) {
+  const list = node("div",{class:"quran-text","aria-label":"سُورَةُ النَّحْلِ، الْآيَاتُ ٥–١٤"});
+  readQuran.then(verses => {
+    if (!verses.length) list.textContent="تَعَذَّرَ عَرْضُ الْآيَاتِ. أَعِدْ تَحْمِيلَ الصَّفْحَةِ.";
+    else list.replaceChildren(...verses.map(verse=>node("span",{},verse.text+" ",node("b",{class:"verse-number"},arabic(verse.id))," ")));
+  });
+  return node("div",{},heading("h3","سُورَةُ النَّحْلِ، الْآيَاتُ ٥–١٤"),list,withAudio ? player("recitation") : null);
+}
+function rubricForm(id, onAward) {
+  const items = rubric[id];
+  const result = node("p",{role:"status"});
+  const form = node("form",{class:"card rubric",onsubmit:event => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    if (!data.has("confirm")) return;
+    const sum = items.reduce((total,_,index) => total + Number(data.get("rating-"+index)),0);
+    state.assessed[id]=Math.round(sum/(items.length*3)*100);
+      save();
+    const earned = updateMastery(id);
+    result.textContent="تَقْدِيرُ الْمُعَلِّمِ: "+percent(state.assessed[id]);
+    if (earned) onAward();
+  }},heading("h3","بِطَاقَةُ تَقْوِيمِ الْمُعَلِّمِ"),
+  paragraph("يُعَبِّئُ الْمُعَلِّمُ هَذِهِ الْبِطَاقَةَ بَعْدَ مُلَاحَظَةِ الْأَدَاءِ. تُحْفَظُ عَلَى هَذَا الْجِهَازِ."),
+  ...items.map((item,index) => node("label",{},item,
+    node("select",{name:"rating-"+index,required:""},
+      node("option",{value:""},"اخْتَرِ الْمُسْتَوَى"),
+      node("option",{value:"3"},"مُتْقِنٌ (٣)"),node("option",{value:"2"},"فِي طَوْرِ الْإِتْقَانِ (٢)"),node("option",{value:"1"},"يَحْتَاجُ إِلَى دَعْمٍ (١)")))),
+  node("label",{},node("input",{type:"checkbox",name:"confirm",required:""}),"أُؤَكِّدُ أَنِّي قَوَّمْتُ الْأَدَاءَ بَعْدَ مُلَاحَظَتِهِ."),
+  node("button",{class:"button",type:"submit"},"حِفْظُ تَقْوِيمِ الْمُعَلِّمِ"),result);
+  return form;
+}
+
+function handwritingVerse() {
+  const line = node("div",{class:"quran-text"});
+  readQuran.then(verses => line.replaceChildren(...verses.filter(verse=>[6,13,14].includes(verse.id))
+    .map(verse=>paragraph(verse.text+" ﴿"+arabic(verse.id)+"﴾"))));
+  return node("details",{},node("summary",{},"نموذج النسخ من الكتاب · ص ١١"),
+    paragraph("انسخ الآية ٦ ثم الآيتين ١٣ و١٤ في دفترك."),line,
+    node("a",{href:"مضغوط_S_الوحدة الاولى.pdf#page=15",target:"_blank",rel:"noopener"},"افتح النموذج الأصلي في الكتاب"));
+}
+function handwriting() {
+  const canvas = node("canvas",{width:780,height:310,"aria-label":"مِسَاحَةُ تَتَبُّعِ الْحُرُوفِ"});
+  const context = canvas.getContext("2d");
+  let letter="ج", active=false;
+  function clear() {
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.strokeStyle="#bac8a8";
+    context.lineWidth=2;
+    for (const y of [90,180,265]) {
+      context.beginPath();context.moveTo(24,y);context.lineTo(756,y);context.stroke();
+    }
+    context.font='700 180px "Noto Naskh Arabic", serif';
+    context.textAlign="center";context.fillStyle="#c6d2ba";
+    context.fillText(letter,390,180);
+  }
+  const point = event => {
+    const bounds = canvas.getBoundingClientRect();
+    return [(event.clientX-bounds.left)*canvas.width/bounds.width,(event.clientY-bounds.top)*canvas.height/bounds.height];
+  };
+  canvas.addEventListener("pointerdown", event => {
+    active=true;
+    canvas.setPointerCapture(event.pointerId);
+    context.beginPath();context.moveTo(...point(event));
+    context.lineWidth=6;context.lineCap="round";context.strokeStyle="#245437";
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!active) return;
+    context.lineTo(...point(event));context.stroke();
+  });
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,()=>{active=false;});
+  clear();
+  document.fonts.ready.then(clear);
+  return node("div",{class:"printing-area"},heading("h3","لوحة الخط"),
+    paragraph("١. ارْسُمْ رَأْسَ الْحَرْفِ. ٢. أَتْبِعْهُ بِالِانْحِنَاءِ تَحْتَ السَّطْرِ. ٣. ضَعْ نُقْطَةَ الْجِيمِ دَاخِلَ الْجَوْفِ."),
+    paragraph("نَحْوَ الْيَسَارِ ← ج، ح. تَدَرَّبْ عَلَى: جَمَالٌ، حِينَ."),handwritingVerse(),
+    node("div",{class:"handwriting-forms",role:"group","aria-label":"اختر نموذج النسخ"},
+      ["ج","جـ","ـجـ","ـج","ح","حـ","ـحـ","ـح"].map(form=>{
+        const control = button(form,()=>{
+          letter = form;
+          canvas.setAttribute("aria-label","تتبّع النموذج "+form);
+          control.parentElement.querySelectorAll("button").forEach(option=>option.setAttribute("aria-pressed",String(option===control)));
+          clear();
+        },true);
+        control.setAttribute("aria-pressed",String(form===letter));
+        return control;
+      })),canvas,actions(button("امسح وأعد المحاولة",clear,true),button("اطبع ورقة الخط",()=>window.print(),true)),
+    paragraph("يُمْكِنُكَ اسْتِخْدَامُ الْوَرَقَةِ الْمَطْبُوعَةِ. الْمُعَلِّمُ هُوَ مَنْ يُقَوِّمُ جَوْدَةَ الْخَطِّ."),player("handwriting-guidance"),player("handwriting-encourage"));
+}
+function expression() {
+  const reminders = ["اخترتُ عنوانًا مناسبًا.","رتبتُ الأفكار.","راجعتُ الترقيم."];
+  const input = node("textarea",{id:"writing-draft",rows:"7",maxlength:"2500",placeholder:"اكتب أفكارك هنا",oninput:event=>{state.writing=event.target.value;save();}},state.writing);
+  const printed = paragraph(state.writing);
+  printed.className="print-only";
+  input.addEventListener("input",()=>{printed.textContent=input.value;});
+  return node("div",{class:"printing-area"},heading("h3","اكتب جملتين وعنوانًا"),paragraph("اكتب جملتين عن موقف ترحم فيه حيوانًا، ثم ضع عنوانًا قصيرًا يعبّر عن الفكرة."),
+    node("label",{for:"writing-draft"},"مسودتي"),input,printed,node("fieldset",{},heading("legend","أُرَاجِعُ عَمَلِي"),
+      reminders.map((text,index)=>{
+        const check = node("input",{type:"checkbox",onchange:()=>{
+          if (!Array.isArray(state.selfChecks.expression)) state.selfChecks.expression = [];
+          state.selfChecks.expression[index] = check.checked;
+          save();
+        }});
+        check.checked = state.selfChecks.expression?.[index] === true;
+        return node("label",{},check,text);
+      })),
+
+    button("طِبَاعَةُ فِقْرَتِي",()=>window.print(),true),player("expression-guidance"),player("expression-feedback"));
+}
+function bookExpression() {
+  const title = node("input",{id:"book-cloze-title",required:"",maxlength:"80",value:state.selfChecks.clozeTitle || ""});
+  const feedback = node("div",{role:"status",class:"feedback"});
+  const attempts = state.selfChecks.clozeAttempts || 0;
+  const fields = bookCloze.order.map((_,i)=>{
+    const select = node("select",{"aria-label":"الفراغ "+arabic(i+1),name:"blank-"+i,required:""},
+      node("option",{value:""},"الفراغ "+arabic(i+1)),
+      bookCloze.bank.map((word,index)=>node("option",{value:index},word)));
+    select.value=state.selfChecks.cloze?.[i] ?? "";
+    select.addEventListener("change",()=>{
+      (state.selfChecks.cloze ||= {})[i] = select.value;
+      save();
+    });
+    return select;
+  });
+  title.addEventListener("input",()=>{state.selfChecks.clozeTitle=title.value;save();});
+  return node("form",{class:"book-cloze",onsubmit:event=>{
+    event.preventDefault();
+    state.selfChecks.clozeAttempts = (state.selfChecks.clozeAttempts || 0)+1;
+    save();
+    const missed=fields.flatMap((select,i)=>Number(select.value)===bookCloze.order[i] ? [] : [i]);
+    feedback.replaceChildren(paragraph("صحيح: "+arabic(fields.length-missed.length)+" من "+arabic(fields.length)),
+      missed.length ? paragraph("راجع المعنى قبل هذه الفراغات وبعدها: "+missed.map(i=>arabic(i+1)).join("، ")) : paragraph("اطلب من معلمك مراجعة عنوانك."),
+      missed.length && state.selfChecks.clozeAttempts >= 2 ? paragraph(missed.map(i=>arabic(i+1)+" ← "+bookCloze.bank[bookCloze.order[i]]).join(" · ")) : null);
+  }},heading("h3","أكمل نصّ الكتاب · ص ١٢"),
+    node("label",{for:"book-cloze-title"},"عنواني المقترح"),title,
+    node("p",{class:"cloze-text"},bookCloze.segments.flatMap((part,i)=>[part," ",fields[i] || null," "])),
+    node("button",{type:"submit",class:"button"},"تحقّق من الفراغات"),feedback,
+    attempts ? paragraph("يمكنك تحسين اختياراتك أو تغيير العنوان.") : null);
+}
+function lessonMedia(id, stage) {
+  if (id==="listening" && stage===1) return player("listening-story");
+  if (id==="reading" && stage===1) return quran();
+  if (id==="spelling" && stage===1) return node("div",{class:"lam-chart"},
+    node("section",{},heading("h3","اللَّامُ الشَّمْسِيَّةُ"),paragraph("تُكتب اللام، ويُشدَّد الحرف بعدها."),
+      paragraph("ت ث د ذ ر ز س ش ص ض ط ظ ل ن"),player("dictation-1")),
+    node("section",{},heading("h3","اللَّامُ الْقَمَرِيَّةُ"),paragraph("تُكتب اللام وتُنطَق."),
+      paragraph("أ ب ج ح خ ع غ ف ق ك م هـ و ي"),player("dictation-2")));
+  if (id==="handwriting" && stage===3) return handwriting();
+  if (id==="expression" && stage===3) return node("div",{},bookExpression(),expression());
+  return null;
+}
+
+function award(id, into) {
+  const trophy = node("div",{class:"award",role:"status"},fruitArt(id),img("rewards/wicker-basket.webp"),
+    id === "comprehension" ? img("rewards/gold-star.jpg","نَجْمَةٌ ذَهَبِيَّةٌ") : null,
+    node("p",{},voices[id+"-mastery"] || "أَحْسَنْتَ! حَصَلْتَ عَلَى ثَمَرَةِ الْمَحَطَّةِ."),player("feedback-mastery",{transcript:false}),
+    link("إِلَى سَلَّةِ الْإِنْجَازِ",screen("achievements")));
+  into.append(trophy);
+
+}
+
+function station(id) {
+  const skill = skills[id];
+  const notes = lessonNotes[id] || {};
+  const body = scene(skill.topic,{art:"stations/"+id+"-tree.webp",showTeacher:false});
+  const hero = main.querySelector(".scene-hero");
+  hero.classList.add("lesson-hero");
+  hero.dataset.lesson = id;
+  hero.querySelector("h1").before(node("p",{class:"lesson-kicker"},trees[id]+" · "+skill.title));
+  const diagnosed = isScore(state.diagnostic?.skills[id]);
+  state.current = id;
+  state.visits[id] = true;
+  let stage = diagnosed ? Math.min(4,state.stages[id] || 0) : 0;
+  save();
+  function jump(target) {
+    if (target >= 2 && !diagnosed) {
+      location.hash = "diagnostic";
+      return;
+    }
+    stage = target;
+    draw();
+  }
+  hero.querySelector(".scene-copy").append(paragraph(skill.goal),
+    actions(button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
+  const labels = ["التَّمْهِيدُ","الشَّرْحُ وَالْمِثَالُ","تَدْرِيبٌ مُوَجَّهٌ","تَدْرِيبٌ مُسْتَقِلٌّ","التَّقْوِيمُ التَّكْوِينِيُّ"];
+  function draw(focus=true) {
+    stopAudio();
+    state.stages[id] = stage;
+    save();
+    const route=state.routes[id] ?? 0;
+    const learning = node("div",{class:"lesson-board"});
+    const title=node("h2",{tabindex:"-1"},labels[stage]);
+    const panel = card(title);
+    const bar=node("nav",{class:"steps","aria-label":"خُطُوَاتُ الْمَحَطَّةِ"},labels.map((name,i)=>{
+      const step=button(name,()=>jump(i),true);
+      if (stage===i) step.setAttribute("aria-current","step");
+      return step;
+    }));
+    let activeQuestion = {};
+    const focusErrors = Array.isArray(state.errors[id]) ? state.errors[id] : [];
+    function finishFormative(value, results, area) {
+      state.practice[id]=value;
+      if (id==="handwriting") state.assessed[id]=value;
+      (state.formative[id] ||= []).push({score:value,date:new Date().toISOString(),method:id==="handwriting" ? "المعلم" : "آلي"});
+      logAttempt(id,"formative",value,results);
+      routeFrom(id,value,"تكويني");
+      const earned = updateMastery(id);
+      const missed = state.errors[id];
+      const resultTitle = node("h3",{tabindex:"-1"},"نَتِيجَةُ النَّشَاطِ: "+percent(value));
+      area.replaceChildren(resultTitle,
+        value >= threshold ? paragraph("بلغتَ معيار الإتقان في هذا التقويم.") : paragraph("تدرّب على موضع الصعوبة، ثم جرّب تقويمًا جديدًا."),
+        missed.length ? node("ul",{},missed.map(error=>node("li",{},error+" — "+(remedies[error] || "أعد مراجعة المثال.")))) : null,
+        actions(value < threshold ? button("عالج موضع الصعوبة",()=>jump(2)) : link("التقويم البعدي",screen("assessment")),
+          button("أعد التقويم",()=>draw(),true)));
+      if (earned) award(id,area);
+      else if (value>=threshold && objective.includes(id) && !state.mastery[id]) area.append(paragraph("اطلب إلى المعلم تقدير الأداء لإكمال ثمرة المحطة."));
+      resultTitle.focus();
+    }
+    function exercise(questions, assess=false) {
+      return quiz(questions,{formal:assess, ...assess ? assessmentMedia(id) : {
+        resources:()=>id === "listening" ? player(route===0 && stage===2 ? "listening-excerpt" : "listening-story",{transcript:false}) :
+          id === "reading" ? node("details",{},node("summary",{},"اقرأ الآيات"),quran(false)) : null,
+      }, feedback:passed=>passed ? "feedback-correct" : "feedback-retry",
+      hints:stage===2, support:skill.example, onContext:value=>{activeQuestion=value;},
+      onDone(results,area){
+        const value=score(results);
+        activeQuestion = {};
+        if (assess) {
+          finishFormative(value,results,area);
+          return;
+        }
+        const unaided=results.filter(item=>item.firstCorrect && !item.hints).length;
+        state.activityScores[id+"-"+stage]=value;
+        if (unaided/results.length >= .8) state.activityStars[id+"-"+stage]=1;
+        save();
+        area.replaceChildren(heading("h3","نَتِيجَةُ التَّدْرِيبِ: "+percent(value)),
+          paragraph("إجابات صحيحة من المحاولة الأولى دون تلميح: "+arabic(unaided)+" من "+arabic(results.length)),
+          actions(button("أعد التدريب",()=>draw(),true),button("اذهب إلى التقويم القصير",()=>jump(4))));
+      }});
+    }
+    if (stage===0) {
+      title.textContent = "فكّر أولًا";
+      panel.append(paragraph(notes.reflection || skill.warmup),heading("h3","ماذا ستتعلم؟"),paragraph(skill.goal));
+    }
+    if (stage<=1) {
+      const lesson = card(heading("h2","نتعلّم معًا"),
+        paragraph(notes.detail || skill.lesson),
+        node("details",{class:"lesson-explanation"},node("summary",{},"استمع إلى الشرح"),player(id)),
+        node("div",{class:"lesson-example"},heading("h3","مثال تطبيقي"),paragraph(notes.example || skill.example)),
+        lessonMedia(id,1));
+      if (notes.terms) lesson.append(heading("h3",id === "reading" ? "بطاقات المفردات" : "أمثلة للمراجعة"),
+        node("div",{class:"lesson-terms"},notes.terms.map(([word,meaning]) =>
+          node("details",{},node("summary",{},word),paragraph(meaning)))));
+      if (id === "reading") lesson.append(actions(
+        link("طابق الكلمات بمعانيها",screen("game-vocabulary")),
+        link("صنّف الأسماء من الآيات",screen("game-verse-nouns"))));
+      if (notes.game) lesson.append(link(notes.gameName,screen("game-"+notes.game)));
+      if (notes.situation) lesson.append(node("div",{class:"lesson-example expression-situation"},heading("h3","موقف التعبير"),
+        paragraph(notes.situation),button("أكمل أحداث القصة",()=>jump(3),true)));
+      if (stage===0) learning.append(panel);
+      if (stage===1) panel.replaceChildren(title,lesson);
+      else learning.append(lesson);
+      if (id === "handwriting" && stage===0) learning.append(card(handwriting()));
+      if (id === "expression" && stage===0) learning.append(card(expression()));
+    }
+    if (stage===2) {
+      if (focusErrors.length) {
+        panel.append(heading("h3","موضع التدريب"),node("ul",{},focusErrors.map(error=>node("li",{},remedies[error] || error))));
+      }
+      if (id==="handwriting") {
+        panel.append(handwriting());
+      } else {
+        if (route===0) panel.append(node("div",{class:"lesson-example"},paragraph(
+          id==="listening" ? "استمع للمقطع القصير وحدد المكان وعدد الأرغفة." : skill.example)));
+        const seed = id==="listening" ? [skill.questions[1],skill.questions[2]] : skill.questions.slice(0,2);
+        const base = route===0 ? seed : route===1 ? skill.questions.slice(1,5) : skill.questions.slice(3,7);
+        const followup = questionsFor(id,"review").filter(q=>focusErrors.includes(q.subskill) && !q.audio);
+        const targeted = state.formative[id]?.length && focusErrors.length ? [...followup.slice(0,2),...base].slice(0,4) : base;
+        panel.append(exercise(targeted.map(q=>({...q,skill:id,subskill:q.subskill || (focusErrors[0] || "المهارة المستهدفة")}))));
+      }
+    }
+    if (stage===3) {
+      if (route===2) panel.append(paragraph("تَحَدٍّ: أَنْشِئْ مِثَالًا مِنْ حَيَاتِكَ، ثُمَّ اشْرَحْهُ لِزَمِيلٍ."));
+      const media=lessonMedia(id,stage);
+      if (media) panel.append(media);
+      if (id==="spelling") panel.append(exercise([skill.questions[4],...["water","sky","ships"].map((clip,i)=>({
+        type:"fill",prompt:"استمع إلى الكلمة ثم اكتبها.",correct:[["الماء","السماء","الفلك"][i]],audio:"dictation-"+clip,
+        hint:"تذكّر كتابة اللام في «الـ» التعريف.",subskill:"كتابة اللام",skill:id,
+      }))]));
+      else if (!media) {
+        const pool = id==="reading" ? [...skill.questions.slice(3),skills.comprehension.questions[2]] : skill.questions.slice(route===0?3:2,7);
+        panel.append(exercise(pool.map(q=>({...q,skill:id}))));
+      }
+    }
+    if (stage===4) {
+      const form = (state.formative[id]?.length || 0) % 2 === 0 ? "formative" : "review";
+      if (id === "handwriting") panel.append(handwritingAssessment(form,(value,details)=>finishFormative(value,details,panel)));
+      else panel.append(exercise(questionsFor(id,form),true));
+      if (rubric[id] && id !== "handwriting") panel.append(rubricForm(id,()=>award(id,panel)));
+    }
+    const help = rafiq({current:()=>({skill:id,route,formal:stage===4 && Boolean(activeQuestion.item || id==="handwriting"),errors:state.errors[id] || [],...activeQuestion})},
+      stage < 4 ? paragraph(routes[route].support) : null);
+    const scoreValue = state.practice[id] ?? state.diagnostic?.skills[id];
+    const sidebar = node("aside",{class:"lesson-sidebar","aria-label":"المسار والمرجع"},
+      card(heading("h2",diagnosed ? routes[route].title : "المسار الموجّه"),
+        paragraph(diagnosed ? routes[route].support : "اقرأ الشرح وجرب الأمثلة، ثم أكمل التقويم التشخيصي لاختيار التدريب الذي يناسبك."),
+        isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null),
+      card(heading("h2","المرجع المدرسي"),paragraph("اللغة العربية، الصف الخامس الأساسي، الجزء الأول، الوحدة الأولى، ص "+pages[id]+".")));
+    const steps = node("details",{class:"lesson-steps",open:stage>1 ? "" : null},
+      node("summary",{},"خطوات المحطة"),bar);
+    if (stage>1) learning.prepend(steps);
+    if (stage!==0) learning.append(panel);
+    if (stage<=1) learning.append(card(heading("h2","خلاصة المحطة"),paragraph(notes.summary || skill.goal),
+      actions(button("تدريب يناسب مستواي",()=>jump(2)),button("اختبر مهارتي",()=>jump(4),true))));
+    else learning.append(actions(button("الخطوة السابقة",()=>jump(stage-1),true),
+      stage<4 ? button("الخطوة التالية",()=>jump(stage+1)) : null,back()));
+    if (stage<=1) learning.append(steps);
+    body.replaceChildren(node("div",{class:"lesson-layout"},learning,sidebar),help);
+    if (focus) title.focus();
+  }
+  draw(false);
+}
+
+function gamesPage() {
+  const body=scene("ساحة الألعاب اللغوية",{voice:"games",showTeacher:false});
+  main.querySelector(".scene-hero").classList.add("dashboard-page-title");
+  const drawing = {title:"ارسم حرفك", description:"تتبّع الجيم والحاء وقارن رسمك بالنموذج."};
+  const order = ["harvest","word-baskets","sun-moon","vocabulary","quill","detective","missing-word","draw","verse-nouns"];
+  body.append(paragraph("العب لتتمرّن على مهارات الوحدة، وتابع نجومك في لوحة الإنجاز."),
+    node("div",{class:"language-games"},order.map(id=>{
+      const game = id === "draw" ? drawing : games[id];
+      return node("article",{class:"card"},heading("h2",game.title),paragraph(game.description),
+        link("العب الآن",screen("game-"+id)));
+    })),back());
+}
+function drawingGame() {
+  const body=scene("ارسم حرفك",{showTeacher:false});
+  body.append(card(handwriting()),link("العودة إلى ساحة الألعاب",screen("games")));
+}
+function gamePage(id) {
+  const game=games[id];
+  const body=scene(game.title,{voice:id,art:"scenes/"+game.art});
+  function launch(level) {
+    stopAudio();
+    const selected=game.pools[level];
+    body.replaceChildren(quiz(selected,{
+      resources: () => id === "missing-word" && level === 0 ? paragraph(expressionCloze.passage) : null,
+      onDone(results,area){
+      const points=results.filter(r=>r.firstCorrect && !r.hints).length;
+      const earned=points===results.length ? 3 : points>=Math.ceil(results.length/2) ? 2 : points ? 1 : 0;
+      const record=id+"-"+level;
+      state.games[record]=Math.max(state.games[record]||0,earned);
+      save();
+      area.replaceChildren(heading("h2","نَتِيجَةُ اللُّعْبَةِ"),paragraph("النِّقَاطُ: "+arabic(points)+" مِنْ "+arabic(results.length)),
+        paragraph("النُّجُومُ: "+arabic(earned)),actions(button("أَعِدِ الْمُحَاوَلَةَ",()=>launch(level)),link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games"))));
+    }}), link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games")));
+  }
+  body.append(card(paragraph(voices[id] || game.description),actions(button("ابْدَأِ الْمُسْتَوَى الْأَوَّلَ",()=>launch(0)),button("ابْدَأِ الْمُسْتَوَى الثَّانِيَ",()=>launch(1),true))),
+    link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games")));
+}
+function achievement() {
+  const body=scene("لوحة إنجازي",{voice:hasNewAudio("achievements") ? "achievements" : null,showTeacher:false});
+  main.querySelector(".scene-hero").classList.add("dashboard-page-title");
+  function assessmentResult(label, assessment) {
+    const scores = keys.map(id=>assessment?.skills[id]).filter(isScore);
+    return node("p",{},node("strong",{},label+" · "),scores.length
+      ? percent(Math.round(scores.reduce((sum,n)=>sum+n,0)/scores.length))+" — متوسط "+arabic(scores.length)+" من ٦ مهارات"
+      : "لم يُسلّم");
+  }
+  body.append(node("div",{class:"dashboard-stats achievement-stats"},
+    [[percent(Math.round(medals()*100/keys.length)),"إتقان الوحدة"],[arabic(stars()),"النجوم"],
+      [arabic(points()),"النقاط"],[arabic(medals()),"الثمار"]].map(([value,label])=>
+      node("div",{},node("strong",{},value),node("span",{},label)))),
+    card(heading("h2","تطوّري في الاختبارين"),assessmentResult("القبلي",state.diagnostic),
+      assessmentResult("البعدي",state.assessment),actions(link("ابدأ القبلي",screen("diagnostic")),
+        link("ابدأ البعدي",screen("assessment")),link("تفاصيل الأداء",screen("results")))));
+  const report=node("p",{role:"status"});
+  body.append(card(heading("h2","مستواي في كل مهارة"),heading("h3",(state.profile?.name ? state.profile.name+" — " : "")+arabic(medals())+" مِنْ ٦ ثِمَارٍ"),
+    meter(medals(),6,"الثِّمَارُ الْمُكْتَسَبَةُ"),
+    paragraph("التَّقَدُّمُ: "+percent(Math.round(medals()*100/6))+" · النُّجُومُ: "+arabic(stars())),
+    stars() ? img("rewards/gold-star.jpg","","reward-icon") : null,
+    medals()===6 ? img("rewards/book-tree-medal.jpg","شَارَةُ الْإِتْقَانِ","reward-icon") : null,
+    node("ul",{class:"fruit-grid"},keys.map(id=>node("li",{},node("button",{type:"button",class:state.mastery[id]?"fruit-tile":"fruit-tile pending",
+      onclick:()=>{report.textContent=skills[id].title+" — "+(state.mastery[id]?"مُكْتَمِلَةٌ":"تَحْتَاجُ إِلَى اسْتِكْمَالٍ");}},fruitArt(id),skills[id].fruit),
+    node("a",{href:screen(id)},skills[id].title),paragraph(state.mastery[id]?"مُكْتَمِلَةٌ":"تَحْتَاجُ إِلَى اسْتِكْمَالٍ")))),
+    report,actions(back(),link("شَهَادَةُ إِنْجَازِي",screen("certificate")),link("إِلَى لِقَاءٍ جَدِيدٍ",screen("farewell")))),
+    card(heading("h2","ماذا أفعل الآن؟"),
+      paragraph(state.diagnostic ? "تابع المحطات التي تحتاج إلى تدريب، ثم راجع نتيجتك في التقويم البعدي." : "ابدأ التقويم القبلي حتى تحصل على توصيات تناسب مهاراتك."),
+      link(state.diagnostic ? "خريطة البستان" : "ابدأ التقويم القبلي",state.diagnostic ? home : screen("diagnostic"))));
+
+}
+function certificate() {
+  const date = canCertify(state) ? state.certificate : null;
+  const body=scene("حارس بستان الضاد",{voice:date && hasNewAudio("certificate") ? "certificate" : null,art:date ? "scenes/orchard-growth.webp" : "rewards/book-tree-medal.jpg"});
+  if (!date) {
+    body.append(card(paragraph("تَتَاحُ الشَّهَادَةُ بعد إتقان المهارات الست وتحقيق ٨٠٪ على الأقل في كل مهارة في التقويم البعدي."),
+      actions(link("سَلَّةُ الْإِنْجَازِ",screen("achievements")),link("التَّقْوِيمُ الْخِتَامِيُّ",screen("assessment")),back())));
+    return;
+  }
+  body.append(node("article",{class:"certificate printing-area"},heading("h2","شَهَادَةُ إِنْجَازٍ"),
+    paragraph("رِحْلَةٌ فِي بُسْتَانِ الضَّادِ"),paragraph("تُقَدَّمُ إِلَى"),heading("h3",state.profile?.name || "حارس بستان الضاد"),
+    link("أضف اسمك أو عدّله",screen("profile")),
+    paragraph("تَقْدِيرًا لِإِتْمَامِ رِحْلَتِهِ التَّعْلِيمِيَّةِ فِي بُسْتَانِ الضَّادِ، وَإِتْقَانِ مَهَارَاتِ وَحْدَةِ عَظَمَةِ الْخَالِقِ."),
+    heading("h3","حارس بستان الضاد"),node("img",{class:"rafiq-mini",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}),paragraph(project.motto),
+    node("ul",{},keys.map(id=>node("li",{},nameOf(id)))),
+    paragraph(new Intl.DateTimeFormat("ar",{dateStyle:"long",calendar:"gregory"}).format(new Date(date))),
+    node("div",{class:"credits"},paragraph(project.author),paragraph(project.supervisor))),
+    actions(button("طِبَاعَةُ الشَّهَادَةِ",()=>window.print()),link("إِلَى لِقَاءٍ جَدِيدٍ",screen("farewell"))));
+}
+function farewell() {
+  const body=scene("إِلَى لِقَاءٍ جَدِيدٍ",{voice:"farewell",art:"scenes/fruit-basket-and-trophy.webp"});
+  body.append(card(node("div",{class:"farewell-art"},img("identity/book-tree-logo.webp"),img("rewards/wicker-basket.webp"),img("rewards/gold-star.jpg")),
+    actions(back(),link("مُرَاجَعَةُ مَهَارَاتِي",screen("achievements")),link("شَهَادَةُ إِنْجَازِي",screen("certificate")),
+      button("إِعَادَةُ الرِّحْلَةِ",()=>{
+        if (!window.confirm("هَلْ تُرِيدُ حَذْفَ تَقَدُّمِكَ وَإِعَادَةَ الرِّحْلَةِ؟")) return;
+        restart();
+        location.assign("./");
+      },true))));
+}
+
+function navigate() {
+  stopAudio();
+  document.documentElement.toggleAttribute("data-reduced",state.reduced);
+  const id=location.hash.slice(1);
+  if (Object.hasOwn(trees,id)) station(id);
+  else if (id === "comprehension") location.replace(screen("reading"));
+  else if (id === "results") report();
+  else if (id === "story") story();
+  else if (id === "profile") profile();
+  else if (id === "diagnostic" || id === "assessment") assessment(id==="assessment");
+  else if (id === "games") gamesPage();
+  else if (id === "game-draw") drawingGame();
+  else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
+  else if (id === "achievements") achievement();
+  else if (id === "certificate") certificate();
+  else if (id === "farewell") farewell();
+  else if (["teacher","about"].includes(id)) location.replace(id==="teacher" ? "teacher-guide.html" : "about.html");
+  else profile();
+  if (!Object.hasOwn(trees,id)) main.append(rafiq({formal:["diagnostic","assessment"].includes(id)}));
+}
+window.addEventListener("hashchange",navigate);
+navigate();
+
+function story() {
+  const body = scene("حين احتاج البستان إليك", {art:"scenes/orchard-growth.webp",showTeacher:false});
+  const chapters = [
+    "في صباح هادئ، فقدت أشجار البستان نضارتها. لم يعرف أهل البستان كيف يعيدون إليها ثمارها.",
+    "حطّ رفيق الضاد على غصن قريب. قال لك: لكل شجرة مهارة، وكل خطوة تتعلمها تساعد شجرة على النمو.",
+    "أنت حارس البستان في هذه الرحلة. اكتشف أولًا ما تعرفه، ثم اختر شجرة وابدأ العناية بها.",
+  ];
+  let step = 0;
+  function draw() {
+    const text = node("p",{tabindex:"-1"},chapters[step]);
+    body.replaceChildren(card(node("img",{class:"rafiq-mini",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}),
+      text,hasNewAudio("story-"+(step+1)) ? player("story-"+(step+1),{transcript:false}) : step === 0 ? player("welcome") : null,
+      actions(step ? button("السابق",()=>{step--;draw();},true) : null,
+        step < chapters.length-1 ? button("تابع الحكاية",()=>{step++;stopAudio();draw();}) : link("اكتشف قدراتك",screen("diagnostic")),
+        link("تخطّ الحكاية",screen("diagnostic")))));
+    text.focus();
+  }
+  draw();
+}
+
+function report() {
+  const body = scene("تقرير الأداء",{art:"sections/assessment-checklist.webp",showTeacher:false});
+  function bar(label, value) {
+    return node("div",{class:"score-line"},node("span",{},label),
+      isScore(value) ? meter(value,100,label) : null,node("strong",{},mark(value)));
+  }
+  const cards = keys.map(id=>{
+    const before = state.diagnostic?.skills[id];
+    const after = state.assessment?.skills[id];
+    const delta = improvement(before,after);
+    const method = id === "handwriting" ? "تقييم المعلم" : "تقييم آلي";
+    const route = state.routes[id];
+    const history = state.history[id] || [];
+    const checks = state.selfChecks[id] || [];
+    return card(heading("h3",nameOf(id)),bar("قبلي",before),bar("بعدي",after),
+      paragraph(method+" · التحسن "+(delta === null ? "بانتظار درجتين قابلتين للمقارنة" : (delta > 0 ? "+" : "") + arabic(delta) + " نقطة مئوية")),
+      paragraph("المحاولات: قبلي "+arabic(state.diagnostic?.attempts?.[id] || 0)+"، تكويني "+arabic(state.formative[id]?.length || 0)+"، بعدي "+arabic(state.assessment?.attempts?.[id] || 0)),
+      paragraph("آخر تقويم تكويني: "+mark(state.practice[id])+" · تقويم المعلم في المحطة: "+mark(state.assessed[id])),
+      id === "expression" ? paragraph("التقييم الذاتي: "+arabic(Array.isArray(checks) ? checks.filter(Boolean).length : 0)+" من ٣ بنود مراجعة") : null,
+      paragraph("المسار الحالي: "+(routes[route]?.title || "بانتظار التقويم القبلي")),
+      history.length ? node("details",{open:""},node("summary",{},"تغير المسار"),node("ol",{},history.map(entry=>
+        node("li",{},entry.source+" — "+routes[entry.route]?.title+" · "+percent(entry.score))))) : null,
+      state.errors[id]?.length ? node("details",{},node("summary",{},"المهارات الفرعية المطلوب تدريبها"),
+        node("ul",{},state.errors[id].map(error=>node("li",{},error+" — "+(remedies[error] || "راجع المثال في المحطة."))))) : null,
+      paragraph(state.mastery[id] ? "ثمرة الإتقان: "+skills[id].fruit : (routes[route]?.support || "ابدأ بالتقويم القبلي لهذه المهارة.")),
+      link(isScore(before) ? "افتح المحطة" : "اكتشف قدراتك",screen(isScore(before) ? id : "diagnostic")));
+  });
+  function exportReport() {
+    const {drafts,writing,...data} = state;
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const download = node("a",{href:url,download:"bustan-progress.json"});
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  body.append(node("article",{class:"printing-area report"},heading("h2","تقرير رحلة في بستان الضاد"),
+    paragraph(state.profile?.name ? "اسم الطالب: "+state.profile.name : "رحلتي التعليمية"),
+    bar("التقدم",Math.round(100*medals()/keys.length)),
+    paragraph("الثمار "+arabic(medals())+" من ٦ · النجوم "+arabic(stars())+" · "+(medals()===6 ? "شارة إتقان المحطات" : "شارة إتقان المحطات قيد الإنجاز")),
+    node("div",{class:"report-grid"},cards),
+    actions(button("طباعة أو حفظ PDF",()=>window.print()),button("تصدير النتائج",exportReport,true),
+      link("شهادة الإنجاز",screen("certificate")),back())));
+}
