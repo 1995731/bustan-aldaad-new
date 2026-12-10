@@ -16,7 +16,7 @@ node tests/browser.cjs
 
 افتح `http://localhost:3030/`. تتطلب اختبارات المتصفح Playwright وChromium. يمكن ضبط `BUSTAN_TEST_URL` و`CHROMIUM_PATH`. فتح HTML مباشرة من مدير الملفات لا يشغّل وحدات JavaScript التي تتطلب HTTP.
 
-في GitHub Pages اختر النشر من الفرع `main` ومجلد الجذر. روابط الموقع نسبية وتعمل تحت مسار المستودع.
+الموقع العام منشور من الفرع `main` ومجلد الجذر في [GitHub Pages](https://1995731.github.io/bustan-aldaad-new/). روابط الموقع نسبية وتعمل تحت مسار المستودع.
 
 ## التعلم والتقدم
 
@@ -32,6 +32,7 @@ node tests/browser.cjs
 - [المراجع والمصادر](references.html)
 - [وثيقة التصميم وفق ADDIE](docs/INSTRUCTIONAL-DESIGN.md)
 - [مواءمة المحتوى مع المرفقات](docs/CONTENT-SOURCES.md)
+- [صفحة الاستماع والمراجعة بالنص المشكول](audio-review.html)
 - [اختبارات الصوت والنطق](docs/AUDIO-QUALITY.md)
 - [سجل التقدم](PROGRESS.md)
 
