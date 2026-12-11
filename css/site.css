@@ -75,7 +75,7 @@ h1, h2 { font-family: var(--display); }
 .section-head { text-align: center; margin-block-end: 1.75rem; }
 h2 { font-size: clamp(2.25rem, 5vw, 3.45rem); line-height: 1.3; }
 .section-head p { color: var(--muted); margin-block-start: .45rem; }
-.trail { width: min(100%, 730px); aspect-ratio: 1792 / 2400; margin-inline: auto; position: relative; background: #87b749 url("../assets/images/maps/orchard-trail.webp") center / cover no-repeat; border-radius: 1.5rem; box-shadow: 0 0 0 1px #638749, 0 18px 48px #263d2628; }
+.trail { width: min(100%, 730px); aspect-ratio: 2494 / 1664; margin-inline: auto; position: relative; background: #87b749 url("../assets/images/maps/orchard-trail.webp") center / cover no-repeat; border-radius: 1.5rem; box-shadow: 0 0 0 1px #638749, 0 18px 48px #263d2628; }
 .trail ol, .destinations ul { list-style: none; padding: 0; margin: 0; }
 .trail li { position: absolute; top: var(--y); left: var(--x); width: 38%; transform: translate(-50%, -62%); }
 .trail a { display: flex; flex-direction: column; align-items: center; text-decoration: none; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: .8rem; }

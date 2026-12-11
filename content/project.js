@@ -10,8 +10,12 @@ export const project = {
   reciter: "إسلام صبحي",
 };
 export const trees = {
-  listening: "شجرة العطاء", reading: "شجرة النعم", grammar: "شجرة الكلمات",
-  spelling: "شجرة الشمس والقمر", handwriting: "شجرة الحروف", expression: "شجرة الإبداع",
+  listening: "شجرة الحكايات",
+  reading: "شجرة القراءة",
+  grammar: "حديقة النحو",
+  handwriting: "مرسم الخط",
+  spelling: "واحة الإملاء",
+  expression: "زهور التعبير",
 };
 export const rubricRequired = ["reading", "handwriting", "expression"];
 export const pages = {listening:"٤–٥", reading:"٦–٨", grammar:"٨–٩", spelling:"٩–١١", handwriting:"١١", expression:"١١–١٢"};

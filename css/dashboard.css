@@ -29,12 +29,12 @@
 .goal-cards h3 { margin:0; }
 .goal-art { width:100%; height:clamp(5rem,15vw,10rem); object-fit:cover; object-position:center 30%; background:var(--station-tint,var(--sage)); }
 .goal-cards a { display:inline-flex; align-items:center; min-height:44px; }
-[data-station="listening"] { --station-tint:#e0eddd; }
-[data-station="reading"] { --station-tint:#e9f3de; }
-[data-station="grammar"] { --station-tint:#e4eff9; }
+[data-station="listening"] { --station-tint:#f0e8ce; }
+[data-station="reading"] { --station-tint:#e0eddb; }
+[data-station="grammar"] { --station-tint:#dfeaf0; }
 [data-station="spelling"] { --station-tint:#fbefcd; }
-[data-station="handwriting"] { --station-tint:#f0e7f9; }
-[data-station="expression"] { --station-tint:#f8e3eb; }
+[data-station="handwriting"] { --station-tint:#eae0f0; }
+[data-station="expression"] { --station-tint:#f6e1e7; }
 .station-card .station-meta { font-size:.75rem; }
 .station-card .station-art { width:100%; height:8rem; object-fit:contain; background:var(--station-tint,var(--sage)); border-radius:.65rem; }
 .station-cards { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:none; }

@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.BUSTAN_TEST_URL || "http://127.0.0.1:3030/";
-const skillIds = ["listening","reading","grammar","spelling","handwriting","expression"];
+const skillIds = ["listening","reading","grammar","handwriting","spelling","expression"];
+const stationNames = ["شجرة الحكايات","شجرة القراءة","حديقة النحو","مرسم الخط","واحة الإملاء","زهور التعبير"];
 const storageKey = "bustan-progress-v1";
 
 async function run() {
@@ -92,6 +93,14 @@ async function run() {
     await page.locator(".station-link").first().waitFor();
     assert.equal(await page.locator(".station-link").count(),6);
     assert.equal(await page.locator(".trail a[data-growth]").count(),6);
+    assert.deepEqual(await page.locator(".station-card h3").allTextContents(),stationNames);
+    assert.deepEqual(await page.locator(".trail a strong").allTextContents(),stationNames);
+    assert.deepEqual(await page.locator(".station-link").evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
+    const photos = await page.locator(".station-art").evaluateAll(async images=>{
+      await Promise.all(images.map(image=>{image.loading="eager";return image.decode();}));
+      return images.map(image=>[image.naturalWidth,image.naturalHeight]);
+    });
+    assert.deepEqual(photos,[[740,796],...[1,2,3,4,5].map(()=>[600,1000])]);
     assert.match(await page.locator(".map-greeting").innerText(),/قارئ الضاد/);
     assert.equal((await saved()).profile.name,"قارئ الضاد");
     const {forms,games,bookCloze} = await page.evaluate(async()=>{
@@ -127,7 +136,7 @@ async function run() {
       } else await formal(forms.diagnostic[id],id==="reading" ? 3 : 4);
       await page.getByRole("button",{name:"مهارة أخرى"}).click();
     }
-    assert.deepEqual(Object.values((await saved()).routes),[0,1,2,2,1,2]);
+    assert.deepEqual(Object.values((await saved()).routes),[0,1,2,1,2,2]);
     assert.equal((await saved()).diagnostic.skills.grammar,100);
 
     console.log("Verified six diagnostic routes and resumption");

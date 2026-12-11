@@ -21,7 +21,7 @@ const goalTitles = {
   listening:"أفهم ما أسمع", reading:"أفهم ما أقرأ", grammar:"أميز أقسام الكلمة",
   spelling:"أكتب لام التعريف", handwriting:"أتدرب على خط النسخ", expression:"أعبر بجملة سليمة",
 };
-for (const [id, name] of Object.entries(trees)) {
+for (const [index, [id, name]] of Object.entries(trees).entries()) {
   const [stage, label] = growth(id);
   const goalArt = img("stations/" + id + "-tree.webp", "", "goal-art");
   goalArt.loading = "lazy";
@@ -30,11 +30,11 @@ for (const [id, name] of Object.entries(trees)) {
       node("a",{href:"sections.html#"+id},name+" ←"))));
   const titleId = "station-" + id;
   const art = img("stations/" + id + "-tree.webp", "", "station-art");
-  art.loading = "lazy";
+  art.loading = index === 0 ? "eager" : "lazy";
   const action = stage === "seed" ? "ابدأ المحطة" : stage === "fruit" ? "راجع المحطة" : "تابع المحطة";
   cards.append(node("li", {}, node("article", {class:"station-card","data-station":id,"aria-labelledby":titleId},
     node("div",{class:"station-meta"},
-      node("span",{},skills[id].title),
+      node("span",{class:"station-skill"},node("span",{class:"station-order","aria-hidden":"true"},arabic(index+1)),skills[id].title),
       node("span",{class:"station-status","data-growth":stage},label)),
     art,
     node("h3",{id:titleId},name),
