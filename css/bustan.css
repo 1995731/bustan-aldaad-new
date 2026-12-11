@@ -99,14 +99,7 @@
   .orchard-score span { display:flex; gap:.4rem; align-items:center; padding:.25rem .8rem; background:var(--white); border-radius:99px; color:var(--muted); font-size:.88rem; }
   .orchard-score strong { color:var(--green); }
   .orchard-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; align-items:start; }
-  #orchard .station-cards { margin:0; }
-  #orchard .station-card { height:100%; padding:0 0 .8rem; border-radius:1.15rem; overflow:hidden; }
-  #orchard .station-card .station-art { height:clamp(10.5rem,24vw,15rem); object-fit:contain; }
   .goal-art { object-fit:contain; }
-  .station-skill { display:inline-flex; align-items:center; gap:.35rem; }
-  .station-order { display:grid; place-items:center; border-radius:50%; min-width:1.4rem; min-height:1.4rem; background:var(--sage); color:var(--ink); font-weight:700; }
-  #orchard .station-card h3 { font-size:clamp(1.22rem,2.25vw,1.65rem); }
-  #orchard .station-card .station-link { margin-block-start:auto; }
   .garden-map { margin:0; padding:.65rem; border:1px solid var(--line); border-radius:1.15rem; background:var(--white); }
   .garden-map > summary { padding-inline:.35rem; }
   .garden-map .trail { margin-block:.4rem; }

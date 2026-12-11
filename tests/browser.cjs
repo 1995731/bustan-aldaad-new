@@ -96,6 +96,7 @@ async function run() {
     assert.deepEqual(await page.locator(".station-card h3").allTextContents(),stationNames);
     assert.deepEqual(await page.locator(".trail a strong").allTextContents(),stationNames);
     assert.deepEqual(await page.locator(".station-link").evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
+    assert.deepEqual(await page.locator(".station-progress progress").evaluateAll(bars=>bars.map(bar=>bar.value)),[0,0,0,0,0,0]);
     const photos = await page.locator(".station-art").evaluateAll(async images=>{
       await Promise.all(images.map(image=>{image.loading="eager";return image.decode();}));
       return images.map(image=>[image.naturalWidth,image.naturalHeight]);
@@ -271,6 +272,20 @@ async function run() {
         await page.locator("h1").waitFor();
         assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+" overflows at "+width);
+        if (path === "orchard.html") {
+          await page.locator(".station-cover").last().waitFor({state:"attached"});
+          const covers = await page.locator(".station-cover").evaluateAll(elements=>elements.map(element=>{
+            const frame = element.getBoundingClientRect();
+            const image = element.firstElementChild;
+            const art = image.getBoundingClientRect();
+            return {x:frame.x,y:frame.y,ratio:frame.width/frame.height,
+              fullBleed:frame.width===art.width && frame.height===art.height && getComputedStyle(image).objectFit==="cover"};
+          }));
+          assert.ok(covers.every(cover=>cover.fullBleed && Math.abs(cover.ratio-1.36)<.01),"artwork framing at "+width);
+          assert.equal(covers[0].y,covers[1].y);
+          assert.ok(covers[0].x>covers[1].x && covers[2].y>covers[0].y,"two RTL columns at "+width);
+          assert.deepEqual(await page.locator(".station-progress progress").evaluateAll(bars=>bars.map(bar=>bar.value)),[100,100,100,100,100,100]);
+        }
       }
     }
     assert.deepEqual(errors,[]);

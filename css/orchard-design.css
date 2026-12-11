@@ -24,14 +24,6 @@
   #orchard .section-head { text-align:start; margin-block:0 .6rem; }
   #orchard .section-head h2 { font-size:clamp(1.7rem,5vw,2.45rem); }
   #orchard .map-actions { margin-block:0 .7rem; }
-  #orchard .station-cards { gap:.85rem; margin-block:.8rem 1.2rem; }
-  #orchard .station-card { background:var(--white); box-shadow:none; padding:0 0 .7rem; border-radius:1rem; gap:.36rem; }
-  #orchard .station-card::before { display:none; }
-  #orchard .station-meta { padding:.55rem .65rem 0; }
-  #orchard .station-card .station-art { border-radius:0; background:var(--station-tint,var(--sage)); }
-  #orchard .station-card h3,#orchard .station-card p { padding-inline:.55rem; }
-  #orchard .station-card .station-link { width:calc(100% - 1.35rem); }
-  [data-theme="dark"] #orchard .station-card .station-art { background:var(--sage); }
   .dashboard-goals { padding-block:1.05rem; }
   .dashboard-goals > summary { cursor:pointer; padding:.65rem 0; font-weight:700; }
   .dashboard-goals > summary:focus-visible { outline:2px solid var(--green); outline-offset:.2rem; }
@@ -46,9 +38,6 @@
   .dashboard-copy { padding:.95rem .8rem; }
   .dashboard-copy h1 { font-size:clamp(1.8rem,6vw,2.65rem); }
   .dashboard-picture { min-height:12rem; }
-  #orchard .station-card .station-art { height:6.3rem; }
-  #orchard .station-card h3 { line-height:1.22; }
-  #orchard .station-card p { line-height:1.55; }
 }
 @media(max-width:350px) {
   .dashboard-intro { grid-template-columns:minmax(0,1fr); }

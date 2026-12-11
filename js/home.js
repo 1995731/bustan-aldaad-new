@@ -21,8 +21,12 @@ const goalTitles = {
   listening:"أفهم ما أسمع", reading:"أفهم ما أقرأ", grammar:"أميز أقسام الكلمة",
   spelling:"أكتب لام التعريف", handwriting:"أتدرب على خط النسخ", expression:"أعبر بجملة سليمة",
 };
+const shortTopics = {
+  handwriting:"حرفا الجيم والحاء",
+  spelling:"اللام الشمسية والقمرية",
+};
 for (const [index, [id, name]] of Object.entries(trees).entries()) {
-  const [stage, label] = growth(id);
+  const [stage] = growth(id);
   const goalArt = img("stations/" + id + "-tree.webp", "", "goal-art");
   goalArt.loading = "lazy";
   goals.append(node("li",{"data-station":id},goalArt,
@@ -31,16 +35,32 @@ for (const [index, [id, name]] of Object.entries(trees).entries()) {
   const titleId = "station-" + id;
   const art = img("stations/" + id + "-tree.webp", "", "station-art");
   art.loading = index === 0 ? "eager" : "lazy";
-  const action = stage === "seed" ? "ابدأ المحطة" : stage === "fruit" ? "راجع المحطة" : "تابع المحطة";
-  cards.append(node("li", {}, node("article", {class:"station-card","data-station":id,"aria-labelledby":titleId},
+  const isNew = stage === "seed";
+  const mastered = stage === "fruit";
+  const action = isNew ? "ادخل المحطة" : mastered ? "راجع المحطة" : "تابع المحطة";
+  const status = isNew ? "لم تبدأ" : mastered ? "تمّ الإتقان" : "قيد التعلّم";
+  const training = [id+"-2",id+"-3"];
+  const completed = training.filter(key=>Object.hasOwn(state.activityScores,key)).length;
+  const percent = mastered ? 100 : isNew ? 0 : 20 * (1 + completed + Number(stage==="bloom"));
+  const earned = training.filter(key=>state.activityStars[key]).length + Number(mastered);
+  const topic = shortTopics[id] ?? skills[id].topic.replace(/[\u064B-\u065F\u0670]/g,"");
+  const cover = node("div",{class:"station-cover"},art,
+    node("span",{class:"station-order","aria-hidden":"true"},arabic(index+1)));
+  const body = node("div",{class:"station-body"},
+    node("div",{class:"station-title"},
+      node("span",{class:"station-icon","aria-hidden":"true"}),node("h3",{id:titleId},name)),
+    node("p",{class:"station-topic"},topic),
     node("div",{class:"station-meta"},
-      node("span",{class:"station-skill"},node("span",{class:"station-order","aria-hidden":"true"},arabic(index+1)),skills[id].title),
-      node("span",{class:"station-status","data-growth":stage},label)),
-    art,
-    node("h3",{id:titleId},name),
-    node("p",{},skills[id].topic),
-    node("a",{class:"button station-link",href:"sections.html#" + id,"aria-describedby":titleId},
-      action,node("span",{"aria-hidden":"true"},"←")))));
+      node("span",{class:"station-status"},status),
+      node("span",{class:"station-stars",role:"img","aria-label":"نجوم المحطة: "+arabic(earned)+" من ٣"},
+        Array.from({length:3},(_,i)=>node("span",{class:i<earned ? "station-star earned" : "station-star","aria-hidden":"true"})))),
+    node("div",{class:"station-progress"},
+      node("progress",{max:100,value:percent,"aria-label":"التقدم في "+name}),
+      node("bdi",{dir:"rtl","aria-hidden":"true"},arabic(percent)+"٪")),
+    node("a",{class:"button station-link",href:"sections.html#"+id,"aria-describedby":titleId},
+      action,node("span",{"aria-hidden":"true"},"←")));
+  cards.append(node("li",{},node("article",
+    {class:"station-card","data-station":id,"aria-labelledby":titleId},cover,body)));
 }
 const container = document.querySelector(".trail");
 for (const anchor of container.querySelectorAll("a")) {
