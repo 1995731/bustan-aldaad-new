@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="css/welcome.css">
   <link rel="icon" href="assets/images/identity/book-tree-logo.webp">
 
-  <script type="module" src="js/stations.js"></script>
+  <script type="module" src="js/stations.js?map=1"></script>
 <link rel="stylesheet" href="css/settings.css">
 <script type="module" src="js/settings.js"></script>
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/orchard-design.css">
 <link rel="stylesheet" href="css/bustan.css">
-<link rel="stylesheet" href="css/stations.css">
+<link rel="stylesheet" href="css/stations.css?map=1">
 </head>
 <body>
 <a class="skip" href="#main">تَخَطَّ إِلَى الْمُحْتَوَى</a>
@@ -56,6 +56,20 @@
   <section class="wrap dashboard-goals" id="goals" aria-labelledby="goals-title" tabindex="-1" hidden>
     <h1 id="goals-title">ماذا سأتعلم؟</h1>
     <ol id="goal-cards" class="goal-cards"></ol>
+    <section class="orchard-map" aria-labelledby="orchard-map-title">
+      <h2 id="orchard-map-title">خريطة البستان المصورة</h2>
+      <nav class="orchard-map-board" aria-labelledby="orchard-map-title">
+        <img class="orchard-map-image" src="assets/images/maps/orchard-trail.webp" alt="" width="1400" height="934" loading="lazy">
+        <ol class="orchard-map-markers">
+          <li style="--x:20%;--y:21%"><a class="map-marker" data-station="listening" href="sections.html#listening"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>شجرة الحكايات</strong><small hidden></small></span></a></li>
+          <li style="--x:86%;--y:66%"><a class="map-marker" data-station="reading" href="sections.html#reading"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>شجرة القراءة</strong><small hidden></small></span></a></li>
+          <li style="--x:62%;--y:67%"><a class="map-marker" data-station="grammar" href="sections.html#grammar"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>حديقة النحو</strong><small hidden></small></span></a></li>
+          <li style="--x:43%;--y:36%"><a class="map-marker" data-station="handwriting" href="sections.html#handwriting"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>مرسم الخط</strong><small hidden></small></span></a></li>
+          <li style="--x:78%;--y:21%"><a class="map-marker" data-station="spelling" href="sections.html#spelling"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>واحة الإملاء</strong><small hidden></small></span></a></li>
+          <li style="--x:20%;--y:67%"><a class="map-marker" data-station="expression" href="sections.html#expression"><span class="station-icon" aria-hidden="true"></span><span class="map-marker-label"><strong>زهور التعبير</strong><small hidden></small></span></a></li>
+        </ol>
+      </nav>
+    </section>
   </section>
 </main>
 <footer class="site-footer"><div class="wrap footer-row"><span>رِحْلَةٌ فِي بُسْتَانِ الضَّادِ</span><a href="teacher-guide.html">دليل المعلم</a><a href="about.html">عن المشروع</a><a href="references.html">المراجع والمصادر</a><a href="sections.html#assessment">التقويم البعدي</a><a href="sections.html#results">تقرير الأداء</a></div></footer>

@@ -76,7 +76,7 @@ async function run() {
     }
 
     const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});
-    await fallbackPage.route("**/js/stations.js", route=>route.abort());
+    await fallbackPage.route(url=>url.pathname.endsWith("/js/stations.js"), route=>route.abort());
     await fallbackPage.goto(base+"orchard.html");
     const stationLinks = fallbackPage.locator("#station-links a");
     assert.deepEqual(await stationLinks.allTextContents(),stationNames);
@@ -307,6 +307,18 @@ async function run() {
           await page.locator("#goal-cards li").last().waitFor();
           assert.equal(await page.locator("#goal-cards li").count(),6);
           assert.equal(await page.locator("#orchard").isVisible(),false);
+          await page.getByRole("heading",{name:"خريطة البستان المصورة",exact:true}).waitFor();
+          await page.locator(".orchard-map-image").evaluate(async image=>{ await image.decode(); });
+          const markers = page.locator(".map-marker");
+          assert.deepEqual(await markers.evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
+          assert.ok((await markers.locator("small").allTextContents()).every(status=>status.includes("١٠٠٪")));
+          assert.ok(await page.locator(".orchard-map-board").evaluate(board=>{
+            const bounds = board.getBoundingClientRect();
+            const pins = [...board.querySelectorAll(".map-marker")].map(pin=>pin.getBoundingClientRect());
+            return pins.every((pin,index)=>pin.left>=bounds.left && pin.right<=bounds.right &&
+              pin.top>=bounds.top && pin.bottom<=bounds.bottom && pins.slice(index+1).every(other=>
+                pin.right<=other.left || pin.left>=other.right || pin.bottom<=other.top || pin.top>=other.bottom));
+          }), "map markers stay inside the image without overlapping at " + width);
           await page.getByRole("link",{name:"المحطات التعليمية",exact:true}).click();
           await page.locator("#orchard").waitFor();
         }

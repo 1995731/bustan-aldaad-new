@@ -6,6 +6,8 @@ import { node, img, stopAudio, rafiq, link, paragraph } from "./widgets.js";
 const cards = document.querySelector("#station-cards");
 const stationCards = document.createDocumentFragment();
 const goals = document.querySelector("#goal-cards");
+const mapStatuses = new Map(Array.from(document.querySelectorAll(".map-marker"), marker=>
+  [marker.dataset.station,marker.querySelector("small")]));
 const goalTitles = {
   listening:"أفهم ما أسمع", reading:"أفهم ما أقرأ", grammar:"أميز أقسام الكلمة",
   spelling:"أكتب لام التعريف", handwriting:"أتدرب على خط النسخ", expression:"أعبر بجملة سليمة",
@@ -31,6 +33,11 @@ for (const [index, [id, name]] of Object.entries(trees).entries()) {
   const training = [id+"-2",id+"-3"];
   const completed = training.filter(key=>Object.hasOwn(state.activityScores,key)).length;
   const percent = mastered ? 100 : isNew ? 0 : 20 * (1 + completed + Number(stage==="bloom"));
+  const mapStatus = mapStatuses.get(id);
+  if (mapStatus) {
+    mapStatus.textContent = status + " · " + arabic(percent) + "٪";
+    mapStatus.hidden = false;
+  }
   const earned = training.filter(key=>state.activityStars[key]).length + Number(mastered);
   const topic = shortTopics[id] ?? skills[id].topic.replace(/[\u064B-\u065F\u0670]/g,"");
   const cover = node("div",{class:"station-cover"},art,
