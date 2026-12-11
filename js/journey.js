@@ -545,36 +545,97 @@ function gamePage(id) {
     link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games")));
 }
 function achievement() {
-  const body=scene("لوحة إنجازي",{voice:hasNewAudio("achievements") ? "achievements" : null,showTeacher:false});
-  main.querySelector(".scene-hero").classList.add("dashboard-page-title");
-  function assessmentResult(label, assessment) {
-    const scores = keys.map(id=>assessment?.skills[id]).filter(isScore);
-    return node("p",{},node("strong",{},label+" · "),scores.length
-      ? percent(Math.round(scores.reduce((sum,n)=>sum+n,0)/scores.length))+" — متوسط "+arabic(scores.length)+" من ٦ مهارات"
-      : "لم يُسلّم");
-  }
-  body.append(node("div",{class:"dashboard-stats achievement-stats"},
-    [[percent(Math.round(medals()*100/keys.length)),"إتقان الوحدة"],[arabic(stars()),"النجوم"],
-      [arabic(points()),"النقاط"],[arabic(medals()),"الثمار"]].map(([value,label])=>
-      node("div",{},node("strong",{},value),node("span",{},label)))),
-    card(heading("h2","تطوّري في الاختبارين"),assessmentResult("القبلي",state.diagnostic),
-      assessmentResult("البعدي",state.assessment),actions(link("ابدأ القبلي",screen("diagnostic")),
-        link("ابدأ البعدي",screen("assessment")),link("تفاصيل الأداء",screen("results")))));
-  const report=node("p",{role:"status"});
-  body.append(card(heading("h2","مستواي في كل مهارة"),heading("h3",(state.profile?.name ? state.profile.name+" — " : "")+arabic(medals())+" مِنْ ٦ ثِمَارٍ"),
-    meter(medals(),6,"الثِّمَارُ الْمُكْتَسَبَةُ"),
-    paragraph("التَّقَدُّمُ: "+percent(Math.round(medals()*100/6))+" · النُّجُومُ: "+arabic(stars())),
-    stars() ? img("rewards/gold-star.jpg","","reward-icon") : null,
-    medals()===6 ? img("rewards/book-tree-medal.jpg","شَارَةُ الْإِتْقَانِ","reward-icon") : null,
-    node("ul",{class:"fruit-grid"},keys.map(id=>node("li",{},node("button",{type:"button",class:state.mastery[id]?"fruit-tile":"fruit-tile pending",
-      onclick:()=>{report.textContent=skills[id].title+" — "+(state.mastery[id]?"مُكْتَمِلَةٌ":"تَحْتَاجُ إِلَى اسْتِكْمَالٍ");}},fruitArt(id),skills[id].fruit),
-    node("a",{href:screen(id)},skills[id].title),paragraph(state.mastery[id]?"مُكْتَمِلَةٌ":"تَحْتَاجُ إِلَى اسْتِكْمَالٍ")))),
-    report,actions(back(),link("شَهَادَةُ إِنْجَازِي",screen("certificate")),link("إِلَى لِقَاءٍ جَدِيدٍ",screen("farewell")))),
-    card(heading("h2","ماذا أفعل الآن؟"),
-      paragraph(state.diagnostic ? "تابع المحطات التي تحتاج إلى تدريب، ثم راجع نتيجتك في التقويم البعدي." : "ابدأ التقويم القبلي حتى تحصل على توصيات تناسب مهاراتك."),
-      link(state.diagnostic ? "خريطة البستان" : "ابدأ التقويم القبلي",state.diagnostic ? home : screen("diagnostic"))));
+  const body = scene("لوحة إنجازي", {showTeacher:false});
+  const hero = main.querySelector(".scene-hero");
+  hero.classList.add("dashboard-page-title", "achievement-title");
+  const title = hero.querySelector(".scene-copy");
+  title.prepend(node("span", {class:"achievement-kicker"}, "تقدّم الوحدة"));
+  title.append(paragraph("تابع رحلتك، وانظر إلى نمو مهاراتك وشجرتك."));
 
+  const icons = (symbol, color) => node("span", {
+    class:"achievement-icon", "data-color":color, "aria-hidden":"true",
+  }, symbol);
+  const skillRows = [
+    ["listening","الاستماع","♬","green","مستمع البستان"],
+    ["reading","القراءة","▣","green","فارس القراءة"],
+    ["grammar","النحو","♔","blue","بطل النحو"],
+    ["spelling","الإملاء","☼","gold","نجم الإملاء"],
+    ["handwriting","الخط","✎","violet","فنان الخط"],
+    ["expression","التعبير","✿","pink","مبدع التعبير"],
+  ];
+  const fruitCount = medals();
+  const stats = [
+    [percent(Math.round(fruitCount * 100 / keys.length)), "إتقان الوحدة", "◎", "blue"],
+    [arabic(stars()), "النجوم", "☆", "gold"],
+    [arabic(points()), "البذور", "⚘", "green"],
+    [arabic(fruitCount), "الثمار", "♧", "pink"],
+  ];
+  const panelLink = (label, id) => node("a", {class:"achievement-link", href:screen(id)}, label);
+  function assessmentResult(label, assessment) {
+    const scores = keys.map(id => assessment?.skills[id]).filter(isScore);
+    const average = scores.length ? Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length) : 0;
+    return node("div", {class:"achievement-assessment"},
+      node("strong", {}, label), meter(average, 100, label),
+      node("span", {}, scores.length ? percent(average) : "لم يُسلّم"));
+  }
+  function badge(label, unlocked) {
+    return node("li", {},
+      node("img", {class:"achievement-cup", src:"assets/images/identity/achievement-cup.svg", alt:""}),
+      node("span", {}, label), node("small", {}, unlocked ? "تحققت" : "لم تتحقق"));
+  }
+
+  const recommendations = state.diagnostic
+    ? paragraph("تابع المحطات التي تحتاج إلى تدريب، ثم راجع نتيجتك في التقويم البعدي.")
+    : paragraph("ابدأ الاختبار القبلي حتى تحصل على توصيات تناسب مهاراتك.");
+  const certified = canCertify(state);
+  body.classList.add("achievement-dashboard");
+  body.append(
+    node("div", {class:"dashboard-stats achievement-stats"},
+      stats.map(([value, label, symbol, color]) => node("div", {}, icons(symbol, color),
+        node("div", {}, node("strong", {}, value), node("span", {}, label))))),
+    node("div", {class:"achievement-columns"},
+      node("div", {class:"achievement-panels"},
+        card(heading("h2", "تطوّري في الاختبارين"),
+          paragraph("تُحسب النسب من نتائج المهارات التي سُلّمت في كل اختبار."),
+          assessmentResult("القبلي", state.diagnostic),
+          assessmentResult("البعدي", state.assessment),
+          node("div", {class:"achievement-actions"},
+            panelLink("ابدأ القبلي", "diagnostic"), panelLink("ابدأ البعدي", "assessment"),
+            state.diagnostic || state.assessment ? panelLink("تفاصيل الأداء", "results") : null)),
+        card(heading("h2", "مستواي في كل مهارة"),
+          node("ul", {class:"achievement-skills"}, skillRows.map(([id, label, symbol, color]) => {
+            const score = state.assessment?.skills[id] ?? state.practice[id] ?? state.diagnostic?.skills[id];
+            return node("li", {}, icons(symbol, color),
+              node("div", {}, node("strong", {}, label),
+                node("small", {}, state.mastery[id] ? "متقنة" : isScore(score) ? "قيد التدريب" : "بانتظار التقييم")),
+              node("span", {class:"achievement-score"}, isScore(score) ? percent(score) : "–"),
+              panelLink("المحطة", id));
+          }))),
+        card(heading("h2", "ماذا أفعل الآن؟"), recommendations,
+          hasNewAudio("achievements") ? node("details", {class:"achievement-audio"},
+            node("summary", {}, "استمع إلى إرشادات الإنجاز"), player("achievements")) : null)),
+      node("aside", {class:"achievement-panels"},
+        node("section", {class:"card achievement-growth"},
+          heading("h2", "شجرتي تنمو"),
+          node("div", {},
+            fruitCount ? node("span", {class:"achievement-tree", "aria-hidden":"true"}, "🌳")
+              : img("identity/achievement-sprout.svg", "", "achievement-tree"),
+            paragraph("أتقنت " + arabic(fruitCount) + " من " + arabic(keys.length) +
+              " محطات. أنجز التدريب والتقويم لتكبر شجرتك."))),
+        card(heading("h2", "شاراتي"), node("ul", {class:"achievement-badges"},
+          skillRows.map(([id, , , , label]) => badge(label, state.mastery[id])),
+          badge("حارس بستان الضاد", certified))),
+        card(heading("h2", "شهادة الإتمام"),
+          paragraph("أكمل القبلي وأتقن المحطات الست، وحقّق " + percent(threshold) +
+            " على الأقل في كل مهارة في التقويم البعدي."),
+          certified ? panelLink("افتح شهادة الإتمام", "certificate") : null))),
+    node("button", {class:"achievement-reset", type:"button", onclick:() => {
+      if (!window.confirm("هل تريد حذف تقدّمك وإعادة الرحلة؟")) return;
+      restart();
+      navigate();
+    }}, "↶ إعادة ضبط التقدم"));
 }
+
 function certificate() {
   const date = canCertify(state) ? state.certificate : null;
   const body=scene("حارس بستان الضاد",{voice:date && hasNewAudio("certificate") ? "certificate" : null,art:date ? "scenes/orchard-growth.webp" : "rewards/book-tree-medal.jpg"});
@@ -608,6 +669,10 @@ function navigate() {
   stopAudio();
   document.documentElement.toggleAttribute("data-reduced",state.reduced);
   const id=location.hash.slice(1);
+  document.body.classList.toggle("achievement-page", id === "achievements");
+  const achievementTab = document.querySelector('.dashboard-header nav a[href$="#achievements"]');
+  if (id === "achievements") achievementTab?.setAttribute("aria-current", "page");
+  else achievementTab?.removeAttribute("aria-current");
   if (Object.hasOwn(trees,id)) station(id);
   else if (id === "comprehension") location.replace(screen("reading"));
   else if (id === "results") report();
