@@ -20,7 +20,7 @@ export const paragraph = text => node("p", {}, text);
 export function rafiq(...guidance) {
   const context = typeof guidance[0] === "object" && !(guidance[0] instanceof Node)
     ? guidance.shift() : {};
-  const summary = node("summary",{},img("identity/rafiq.svg",""),node("span",{},"رفيق الضاد"));
+  const summary = node("summary",{},img("identity/rafiq-hoopoe.webp"),node("span",{},"رفيق الضاد"));
   const input = node("input",{id:"rafiq-question",maxlength:"200",autocomplete:"off",placeholder:"مثلًا: كيف أبدأ؟"});
   const reply = node("div",{class:"rafiq-reply",role:"status","aria-live":"polite"},
     paragraph("أهلًا! اسألني عن مهارة أو اطلب تلميحًا."));

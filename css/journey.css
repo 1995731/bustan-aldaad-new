@@ -206,7 +206,7 @@ textarea { resize:vertical; }
   box-shadow:0 .2rem .75rem #19382d38; font-weight:700;
 }
 .rafiq-float > summary::-webkit-details-marker { display:none; }
-.rafiq-float > summary img { width:2.05rem; height:2.05rem; object-fit:contain; background:#edf4d0; border-radius:50%; }
+.rafiq-float > summary img { width:2.05rem; height:2.05rem; padding:.125rem; object-fit:contain; background:#edf4d0; border-radius:50%; }
 .rafiq-panel {
   position:absolute; left:0; bottom:calc(100% + .55rem); width:min(21rem,calc(100vw - 2rem));
   max-height:60vh; overflow:auto; display:grid; justify-items:start; gap:.5rem;
