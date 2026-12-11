@@ -286,8 +286,3 @@
   .orchard-map-markers li { position:static; transform:none; }
   .map-marker-label { padding-inline:.27rem; }
 }
-
-/* Leave room to scroll the footer links above the floating Rafiq button. */
-.orchard-footer {
-  margin-block-end:calc(3.5rem + max(.85rem, env(safe-area-inset-bottom)));
-}

@@ -86,13 +86,6 @@
   min-height:clamp(40rem, 77vh, 57rem);
   padding-block:1.2rem 3rem;
 }
-.achievement-page .site-footer {
-  background:var(--achievement-background);
-  border-block-start:1px solid var(--achievement-border);
-  color:var(--green);
-  padding-block:.15rem;
-  font-size:.8rem;
-}
 .achievement-page .dashboard-header nav a[aria-current] {
   background:var(--achievement-green);
   color:var(--green);
@@ -184,8 +177,5 @@
   .achievement-columns { grid-template-columns:minmax(0,1fr); }
   .achievement-stats > div { flex-wrap:wrap; gap:.2em .45em; padding-inline:.45em; }
 }
-.achievement-unit { display:none; }
-.achievement-page .achievement-unit { display:inline; color:var(--muted); }
-.achievement-page .sections-teacher-link { display:none; }
 .achievement-growth img.achievement-tree { inline-size:3.8em; flex:none; }
 .achievement-audio summary { color:var(--green); cursor:pointer; }

@@ -1,6 +1,7 @@
 .welcome {
   display: grid;
   place-items: center;
+  grid-template-rows: minmax(calc(100svh - 1rem), auto) auto;
   min-height: 100svh;
   padding-block: .5rem;
   background: radial-gradient(ellipse at 50% 28%, #e7f4fa, #f8f7eb 82%);
