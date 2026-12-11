@@ -25,8 +25,6 @@
   #orchard .section-head h2 { font-size:clamp(1.7rem,5vw,2.45rem); }
   #orchard .map-actions { margin-block:0 .7rem; }
   .dashboard-goals { padding-block:1.05rem; }
-  .dashboard-goals > summary { cursor:pointer; padding:.65rem 0; font-weight:700; }
-  .dashboard-goals > summary:focus-visible { outline:2px solid var(--green); outline-offset:.2rem; }
   .lesson-hero { border-radius:1.1rem; }
   .lesson-board > .card { border-radius:1rem; }
   .lesson-board .lesson-example { border-inline-start:3px solid #9eb083; }

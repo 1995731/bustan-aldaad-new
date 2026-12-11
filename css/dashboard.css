@@ -26,7 +26,7 @@
 .goal-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; list-style:none; padding:0; }
 .goal-cards li { min-width:0; border:1px solid var(--line); border-radius:1rem; overflow:hidden; background:var(--white); }
 .goal-cards li div { padding:.8rem; }
-.goal-cards h3 { margin:0; }
+.goal-cards h2 { margin:0; font-size:1.17em; }
 .goal-art { width:100%; height:clamp(5rem,15vw,10rem); object-fit:cover; object-position:center 30%; background:var(--station-tint,var(--sage)); }
 .goal-cards a { display:inline-flex; align-items:center; min-height:44px; }
 [data-station="listening"] { --station-tint:#f0e8ce; }

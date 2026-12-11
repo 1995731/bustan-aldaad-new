@@ -92,9 +92,7 @@ async function run() {
     await page.waitForURL("**/orchard.html");
     await page.locator(".station-link").first().waitFor();
     assert.equal(await page.locator(".station-link").count(),6);
-    assert.equal(await page.locator(".trail a[data-growth]").count(),6);
     assert.deepEqual(await page.locator(".station-card h3").allTextContents(),stationNames);
-    assert.deepEqual(await page.locator(".trail a strong").allTextContents(),stationNames);
     assert.deepEqual(await page.locator(".station-link").evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
     assert.deepEqual(await page.locator(".station-progress progress").evaluateAll(bars=>bars.map(bar=>bar.value)),[0,0,0,0,0,0]);
     const photos = await page.locator(".station-art").evaluateAll(async images=>{
@@ -102,7 +100,9 @@ async function run() {
       return images.map(image=>[image.naturalWidth,image.naturalHeight]);
     });
     assert.deepEqual(photos,[[740,796],...[1,2,3,4,5].map(()=>[600,1000])]);
-    assert.match(await page.locator(".map-greeting").innerText(),/قارئ الضاد/);
+    assert.equal(await page.locator(".garden-map, .map-greeting").count(),0);
+    assert.equal(await page.getByText("استمع إلى الترحيب",{exact:true}).count(),0);
+    assert.equal(await page.getByText("ماذا سأتعلم؟",{exact:true}).count(),0);
     assert.equal((await saved()).profile.name,"قارئ الضاد");
     const {forms,games,bookCloze} = await page.evaluate(async()=>{
       const assessment = await import("./content/assessment.js");
@@ -267,9 +267,9 @@ async function run() {
     assert.ok(media.every(n=>Number.isFinite(n) && n>0));
     for (const width of [320,390,768,1280]) {
       await page.setViewportSize({width,height:880});
-      for (const path of ["","orchard.html","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
+      for (const path of ["","orchard.html","orchard.html#goals","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
         assert.equal((await open(path))?.status() ?? 200,200);
-        await page.locator("h1").waitFor();
+        await page.locator("h1:visible").waitFor();
         assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+" overflows at "+width);
         if (path === "orchard.html") {
@@ -285,6 +285,19 @@ async function run() {
           assert.equal(covers[0].y,covers[1].y);
           assert.ok(covers[0].x>covers[1].x && covers[2].y>covers[0].y,"two RTL columns at "+width);
           assert.deepEqual(await page.locator(".station-progress progress").evaluateAll(bars=>bars.map(bar=>bar.value)),[100,100,100,100,100,100]);
+          assert.equal(await page.locator("#goals").isVisible(),false);
+          await page.getByRole("link",{name:"الأهداف",exact:true}).click();
+          await page.getByRole("heading",{name:"الأهداف",exact:true}).waitFor();
+          assert.equal(await page.locator("#orchard").isVisible(),false);
+          await page.goBack();
+          await page.locator("#orchard").waitFor();
+        }
+        if (path === "orchard.html#goals") {
+          await page.locator("#goal-cards li").last().waitFor();
+          assert.equal(await page.locator("#goal-cards li").count(),6);
+          assert.equal(await page.locator("#orchard").isVisible(),false);
+          await page.getByRole("link",{name:"المحطات التعليمية",exact:true}).click();
+          await page.locator("#orchard").waitFor();
         }
       }
     }
