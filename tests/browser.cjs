@@ -75,6 +75,16 @@ async function run() {
       await rubric.getByRole("button",{name:"حِفْظُ تَقْوِيمِ الْمُعَلِّمِ"}).click();
     }
 
+    const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});
+    await fallbackPage.route("**/js/stations.js", route=>route.abort());
+    await fallbackPage.goto(base+"orchard.html");
+    const stationLinks = fallbackPage.locator("#station-links a");
+    assert.deepEqual(await stationLinks.allTextContents(),stationNames);
+    assert.deepEqual(await stationLinks.evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
+    await stationLinks.first().click();
+    await fallbackPage.waitForURL("**/sections.html#listening");
+    await fallbackPage.close();
+
     await open("");
     await page.locator(".welcome-art").evaluate(async image=>await image.decode());
     assert.deepEqual(await page.locator(".welcome-art").evaluate(image=>[image.naturalWidth,image.naturalHeight]),[1751,2336]);
@@ -91,6 +101,7 @@ async function run() {
     await page.locator("#start-journey").click();
     await page.waitForURL("**/orchard.html");
     await page.locator(".station-link").first().waitFor();
+    assert.equal(await page.locator("#station-links").isVisible(),false);
     assert.equal(await page.locator(".station-link").count(),6);
     assert.deepEqual(await page.locator(".station-card h3").allTextContents(),stationNames);
     assert.deepEqual(await page.locator(".station-link").evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);

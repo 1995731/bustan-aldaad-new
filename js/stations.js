@@ -4,6 +4,7 @@ import { state, growth, medals, stars, points, arabic } from "./progress.js";
 import { node, img, stopAudio, rafiq, link, paragraph } from "./widgets.js";
 
 const cards = document.querySelector("#station-cards");
+const stationCards = document.createDocumentFragment();
 const goals = document.querySelector("#goal-cards");
 const goalTitles = {
   listening:"أفهم ما أسمع", reading:"أفهم ما أقرأ", grammar:"أميز أقسام الكلمة",
@@ -47,9 +48,12 @@ for (const [index, [id, name]] of Object.entries(trees).entries()) {
       node("bdi",{dir:"rtl","aria-hidden":"true"},arabic(percent)+"٪")),
     node("a",{class:"button station-link",href:"sections.html#"+id,"aria-describedby":titleId},
       action,node("span",{"aria-hidden":"true"},"←")));
-  cards.append(node("li",{},node("article",
+  stationCards.append(node("li",{},node("article",
     {class:"station-card","data-station":id,"aria-labelledby":titleId},cover,body)));
 }
+cards.append(stationCards);
+document.querySelector("#station-links").hidden = true;
+
 const stationsSection = document.querySelector("#orchard");
 const goalsSection = document.querySelector("#goals");
 const stationsLink = document.querySelector('.dashboard-header a[href="orchard.html"]');
