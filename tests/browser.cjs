@@ -113,7 +113,7 @@ async function run() {
     assert.deepEqual(photos,[[740,796],...[1,2,3,4,5].map(()=>[600,1000])]);
     assert.equal(await page.locator(".garden-map, .map-greeting").count(),0);
     assert.equal(await page.getByText("استمع إلى الترحيب",{exact:true}).count(),0);
-    assert.equal(await page.getByText("ماذا سأتعلم؟",{exact:true}).count(),0);
+    assert.equal(await page.getByRole("heading",{name:"ماذا سأتعلم؟",exact:true}).count(),0);
     assert.equal((await saved()).profile.name,"قارئ الضاد");
     const {forms,games,bookCloze} = await page.evaluate(async()=>{
       const assessment = await import("./content/assessment.js");
@@ -298,7 +298,7 @@ async function run() {
           assert.deepEqual(await page.locator(".station-progress progress").evaluateAll(bars=>bars.map(bar=>bar.value)),[100,100,100,100,100,100]);
           assert.equal(await page.locator("#goals").isVisible(),false);
           await page.getByRole("link",{name:"الأهداف",exact:true}).click();
-          await page.getByRole("heading",{name:"الأهداف",exact:true}).waitFor();
+          await page.getByRole("heading",{name:"ماذا سأتعلم؟",exact:true}).waitFor();
           assert.equal(await page.locator("#orchard").isVisible(),false);
           await page.goBack();
           await page.locator("#orchard").waitFor();
