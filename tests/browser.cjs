@@ -233,13 +233,18 @@ async function run() {
     assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
 
     console.log("Verified six post-tests and printable certificate");
-    const {harvest, "word-baskets":baskets, ...otherGames} = games;
-    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets]]) {
+    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, ...otherGames} = games;
+    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon]]) {
       await open("sections.html#game-"+id);
       const choices = page.locator(".harvest-choices button");
       for (const [index,item] of game.questions.entries()) {
         await page.getByRole("heading",{name:item.prompt,exact:true}).waitFor();
         assert.deepEqual(await choices.allTextContents(),item.answers);
+        if (item.audio) {
+          await page.getByRole("button",{name:"استمع إلى الكلمة",exact:true}).click();
+          await page.waitForFunction(() => document.querySelector(".harvest-listen audio")?.ended,
+            null, {timeout:5000});
+        }
         const answer = choices.nth(item.correct);
         if (item.word && index === 0) {
           await page.locator(".basket-word").dragTo(answer);
@@ -350,7 +355,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, fruit and grammar quizzes + 12 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, fruit, grammar, and sun/moon quizzes + 10 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

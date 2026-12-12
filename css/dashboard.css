@@ -353,3 +353,5 @@
 .basket-word.dragging { position:relative; z-index:1; pointer-events:none; cursor:grabbing; }
 .basket-choices button { border-radius:.55rem; }
 .basket-choices .game-icon { color:#23563c; }
+.basket-choices:has(> button:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.harvest-listen audio { display:none; }

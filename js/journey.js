@@ -1,6 +1,6 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=word-baskets";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=sun-moon";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait } from "./widgets.js?v=rafiq-portrait";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
 import { lessonNotes } from "../content/lesson-notes.js";
 import { project, trees, pages, rubricRequired } from "../content/project.js?v=station-order";
@@ -559,7 +559,9 @@ function gamesPage() {
 }
 function choiceGame(id) {
   const {title, description, questions} = games[id];
-  const baskets = id === "word-baskets";
+  const spelling = id === "sun-moon";
+  const stationId = spelling ? "spelling" : id === "word-baskets" ? "grammar" : "reading";
+  const banner = img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const body = scene(title, {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("dashboard-page-title", "harvest-title");
@@ -574,6 +576,7 @@ function choiceGame(id) {
 
   function showQuestion(focus = true) {
     const item = questions[index];
+    const baskets = Boolean(item.word);
     let selected = null;
     let attempts = 0;
     const title = node("h2", {tabindex:"-1"}, item.prompt);
@@ -588,7 +591,7 @@ function choiceGame(id) {
     const picks = item.answers.map((answer, option) =>
       node("button", {type:"button", "aria-pressed":"false", "data-tone":baskets ? tones[option] : null,
         onclick:() => select(option)}, gameIcon(baskets ? "basket" : "fruit"), node("span", {}, answer)));
-    const word = baskets ? node("span", {class:"basket-word"}, gameIcon("fruit"), item.word) : null;
+    const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling ? "leaf" : "fruit"), item.word) : null;
     if (word) {
       let start;
       word.addEventListener("pointerdown", event => {
@@ -613,7 +616,18 @@ function choiceGame(id) {
         word.style.removeProperty("translate");
       });
     }
+    const recording = item.audio ? node("audio", {
+      src:teacherAudioPath(item.audio), preload:"none", onplay:() => stopAudio(recording),
+    }) : null;
+    const listen = recording ? node("div", {class:"harvest-listen"}, recording,
+      button("استمع إلى الكلمة", () => {
+        recording.muted = state.muted;
+        recording.volume = state.volume;
+        recording.currentTime = 0;
+        recording.play().catch(() => { report.textContent = "تعذّر تشغيل تسجيل الكلمة."; });
+      }, true)) : null;
     const next = button(index + 1 === questions.length ? "عرض النتيجة ←" : "تابع ←", () => {
+      stopAudio();
       index++;
       if (index === questions.length) showResult();
       else showQuestion();
@@ -645,10 +659,10 @@ function choiceGame(id) {
     );
     body.replaceChildren(node("section", {class:"card harvest-panel"},
       node("div", {class:"harvest-step"},
-        node("span", {class:"games-kicker"}, baskets ? trees.grammar : trees.reading),
+        node("span", {class:"games-kicker"}, trees[stationId]),
         node("span", {}, arabic(index+1) + " / " + arabic(questions.length))),
       meter(index, questions.length, "تقدّم أسئلة اللعبة"),
-      img("stations/reading-tree.webp", "", "harvest-banner"), title,
+      banner, title, listen,
       word ? node("div", {class:"basket-prompt"}, word,
         paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
       node("div", {class:baskets ? "harvest-choices basket-choices" : "harvest-choices",
@@ -844,7 +858,7 @@ function navigate() {
   else if (id === "diagnostic" || id === "assessment") assessment(id==="assessment");
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
-  else if (id === "game-harvest" || id === "game-word-baskets") choiceGame(id.slice(5));
+  else if (id === "game-harvest" || id === "game-word-baskets" || id === "game-sun-moon") choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();
