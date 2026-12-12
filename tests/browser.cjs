@@ -233,13 +233,23 @@ async function run() {
     assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
 
     console.log("Verified six post-tests and printable certificate");
-    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, vocabulary, ...otherGames} = games;
-    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon]]) {
+    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, vocabulary, quill, ...otherGames} = games;
+    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon],["quill",quill]]) {
       await open("sections.html#game-"+id);
       const choices = page.locator(".harvest-choices button");
       for (const [index,item] of game.questions.entries()) {
         await page.getByRole("heading",{name:item.prompt,exact:true}).waitFor();
-        assert.deepEqual(await choices.allTextContents(),item.answers);
+        if (item.type === "order") {
+          const bank = page.locator(".sentence-bank");
+          assert.deepEqual(await bank.locator("button").allTextContents(),item.answers);
+          for (const position of item.correct) {
+            await bank.getByRole("button",{name:item.answers[position],exact:true}).click();
+          }
+          assert.deepEqual(await page.locator(".sentence-answer button").allTextContents(),
+            item.correct.map(position=>item.answers[position]));
+        } else {
+          assert.deepEqual(await choices.allTextContents(),item.answers);
+        }
         if (item.audio) {
           await page.getByRole("button",{name:"استمع إلى الكلمة",exact:true}).click();
           await page.waitForFunction(() => document.querySelector(".harvest-listen audio")?.ended,
@@ -249,7 +259,7 @@ async function run() {
         if (item.word && index === 0) {
           await page.locator(".basket-word").dragTo(answer);
           assert.equal(await answer.getAttribute("aria-pressed"),"true");
-        } else {
+        } else if (item.type === "choice") {
           await answer.click();
         }
         await page.getByRole("button",{name:"تحقّق من إجابتي",exact:true}).click();
@@ -378,7 +388,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, four video-matched games + 8 other levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, five video-matched games + 6 other levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

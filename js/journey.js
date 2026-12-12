@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=vocabulary";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=quill";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
@@ -570,11 +570,39 @@ function compactGameScene(title, description) {
   return {body, heading, intro};
 }
 
+function sentenceTiles(item, onEdit) {
+  const chosen = [];
+  const placeholder = node("span", {class:"sentence-placeholder"}, "انقر الكلمات بالترتيب هنا.");
+  const answer = node("div", {class:"sentence-answer", role:"group", "aria-label":"ترتيب الجملة"}, placeholder);
+  const bank = node("div", {class:"sentence-bank", role:"group", "aria-label":"الكلمات المتاحة"});
+  const tiles = item.answers.map((text, index) => node("button", {type:"button", onclick:() => {
+    const position = chosen.indexOf(index);
+    if (position < 0) chosen.push(index);
+    else chosen.splice(position, 1);
+    const focused = document.activeElement === tiles[index];
+    render();
+    if (focused) tiles[index].focus({preventScroll:true});
+    onEdit();
+  }}, text));
+  function render() {
+    answer.replaceChildren(...(chosen.length ? chosen.map(index=>tiles[index]) : [placeholder]));
+    bank.replaceChildren(...tiles.filter((_,index)=>!chosen.includes(index)));
+  }
+  render();
+  return {
+    view:node("div", {class:"sentence-tiles"}, answer, bank),
+    complete:() => chosen.length === tiles.length,
+    correct:() => item.correct.every((index, position) => chosen[position] === index),
+    lock:() => { tiles.forEach(tile=>{tile.disabled = true;}); },
+  };
+}
+
 function choiceGame(id) {
   const {title, description, questions} = games[id];
   const spelling = id === "sun-moon";
-  const stationId = spelling ? "spelling" : id === "word-baskets" ? "grammar" : "reading";
-  const banner = img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
+  const ordering = id === "quill";
+  const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression"}[id];
+  const banner = ordering ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const {body, heading, intro} = compactGameScene(title, description);
   let index = 0;
   let firstCorrect = 0;
@@ -586,6 +614,7 @@ function choiceGame(id) {
     let attempts = 0;
     const title = node("h2", {tabindex:"-1"}, item.prompt);
     const report = node("p", {class:"harvest-feedback", role:"status"});
+    const sentence = ordering ? sentenceTiles(item, () => { report.textContent = ""; }) : null;
     function select(option) {
       if (picks[option].disabled) return;
       selected = option;
@@ -593,7 +622,7 @@ function choiceGame(id) {
       report.textContent = "";
     }
     const tones = ["gold","blue","violet"];
-    const picks = item.answers.map((answer, option) =>
+    const picks = ordering ? [] : item.answers.map((answer, option) =>
       node("button", {type:"button", "aria-pressed":"false", "data-tone":baskets ? tones[option] : null,
         onclick:() => select(option)}, gameIcon(baskets ? "basket" : "fruit"), node("span", {}, answer)));
     const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling ? "leaf" : "fruit"), item.word) : null;
@@ -639,21 +668,24 @@ function choiceGame(id) {
     });
     const controls = actions(
       button("تحقّق من إجابتي", () => {
-        if (selected === null) {
+        if (sentence ? !sentence.complete() : selected === null) {
           report.dataset.kind = "hint";
-          report.textContent = baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
+          report.textContent = sentence ? "اختر الكلمات كلها بالترتيب." : baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
           return;
         }
         attempts++;
-        if (selected !== item.correct) {
+        if (sentence ? !sentence.correct() : selected !== item.correct) {
           report.dataset.kind = "hint";
-          report.textContent = "جرّب مرة أخرى.";
+          report.textContent = sentence
+            ? "جرّب مرة أخرى. اقرأ ما قبل الفراغ وما بعده. حدّد ما تحتاجه الجملة: فعلًا أم اسمًا؟"
+            : "جرّب مرة أخرى.";
           return;
         }
         if (attempts === 1) firstCorrect++;
         report.dataset.kind = "correct";
         report.textContent = item.feedback;
         picks.forEach(pick => { pick.disabled = true; });
+        sentence?.lock();
         controls.replaceChildren(next);
         next.focus({preventScroll:true});
       }),
@@ -670,7 +702,7 @@ function choiceGame(id) {
       banner, title, listen,
       word ? node("div", {class:"basket-prompt"}, word,
         paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
-      node("div", {class:baskets ? "harvest-choices basket-choices" : "harvest-choices",
+      sentence?.view ?? node("div", {class:baskets ? "harvest-choices basket-choices" : "harvest-choices",
         role:"group", "aria-label":baskets ? "اختر سلة" : "اختر ثمرة", "data-tone":"gold"}, picks),
       report, controls));
     if (focus) title.focus({preventScroll:true});
@@ -960,7 +992,7 @@ function navigate() {
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
   else if (id === "game-vocabulary") vocabularyGame();
-  else if (id === "game-harvest" || id === "game-word-baskets" || id === "game-sun-moon") choiceGame(id.slice(5));
+  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill"].includes(id)) choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();
