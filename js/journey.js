@@ -508,26 +508,52 @@ function station(id) {
 }
 
 function gamesPage() {
-  const body=scene("ساحة الألعاب اللغوية",{showTeacher:false});
-  main.querySelector(".scene-hero").classList.add("dashboard-page-title","games-title");
+  const body = scene("ساحة الألعاب اللغوية", {showTeacher:false});
+  const hero = main.querySelector(".scene-hero");
+  hero.classList.add("dashboard-page-title", "games-title");
   body.classList.add("games-content");
+
+  const tiles = [
+    ["harvest", "fruit", "green"],
+    ["word-baskets", "basket", "blue"],
+    ["sun-moon", "sun", "gold"],
+    ["vocabulary", "book", "violet"],
+    ["quill", "words", "pink"],
+    ["detective", "target", "green"],
+    ["missing-word", "puzzle", "blue"],
+    ["draw", "pencil", "gold"],
+    ["verse-nouns", "leaf", "violet"],
+  ];
   const drawing = {title:"ارسم حرفك", description:"تتبّع الجيم والحاء وقارن رسمك بالنموذج."};
-  const gameSkills = {
-    "word-baskets":"grammar", "sun-moon":"spelling", vocabulary:"reading",
-    quill:"expression", detective:"spelling", "missing-word":"expression", draw:"handwriting", "verse-nouns":"grammar",
-  };
-  const order = ["harvest","word-baskets","sun-moon","vocabulary","quill","detective","missing-word","draw","verse-nouns"];
-  body.append(paragraph("العب لتتمرّن على مهارات الوحدة، وتابع نجومك في لوحة الإنجاز."),
-    node("details",{class:"games-audio"},
-      node("summary",{},"استمع إلى إرشادات اللعب"),player("games")),
-    node("div",{class:"language-games"},order.map((id,index)=>{
-      const game = id === "draw" ? drawing : games[id];
-      const art = img(game.art ? "scenes/"+game.art : "stations/handwriting-tree.webp", "", "game-art");
-      art.loading = index < 3 ? "eager" : "lazy";
-      return node("article", {class:"card", "data-station":gameSkills[id] ?? null},
-        art, node("div", {class:"game-card-body"}, heading("h2",game.title),
-          paragraph(game.description), link("العب الآن",screen("game-"+id))));
-    })),back());
+  const prizes = new Set(tiles.map(([id]) => id).filter(id =>
+    [0, 1].some(level => state.games[id+"-"+level] > 0)));
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(svg.namespaceURI, "use");
+    use.setAttribute("href", "assets/images/identity/game-icons.svg#"+name);
+    svg.append(use);
+    return node("span", {class:"game-icon", "aria-hidden":"true"}, svg);
+  }
+
+  const copy = hero.querySelector(".scene-copy");
+  copy.prepend(node("span", {class:"games-kicker"}, "تعلّم باللعب"));
+  copy.append(paragraph("العب لتتمرّن على مهارات الوحدة. كل لعبة تكملها بنجمة تضيف ثمرة إلى شجرتك."));
+  hero.append(node("div", {class:"games-fruit-count", "data-tone":"gold"},
+    icon("fruit"), node("div", {}, node("strong", {}, arabic(prizes.size)), node("span", {}, "الثمار"))));
+
+  body.append(node("div", {class:"language-games"}, tiles.map(([id, symbol, tone]) => {
+    const game = id === "draw" ? drawing : games[id];
+    const played = [0, 1].some(level => Object.hasOwn(state.games, id+"-"+level));
+    const titleId = "game-title-"+id;
+    return node("article", {class:"card game-card", "data-tone":tone, "aria-labelledby":titleId},
+      icon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
+      node("div", {class:"game-card-actions"},
+        node("a", {class:"game-play", href:screen("game-"+id), "aria-describedby":titleId},
+          node("span", {"aria-hidden":"true"}, "←"), played ? "العب مجددًا" : "العب الآن"),
+        prizes.has(id) ? node("span", {class:"game-prize"}, "ثمرة مجمّعة") : null));
+  })), node("details", {class:"games-audio"},
+    node("summary", {}, "استمع إلى إرشادات اللعب"), player("games")));
 }
 function drawingGame() {
   const body=scene("ارسم حرفك",{showTeacher:false});
