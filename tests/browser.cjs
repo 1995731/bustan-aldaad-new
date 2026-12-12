@@ -233,7 +233,7 @@ async function run() {
     assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
 
     console.log("Verified six post-tests and printable certificate");
-    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, ...otherGames} = games;
+    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, vocabulary, ...otherGames} = games;
     for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon]]) {
       await open("sections.html#game-"+id);
       const choices = page.locator(".harvest-choices button");
@@ -262,6 +262,29 @@ async function run() {
       await page.getByRole("link",{name:"كل الألعاب",exact:true}).click();
       await page.getByRole("article",{name:game.title}).getByText("ثمرة مجمّعة").waitFor();
     }
+
+    await open("sections.html#game-vocabulary");
+    for (const [round,{pairs}] of vocabulary.questions.entries()) {
+      const wordButtons = page.locator(".matching-words button");
+      const meaningButtons = page.locator(".matching-meanings button");
+      await wordButtons.first().waitFor();
+      assert.deepEqual(await wordButtons.allTextContents(),pairs.map(([word])=>word));
+      assert.deepEqual(await meaningButtons.allTextContents(),vocabulary.meaningOrder.map(index=>pairs[index][1]));
+      for (const [index,[word,meaning]] of pairs.entries()) {
+        await page.locator(".matching-words").getByRole("button",{name:word,exact:true}).click();
+        if (round === 0 && index === 0) {
+          await meaningButtons.first().click();
+          assert.match(await page.locator(".matching-feedback").innerText(),/يمكنك تجربة معنى آخر/);
+          assert.equal(await page.locator(".matching-progress progress").getAttribute("value"),"0");
+        }
+        await page.locator(".matching-meanings").getByRole("button",{name:meaning,exact:true}).click();
+      }
+    }
+    await page.getByRole("heading",{name:"جمعت ثمرة!",exact:true}).waitFor();
+    assert.equal(await page.locator(".harvest-result strong").innerText(),"١٠ مطابقات");
+    assert.equal((await saved()).games["vocabulary-0"],3);
+    await page.getByRole("button",{name:"العب مجددًا",exact:true}).click();
+    assert.equal(await page.locator(".matching-progress progress").getAttribute("value"),"0");
 
     for (const [id,game] of Object.entries(otherGames)) {
       for (const [level,items] of game.pools.entries()) {
@@ -355,7 +378,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, fruit, grammar, and sun/moon quizzes + 10 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, four video-matched games + 8 other levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

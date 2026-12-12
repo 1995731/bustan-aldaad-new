@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=sun-moon";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=vocabulary";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
@@ -557,11 +557,7 @@ function gamesPage() {
     node("h2", {id:"games-guide-title"}, "كيف ألعب؟"),
     paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، جرّب الإجابة قبل طلب التلميح.")));
 }
-function choiceGame(id) {
-  const {title, description, questions} = games[id];
-  const spelling = id === "sun-moon";
-  const stationId = spelling ? "spelling" : id === "word-baskets" ? "grammar" : "reading";
-  const banner = img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
+function compactGameScene(title, description) {
   const body = scene(title, {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("dashboard-page-title", "harvest-title");
@@ -571,6 +567,15 @@ function choiceGame(id) {
   copy.prepend(node("a", {class:"harvest-back", href:screen("games")}, "→ ساحة الألعاب"));
   const intro = paragraph(description);
   copy.append(intro);
+  return {body, heading, intro};
+}
+
+function choiceGame(id) {
+  const {title, description, questions} = games[id];
+  const spelling = id === "sun-moon";
+  const stationId = spelling ? "spelling" : id === "word-baskets" ? "grammar" : "reading";
+  const banner = img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
+  const {body, heading, intro} = compactGameScene(title, description);
   let index = 0;
   let firstCorrect = 0;
 
@@ -692,6 +697,102 @@ function choiceGame(id) {
   }
 
   showQuestion(false);
+}
+
+function vocabularyGame() {
+  const {title, description, questions, meaningOrder} = games.vocabulary;
+  const {body, heading, intro} = compactGameScene(title, description);
+  const total = questions.reduce((sum, question) => sum+question.pairs.length, 0);
+  const prompt = "اختر كلمة أولًا، ثم ابحث عن معناها.";
+  const report = node("p", {class:"harvest-feedback matching-feedback", "data-kind":"hint", role:"status"}, prompt);
+  const progress = meter(0, total, "تقدّم المطابقات");
+  const tally = node("span");
+  const percentLabel = node("span", {class:"matching-percent", "aria-hidden":"true"});
+  const words = node("div", {class:"matching-column matching-words", role:"group", "aria-label":"الكلمة"});
+  const meanings = node("div", {class:"matching-column matching-meanings", role:"group", "aria-label":"المعنى"});
+  const panel = node("section", {class:"card harvest-panel matching-panel"}, tally,
+    node("div", {class:"matching-progress"}, progress, percentLabel),
+    node("div", {class:"matching-columns"}, words, meanings), report);
+  let round = 0;
+  let matched = 0;
+
+  function updateProgress() {
+    tally.textContent = arabic(matched)+" من "+arabic(total)+" مطابقات";
+    progress.value = matched;
+    percentLabel.textContent = percent(Math.round(matched*100/total));
+  }
+
+  function startRound() {
+    const {pairs} = questions[round];
+    let selected = null;
+    let remaining = pairs.length;
+    const wordButtons = pairs.map(([word], index) =>
+      node("button", {type:"button", "aria-pressed":"false", onclick:() => {
+        selected = index;
+        wordButtons.forEach((wordButton, position) =>
+          wordButton.setAttribute("aria-pressed", String(position === index)));
+      }}, word));
+    const meaningButtons = meaningOrder.map(index => {
+      const [word, meaning] = pairs[index];
+      const matchButton = node("button", {type:"button", onclick:() => {
+        if (selected !== index) {
+          report.dataset.kind = "hint";
+          report.textContent = selected === null ? prompt
+            : "أعد قراءة المعنى وفكّر في موضع الكلمة في الآيات. يمكنك تجربة معنى آخر.";
+          return;
+        }
+        report.dataset.kind = "correct";
+        report.textContent = "أحسنت! «"+word+"» تعني «"+meaning+"».";
+        const wordButton = wordButtons[index];
+        const focusNext = document.activeElement === matchButton;
+        wordButton.setAttribute("aria-pressed","false");
+        for (const button of [wordButton, matchButton]) {
+          button.append(node("span", {"aria-hidden":"true"}, "✓"));
+          button.disabled = true;
+        }
+        selected = null;
+        matched++;
+        remaining--;
+        updateProgress();
+        if (matched === total) {
+          showResult();
+          return;
+        }
+        if (remaining === 0) round++;
+        if (remaining === 0) startRound();
+        if (focusNext) words.querySelector("button:not(:disabled)")?.focus({preventScroll:true});
+      }}, meaning);
+      return matchButton;
+    });
+    words.replaceChildren(node("h2", {}, "الكلمة"), ...wordButtons);
+    meanings.replaceChildren(node("h2", {}, "المعنى"), ...meaningButtons);
+  }
+
+  function start(focus = false) {
+    round = 0;
+    matched = 0;
+    heading.textContent = title;
+    intro.textContent = description;
+    report.dataset.kind = "hint";
+    report.textContent = prompt;
+    updateProgress();
+    startRound();
+    body.replaceChildren(panel);
+    if (focus) words.querySelector("button").focus({preventScroll:true});
+  }
+
+  function showResult() {
+    state.games["vocabulary-0"] = 3;
+    save();
+    heading.textContent = "جمعت ثمرة!";
+    intro.textContent = "ربطت كلمات الآيات بمعانيها.";
+    body.replaceChildren(node("section", {class:"card harvest-panel harvest-result", "data-tone":"gold"},
+      gameIcon("fruit"), node("strong", {}, arabic(total)+" مطابقات"),
+      actions(link("كل الألعاب", screen("games")), button("العب مجددًا", () => start(true), true))));
+    heading.focus({preventScroll:true});
+  }
+
+  start();
 }
 
 function drawingGame() {
@@ -858,6 +959,7 @@ function navigate() {
   else if (id === "diagnostic" || id === "assessment") assessment(id==="assessment");
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
+  else if (id === "game-vocabulary") vocabularyGame();
   else if (id === "game-harvest" || id === "game-word-baskets" || id === "game-sun-moon") choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
