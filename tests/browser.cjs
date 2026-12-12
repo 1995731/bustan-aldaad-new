@@ -2,8 +2,8 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const base = process.env.BUSTAN_TEST_URL || "http://127.0.0.1:3030/";
-const skillIds = ["listening","reading","grammar","handwriting","spelling","expression"];
-const stationNames = ["شجرة الحكايات","شجرة القراءة","حديقة النحو","مرسم الخط","واحة الإملاء","زهور التعبير"];
+const skillIds = ["listening","reading","grammar","spelling","handwriting","expression"];
+const stationNames = ["شجرة الحكايات","شجرة القراءة","حديقة النحو","واحة الإملاء","مرسم الخط","زهور التعبير"];
 const storageKey = "bustan-progress-v1";
 
 async function run() {
@@ -148,7 +148,7 @@ async function run() {
       } else await formal(forms.diagnostic[id],id==="reading" ? 3 : 4);
       await page.getByRole("button",{name:"مهارة أخرى"}).click();
     }
-    assert.deepEqual(Object.values((await saved()).routes),[0,1,2,1,2,2]);
+    assert.deepEqual((await saved()).routes,{listening:0,reading:1,grammar:2,spelling:2,handwriting:1,expression:2});
     assert.equal((await saved()).diagnostic.skills.grammar,100);
 
     console.log("Verified six diagnostic routes and resumption");

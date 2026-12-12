@@ -13,8 +13,8 @@ export const trees = {
   listening: "شجرة الحكايات",
   reading: "شجرة القراءة",
   grammar: "حديقة النحو",
-  handwriting: "مرسم الخط",
   spelling: "واحة الإملاء",
+  handwriting: "مرسم الخط",
   expression: "زهور التعبير",
 };
 export const rubricRequired = ["reading", "handwriting", "expression"];

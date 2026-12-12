@@ -3,7 +3,7 @@ import { state, save, restart, threshold, track, arabic, medals, stars, points, 
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait } from "./widgets.js?v=rafiq-portrait";
 
 import { lessonNotes } from "../content/lesson-notes.js";
-import { project, trees, pages, rubricRequired } from "../content/project.js";
+import { project, trees, pages, rubricRequired } from "../content/project.js?v=station-order";
 import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
 import { remedies } from "./guide.js";
 
