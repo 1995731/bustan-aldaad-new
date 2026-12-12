@@ -4,7 +4,7 @@
   grid-template-rows: minmax(calc(100svh - 1rem), auto) auto;
   min-height: 100svh;
   padding-block: .5rem;
-  background: radial-gradient(ellipse at 50% 28%, #e7f4fa, #f8f7eb 82%);
+  background: var(--paper);
 }
 .welcome-cover {
   position: relative;
@@ -62,11 +62,9 @@
   font: 700 max(16px, 4.1cqi)/1.2 var(--display);
 }
 .cover-name #learner-name:not(:placeholder-shown) { background: #fff; }
+
 [data-theme="dark"] .welcome { background: var(--paper); }
 
-#orchard {
-  background: radial-gradient(ellipse at 85% 8%, #e4f1dd, transparent 55%), #fbf8ee;
-}
 .garden-map { max-width:740px; margin-inline:auto; }
 .garden-map > summary { cursor:pointer; width:fit-content; margin:0 auto 1rem; min-height:44px; padding:.5rem .9rem; color:#234d34; background:#e7efe0; border:1px solid #afc4a7; border-radius:1rem; font-weight:700; }
 .garden-map > summary:focus-visible { outline:3px solid #622b05; outline-offset:2px; }

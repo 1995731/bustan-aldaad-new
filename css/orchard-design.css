@@ -1,6 +1,5 @@
 @media screen {
   :root:not([data-theme="dark"]) {
-    --paper:#fbf9f1;
     --white:#fffef8;
     --line:#d8e1cc;
     --sage:#edf2e5;
@@ -20,7 +19,7 @@
   .dashboard-copy form { margin-top:.8rem; }
   .dashboard-copy .hero-welcome { margin-block:.35rem 0; font-size:.85rem; }
   .dashboard-copy .hero-actions [hidden] { display:none; }
-  #orchard { padding-block:1.6rem; background:var(--sage); }
+  #orchard { padding-block:1.6rem; background:var(--paper); }
   #orchard .section-head { text-align:start; margin-block:0 .6rem; }
   #orchard .section-head h2 { font-size:clamp(1.7rem,5vw,2.45rem); }
   #orchard .map-actions { margin-block:0 .7rem; }

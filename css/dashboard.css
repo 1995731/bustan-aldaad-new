@@ -68,14 +68,11 @@
 }
 .achievement-cup { width:1em; height:1em; }
 .achievement-page {
-  --achievement-background:#f7f8f1;
   --achievement-card:#fff;
   --achievement-border:#edf0e6;
   --achievement-green:#e6f2e7;
-  background:var(--achievement-background);
 }
 [data-theme="dark"] .achievement-page {
-  --achievement-background:var(--paper);
   --achievement-card:var(--white);
   --achievement-border:var(--line);
   --achievement-green:var(--sage);

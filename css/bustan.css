@@ -3,7 +3,6 @@
     --ink:#142f26;
     --green:#19583e;
     --muted:#435d4e;
-    --paper:#f7f6ec;
     --white:#fffdf5;
     --line:#d9e0cb;
     --sage:#e9efe0;
@@ -92,7 +91,7 @@
     background:#dfead2;
   }
   .journey-strip small { color:var(--muted); }
-  #orchard { background:var(--sage); padding-block:clamp(1.65rem,4vw,3.25rem); }
+  #orchard { padding-block:clamp(1.65rem,4vw,3.25rem); }
   #orchard .section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.65rem; margin-block:0 .8rem; }
   #orchard .section-head h1 { font-size:clamp(2.05rem,5.1vw,3.3rem); }
   .orchard-score { display:flex; flex-wrap:wrap; gap:.35rem; }
