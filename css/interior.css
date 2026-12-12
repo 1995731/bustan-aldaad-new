@@ -57,7 +57,32 @@
   .interior .dashboard-page-title { padding-block:0; }
   .interior :is(.games-title,.harvest-title,.achievement-title) h1 { font-size:clamp(1.7rem,4.6vw,3rem); }
   .interior :is(.harvest-title,.achievement-title) .scene-copy > p { margin-block-start:.35em; }
-  .interior .lesson-hero .scene-picture { border-radius:1rem; }
+  .interior .lesson-hero {
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+    gap:clamp(1rem,4vw,3rem);
+  }
+  .interior .lesson-hero h1 { font-size:clamp(2.05rem,5.4vw,3.65rem); }
+  .interior .lesson-hero .scene-copy > p { font-size:clamp(1rem,2.3vw,1.2rem); }
+  .interior .lesson-hero .scene-picture {
+    inline-size:100%;
+    max-inline-size:24rem;
+    justify-self:center;
+    border-radius:1rem;
+    padding:.6rem;
+  }
+  .interior .lesson-hero .scene-picture > img {
+    display:block;
+    inline-size:100%;
+    block-size:clamp(12rem,32vw,19rem);
+    max-block-size:none;
+    object-fit:contain;
+    border-radius:0;
+  }
+  @media (max-width:680px) {
+    .interior .lesson-hero { grid-template-columns:minmax(0,1fr); }
+    .interior .lesson-hero .scene-copy { text-align:center; }
+    .interior .lesson-hero .actions { justify-content:center; }
+  }
   .interior .academic-cover { background:var(--sage); border:1px solid var(--line); box-shadow:var(--panel-shadow); }
   .interior .academic-cover h1 { margin-block:.2em; }
   .interior .site-header :is(a,button):focus-visible,

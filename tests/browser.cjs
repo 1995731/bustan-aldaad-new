@@ -341,11 +341,22 @@ async function run() {
     assert.ok(media.every(n=>Number.isFinite(n) && n>0));
     for (const width of [320,390,768,1280]) {
       await page.setViewportSize({width,height:880});
-      for (const path of ["","orchard.html","orchard.html#goals","sections.html#listening","sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
+      for (const path of ["","orchard.html","orchard.html#goals",...skillIds.map(id=>"sections.html#"+id),"sections.html#diagnostic","sections.html#results","teacher-guide.html","about.html","references.html"]) {
         assert.equal((await open(path))?.status() ?? 200,200);
         await page.locator("h1:visible").waitFor();
         assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+" overflows at "+width);
+        if (skillIds.includes(path.split("#")[1]) && path.startsWith("sections.html")) {
+          const art = page.locator(".lesson-hero .scene-picture img");
+          await art.evaluate(image=>image.decode());
+          assert.ok(await art.evaluate(image=>{
+            const style = getComputedStyle(image);
+            return image.naturalHeight > 0 && style.objectFit === "contain" &&
+              image.getBoundingClientRect().height >= 192;
+          }),path+" shows the full lesson image at "+width);
+          assert.ok(await page.locator(".lesson-hero h1").evaluate(title=>
+            parseFloat(getComputedStyle(title).fontSize) >= 32));
+        }
         if (path === "orchard.html") {
           await page.locator(".station-cover").last().waitFor({state:"attached"});
           const covers = await page.locator(".station-cover").evaluateAll(elements=>elements.map(element=>{

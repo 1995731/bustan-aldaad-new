@@ -353,6 +353,7 @@ function station(id) {
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("lesson-hero");
   hero.dataset.lesson = id;
+  hero.querySelector(".scene-picture img").fetchPriority = "high";
   hero.querySelector("h1").before(node("p",{class:"lesson-kicker"},trees[id]+" · "+skill.title));
   const diagnosed = isScore(state.diagnostic?.skills[id]);
   state.current = id;
