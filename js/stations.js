@@ -82,9 +82,6 @@ window.addEventListener("hashchange", showActiveSection);
 document.querySelector("#dashboard-percent").textContent = arabic(Math.round(100*medals()/Object.keys(trees).length))+"٪";
 document.querySelector("#dashboard-stars").textContent = arabic(stars());
 document.querySelector("#dashboard-points").textContent = arabic(points());
-const resume = document.querySelector("#continue");
-resume.hidden = !state.current;
-if (state.current) resume.href = "sections.html#" + state.current;
 window.addEventListener("hashchange", () => stopAudio());
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 

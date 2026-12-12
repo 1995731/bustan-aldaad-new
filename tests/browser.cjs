@@ -96,6 +96,9 @@ async function run() {
     await page.getByLabel("داكن",{exact:true}).check();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
     await page.getByLabel("فاتح",{exact:true}).check();
+    await page.locator("#settings-sound").uncheck();
+    assert.equal((await saved()).muted,true);
+    await page.locator("#settings-sound").check();
     await page.getByRole("button",{name:"تم",exact:true}).click();
     await page.locator("#learner-name").fill("قارئ الضاد");
     await page.locator("#start-journey").click();
@@ -120,10 +123,7 @@ async function run() {
       const activities = await import("./content/activities.js");
       return {forms:assessment.forms,games:activities.games,bookCloze:activities.bookCloze};
     });
-    await page.locator("#mute").click();
-    assert.equal(await page.locator("#mute").getAttribute("aria-pressed"),"true");
-    await page.locator("#mute").click();
-    await page.getByRole("link",{name:"حكاية البستان"}).click();
+    await open("sections.html#story");
     await page.getByRole("button",{name:"تابع الحكاية"}).click();
     await page.getByRole("link",{name:"تخطّ الحكاية"}).click();
     await position(0).getByRole("button").click();

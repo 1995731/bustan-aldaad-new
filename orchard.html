@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/welcome.css">
   <link rel="icon" href="assets/images/identity/book-tree-logo.webp">
 
-  <script type="module" src="js/stations.js?map=1&amp;v=rafiq-portrait"></script>
+  <script type="module" src="js/stations.js?map=1&amp;v=station-nav"></script>
 <link rel="stylesheet" href="css/settings.css">
 <script type="module" src="js/settings.js"></script>
 <link rel="stylesheet" href="css/dashboard.css?v=footer">
@@ -26,8 +26,6 @@
       <a href="./">الرئيسة</a><a href="orchard.html" aria-current="page">المحطات التعليمية</a><a href="#goals">الأهداف</a>
       <a href="sections.html#games">ساحة الألعاب</a><a href="sections.html?v=39077ef#achievements"><img class="achievement-cup" src="assets/images/identity/achievement-cup.svg" alt="">إنجازي</a>
     </nav>
-    <button id="mute" class="quiet" type="button" aria-label="كتم الصوت" aria-pressed="false">الصوت</button>
-    <button class="quiet" type="button" data-settings aria-haspopup="dialog">الإعدادات</button>
   </div></header>
 <main id="main" tabindex="-1">
   <section class="orchard" id="orchard" aria-labelledby="map-title">
@@ -39,12 +37,6 @@
         </div>
         <div class="orchard-score"><span>النجوم <strong id="dashboard-stars">٠</strong></span><span>النقاط <strong id="dashboard-points">٠</strong></span><span>الإتقان <strong id="dashboard-percent">٠٪</strong></span></div>
       </div>
-      <nav class="actions orchard-actions" aria-label="مراحل رحلتك">
-        <a class="button" href="sections.html#diagnostic">اكتشف قدراتك</a>
-        <a class="button secondary" id="continue" href="#orchard" hidden>تابع رحلتك</a>
-        <a class="button secondary" href="sections.html#story">حكاية البستان</a>
-        <a class="button secondary" href="sections.html#assessment">التقويم البعدي</a>
-      </nav>
       <ol id="station-cards" class="station-cards" aria-label="المحطات الست"></ol>
       <nav id="station-links" class="actions" aria-label="روابط المحطات الست">
         <a class="button secondary" href="sections.html#listening">شجرة الحكايات</a>
