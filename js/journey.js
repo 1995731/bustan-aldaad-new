@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=harvest";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=word-baskets";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait } from "./widgets.js?v=rafiq-portrait";
 
@@ -557,8 +557,9 @@ function gamesPage() {
     node("h2", {id:"games-guide-title"}, "كيف ألعب؟"),
     paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، جرّب الإجابة قبل طلب التلميح.")));
 }
-function harvestGame() {
-  const {title, description, questions} = games.harvest;
+function choiceGame(id) {
+  const {title, description, questions} = games[id];
+  const baskets = id === "word-baskets";
   const body = scene(title, {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("dashboard-page-title", "harvest-title");
@@ -577,12 +578,41 @@ function harvestGame() {
     let attempts = 0;
     const title = node("h2", {tabindex:"-1"}, item.prompt);
     const report = node("p", {class:"harvest-feedback", role:"status"});
+    function select(option) {
+      if (picks[option].disabled) return;
+      selected = option;
+      picks.forEach((pick, position) => pick.setAttribute("aria-pressed", String(position === option)));
+      report.textContent = "";
+    }
+    const tones = ["gold","blue","violet"];
     const picks = item.answers.map((answer, option) =>
-      node("button", {type:"button", "aria-pressed":"false", onclick:() => {
-        selected = option;
-        picks.forEach((pick, position) => pick.setAttribute("aria-pressed", String(position === option)));
-        report.textContent = "";
-      }}, gameIcon("fruit"), node("span", {}, answer)));
+      node("button", {type:"button", "aria-pressed":"false", "data-tone":baskets ? tones[option] : null,
+        onclick:() => select(option)}, gameIcon(baskets ? "basket" : "fruit"), node("span", {}, answer)));
+    const word = baskets ? node("span", {class:"basket-word"}, gameIcon("fruit"), item.word) : null;
+    if (word) {
+      let start;
+      word.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        start = {x:event.clientX, y:event.clientY};
+        word.setPointerCapture(event.pointerId);
+        word.classList.add("dragging");
+      });
+      word.addEventListener("pointermove", event => {
+        if (!start || !word.hasPointerCapture(event.pointerId)) return;
+        word.style.translate = (event.clientX-start.x)+"px "+(event.clientY-start.y)+"px";
+      });
+      word.addEventListener("pointerup", event => {
+        if (!start || !word.hasPointerCapture(event.pointerId)) return;
+        const target = document.elementFromPoint(event.clientX,event.clientY)?.closest("button");
+        const option = picks.indexOf(target);
+        if (option >= 0) select(option);
+      });
+      word.addEventListener("lostpointercapture", () => {
+        start = null;
+        word.classList.remove("dragging");
+        word.style.removeProperty("translate");
+      });
+    }
     const next = button(index + 1 === questions.length ? "عرض النتيجة ←" : "تابع ←", () => {
       index++;
       if (index === questions.length) showResult();
@@ -592,7 +622,7 @@ function harvestGame() {
       button("تحقّق من إجابتي", () => {
         if (selected === null) {
           report.dataset.kind = "hint";
-          report.textContent = "اختر ثمرة أولًا.";
+          report.textContent = baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
           return;
         }
         attempts++;
@@ -615,17 +645,20 @@ function harvestGame() {
     );
     body.replaceChildren(node("section", {class:"card harvest-panel"},
       node("div", {class:"harvest-step"},
-        node("span", {class:"games-kicker"}, trees.reading),
+        node("span", {class:"games-kicker"}, baskets ? trees.grammar : trees.reading),
         node("span", {}, arabic(index+1) + " / " + arabic(questions.length))),
       meter(index, questions.length, "تقدّم أسئلة اللعبة"),
       img("stations/reading-tree.webp", "", "harvest-banner"), title,
-      node("div", {class:"harvest-choices", role:"group", "aria-label":"اختر ثمرة", "data-tone":"gold"}, picks),
+      word ? node("div", {class:"basket-prompt"}, word,
+        paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
+      node("div", {class:baskets ? "harvest-choices basket-choices" : "harvest-choices",
+        role:"group", "aria-label":baskets ? "اختر سلة" : "اختر ثمرة", "data-tone":"gold"}, picks),
       report, controls));
     if (focus) title.focus({preventScroll:true});
   }
 
   function showResult() {
-    const record = "harvest-0";
+    const record = id+"-0";
     state.games[record] = Math.max(state.games[record] || 0, firstCorrect);
     save();
     heading.textContent = firstCorrect ? "جمعت ثمرة!" : "أكملت اللعبة!";
@@ -811,7 +844,7 @@ function navigate() {
   else if (id === "diagnostic" || id === "assessment") assessment(id==="assessment");
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
-  else if (id === "game-harvest") harvestGame();
+  else if (id === "game-harvest" || id === "game-word-baskets") choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();

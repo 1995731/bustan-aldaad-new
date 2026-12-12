@@ -296,6 +296,7 @@
   box-shadow:0 .25rem 1rem #344e260c;
 }
 .harvest-panel > * + * { margin-block-start:0; }
+.harvest-panel button { touch-action:manipulation; }
 .harvest-step { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.85em; }
 .harvest-panel progress { width:100%; height:5px; accent-color:var(--leaf); }
 .harvest-banner {
@@ -332,3 +333,23 @@
 .harvest-panel .actions { margin:0; gap:.45rem; }
 .harvest-panel .button { min-height:44px; padding:.25em .75em; font-size:.9em; border-radius:.55rem; }
 .harvest-result strong { font-size:1.55em; color:var(--green); }
+
+.basket-prompt { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; font-size:.85em; color:var(--muted); }
+.basket-word {
+  display:inline-flex;
+  align-items:center;
+  gap:.2em;
+  border:1px dashed var(--leaf);
+  border-radius:.55rem;
+  padding:.2em .5em;
+  background:var(--sage);
+  color:var(--green);
+  font-weight:700;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+}
+.basket-word .game-icon { width:1.4em; height:1.4em; background:transparent; color:#946126; }
+.basket-word.dragging { position:relative; z-index:1; pointer-events:none; cursor:grabbing; }
+.basket-choices button { border-radius:.55rem; }
+.basket-choices .game-icon { color:#23563c; }

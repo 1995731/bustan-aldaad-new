@@ -233,22 +233,30 @@ async function run() {
     assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
 
     console.log("Verified six post-tests and printable certificate");
-    const {harvest, ...otherGames} = games;
-    await open("sections.html#game-harvest");
-    const fruitChoices = page.locator(".harvest-choices button");
-    for (const [index,item] of harvest.questions.entries()) {
-      await page.getByRole("heading",{name:item.prompt,exact:true}).waitFor();
-      assert.deepEqual(await fruitChoices.allTextContents(),item.answers);
-      await fruitChoices.nth(item.correct).click();
-      await page.getByRole("button",{name:"تحقّق من إجابتي",exact:true}).click();
-      assert.equal(await page.locator(".harvest-feedback").innerText(),item.feedback);
-      await page.getByRole("button",{name:index === harvest.questions.length-1 ? /عرض النتيجة/ : /تابع/}).click();
+    const {harvest, "word-baskets":baskets, ...otherGames} = games;
+    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets]]) {
+      await open("sections.html#game-"+id);
+      const choices = page.locator(".harvest-choices button");
+      for (const [index,item] of game.questions.entries()) {
+        await page.getByRole("heading",{name:item.prompt,exact:true}).waitFor();
+        assert.deepEqual(await choices.allTextContents(),item.answers);
+        const answer = choices.nth(item.correct);
+        if (item.word && index === 0) {
+          await page.locator(".basket-word").dragTo(answer);
+          assert.equal(await answer.getAttribute("aria-pressed"),"true");
+        } else {
+          await answer.click();
+        }
+        await page.getByRole("button",{name:"تحقّق من إجابتي",exact:true}).click();
+        assert.equal(await page.locator(".harvest-feedback").innerText(),item.feedback);
+        await page.getByRole("button",{name:index === game.questions.length-1 ? /عرض النتيجة/ : /تابع/}).click();
+      }
+      await page.getByRole("heading",{name:"جمعت ثمرة!",exact:true}).waitFor();
+      assert.equal(await page.locator(".harvest-result strong").innerText(),"١٠٠٪");
+      assert.equal((await saved()).games[id+"-0"],3);
+      await page.getByRole("link",{name:"كل الألعاب",exact:true}).click();
+      await page.getByRole("article",{name:game.title}).getByText("ثمرة مجمّعة").waitFor();
     }
-    await page.getByRole("heading",{name:"جمعت ثمرة!",exact:true}).waitFor();
-    assert.equal(await page.locator(".harvest-result strong").innerText(),"١٠٠٪");
-    assert.equal((await saved()).games["harvest-0"],3);
-    await page.getByRole("link",{name:"كل الألعاب",exact:true}).click();
-    await page.getByRole("article",{name:harvest.title}).getByText("ثمرة مجمّعة").waitFor();
 
     for (const [id,game] of Object.entries(otherGames)) {
       for (const [level,items] of game.pools.entries()) {
@@ -342,7 +350,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, fruit quiz + 14 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: illustrated cover and navigation, all pre/post/formative activities, 18 station routes, mastery recovery, fruit and grammar quizzes + 12 game levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
