@@ -311,12 +311,25 @@ async function run() {
     }
     await open("sections.html#game-draw");
     const canvas = page.locator("canvas");
+    await page.getByRole("heading",{name:"لوحة الخط",exact:true}).waitFor();
+    assert.equal(await page.locator(".drawing-forms button").count(),8);
+    await page.locator(".drawing-forms").getByRole("button",{name:"ح",exact:true}).click();
+    assert.equal(await page.locator(".drawing-sample strong").innerText(),"ح");
+    await page.getByRole("button",{name:"حرّك النموذج",exact:true}).click();
+    assert.equal(await page.locator(".drawing-trace").evaluate(path=>path.getAnimations().length),1);
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
     await page.mouse.move(box.x+40,box.y+40);
     await page.mouse.down();
     await page.mouse.move(box.x+100,box.y+60,{steps:10});
     await page.mouse.up();
+    await page.getByRole("button",{name:"احفظ المقارنة",exact:true}).click();
+    assert.match(await page.locator(".drawing-status").innerText(),/اختر معيارًا واحدًا/);
+    await page.locator(".drawing-checks input").first().check();
+    await page.getByRole("button",{name:"احفظ المقارنة",exact:true}).click();
+    assert.deepEqual((await saved()).selfChecks.drawingGame,[true,false,false]);
+    await page.reload();
+    assert.equal(await page.locator(".drawing-checks input").first().isChecked(),true);
 
     await open("sections.html#results");
     assert.match(await page.locator(".report").innerText(),/\+٧٥ نقطة مئوية/);

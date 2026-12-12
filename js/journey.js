@@ -2,6 +2,7 @@ import { skills, games, routes, bookCloze } from "../content/activities.js?v=mis
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
+import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js";
 import { project, trees, pages, rubricRequired } from "../content/project.js?v=station-order";
 import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
@@ -839,8 +840,8 @@ function vocabularyGame() {
 }
 
 function drawingGame() {
-  const body=scene("ارسم حرفك",{showTeacher:false});
-  body.append(card(handwriting()),link("العودة إلى ساحة الألعاب",screen("games")));
+  const {body} = compactGameScene("ارسم حرفك", "تتبّع الجيم والحاء وقارن رسمك");
+  body.append(drawingBoard());
 }
 function gamePage(id) {
   const game=games[id];

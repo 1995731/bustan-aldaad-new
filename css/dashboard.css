@@ -435,3 +435,44 @@
   border-color:var(--leaf);
 }
 .detective-mark { color:var(--leaf); }
+
+.drawing-board p, .drawing-board small { color:var(--muted); }
+.drawing-board .drawing-forms, .drawing-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.drawing-forms button {
+  min-width:2.35rem;
+  min-height:2.35rem;
+  padding:.05em .35em;
+  border:1px solid var(--line);
+  border-radius:.5rem;
+  font:700 1.25rem/1.35 var(--display);
+  color:var(--green);
+  background:var(--paper);
+  cursor:pointer;
+}
+.drawing-forms button[aria-pressed="true"] { background:var(--sage); border-color:var(--leaf); }
+.drawing-sample { display:flex; align-items:center; justify-content:space-between; }
+.drawing-sample, .drawing-direction {
+  background:var(--sage);
+  border-radius:.65rem;
+  padding:.45rem .65rem;
+}
+.drawing-sample strong { color:var(--green); font:700 1.6rem/1.4 var(--display); }
+.drawing-direction { display:grid; grid-template-columns:minmax(0,1fr) minmax(4.75rem,26%); align-items:center; gap:.55rem; }
+.drawing-direction h3 { margin:0; font-size:1em; }
+.drawing-direction svg { width:100%; fill:none; }
+.drawing-baseline { stroke:var(--leaf); stroke-dasharray:3 5; opacity:.55; }
+.drawing-outline, .drawing-trace { stroke-linecap:round; stroke-linejoin:round; stroke-width:3.5; }
+.drawing-outline { stroke:var(--leaf); opacity:.42; }
+.drawing-trace { stroke:var(--green); opacity:0; }
+.drawing-dot { fill:var(--green); }
+.drawing-board canvas { border-color:var(--line); }
+.drawing-checks {
+  min-inline-size:0;
+  margin:0;
+  border:1px solid var(--line);
+  border-radius:.6rem;
+  padding:.3rem .65rem .55rem;
+}
+.drawing-checks legend { color:var(--green); font-weight:700; }
+.drawing-checks label { display:flex; align-items:center; gap:.45em; min-height:2rem; }
+.drawing-checks input { accent-color:var(--green); }
