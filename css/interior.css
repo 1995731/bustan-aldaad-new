@@ -140,7 +140,7 @@
 
   .interior #orchard,
   .interior .dashboard-goals { padding-block:clamp(1.45rem,4.2vw,3rem); }
-  .interior .goals-heading {
+  .interior .assessment-heading {
     display:flex;
     justify-content:space-between;
     align-items:flex-end;
@@ -148,8 +148,8 @@
     gap:.65rem 1rem;
     margin-block-end:1rem;
   }
-  .interior .goals-heading h1 { margin:0; }
-  .interior .goals-diagnostic { min-height:44px; margin-inline-start:auto; }
+  .interior .assessment-heading h1 { margin:0; }
+  .interior .assessment-link { min-height:44px; margin-inline-start:auto; }
   .interior #orchard .section-head { gap:.7rem 1rem; margin-block-end:var(--section-gap); }
   .interior #orchard .section-head h1 { font-size:clamp(1.65rem,4.8vw,2.9rem); }
   .interior .section-head p { margin-block-start:.25rem; }

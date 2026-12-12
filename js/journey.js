@@ -855,6 +855,9 @@ function achievement() {
   const title = hero.querySelector(".scene-copy");
   title.prepend(node("span", {class:"achievement-kicker"}, "تقدّم الوحدة"));
   title.append(paragraph("تابع رحلتك، وانظر إلى نمو مهاراتك وشجرتك."));
+  hero.classList.add("assessment-heading");
+  hero.append(node("a",{class:"button assessment-link",href:screen("assessment")},
+    "ابدأ التقويم البعدي ",node("span",{"aria-hidden":"true"},"←")));
 
   const icons = (symbol, color) => node("span", {
     class:"achievement-icon", "data-color":color, "aria-hidden":"true",
