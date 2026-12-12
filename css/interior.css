@@ -1,0 +1,186 @@
+@font-face {
+  font-family:Cairo;
+  src:url("../assets/fonts/Cairo-Arabic.woff2") format("woff2");
+  font-weight:200 1000;
+  font-display:swap;
+}
+
+@media screen {
+  .interior {
+    --panel-radius:1.25rem;
+    --control-radius:.78rem;
+    --panel-shadow:0 .3rem 1.2rem #173c2512;
+    --page-width:min(72rem,calc(100% - clamp(1.25rem,5vw,4.5rem)));
+    --section-gap:clamp(.85rem,2.4vw,1.65rem);
+    --panel-padding:clamp(.85rem,2.6vw,1.65rem);
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Cairo,"Noto Sans Arabic",Tahoma,sans-serif;
+    line-height:1.7;
+  }
+  :root:not([data-theme="dark"]) .interior {
+    --ink:#152f23;
+    --green:#175130;
+    --leaf:#36774a;
+    --muted:#455d4e;
+    --paper:#f7f8f1;
+    --white:#fffef8;
+    --sage:#e9f0e1;
+    --line:#d9e4d5;
+    --hero:#143f27;
+    --gold:#f6d68a;
+  }
+  [data-theme="dark"] .interior { --panel-shadow:0 .25rem .85rem #0003; }
+
+  .interior .wrap { width:var(--page-width); }
+  .interior :is(h1,h2,h3,.brand) { font-family:inherit; line-height:1.35; }
+  .interior :is(h1,h2) { font-weight:800; }
+  .interior h1 { font-size:clamp(1.7rem,4.6vw,3rem); }
+  .interior .site-header {
+    background:var(--white);
+    box-shadow:0 .14rem .65rem #173c250d;
+  }
+  .interior .header-row { min-height:3.65rem; gap:.4rem 1rem; padding-block:.5rem; }
+  .interior .brand { color:var(--green); font-weight:900; }
+  .interior .site-header nav { gap:.12rem .45rem; }
+  .interior .site-header nav a { border-radius:.65rem; padding-inline:.55em; }
+  .interior .site-header nav a[aria-current="page"] { background:var(--sage); color:var(--green); }
+  .interior .site-footer { padding-block:.55rem; }
+
+  .interior .detail-main {
+    padding-block:clamp(1.4rem,3.3vw,2.55rem) clamp(1.85rem,4vw,3rem);
+    min-height:0;
+  }
+  .interior .scene-content { gap:var(--section-gap); margin-block:var(--section-gap) 0; }
+  .interior .scene-hero { border-radius:var(--panel-radius); }
+  .interior .scene-hero:not(.dashboard-page-title) { box-shadow:var(--panel-shadow); }
+  .interior .dashboard-page-title { padding-block:0; }
+  .interior :is(.games-title,.harvest-title,.achievement-title) h1 { font-size:clamp(1.7rem,4.6vw,3rem); }
+  .interior :is(.harvest-title,.achievement-title) .scene-copy > p { margin-block-start:.35em; }
+  .interior .lesson-hero .scene-picture { border-radius:1rem; }
+  .interior .academic-cover { background:var(--sage); border:1px solid var(--line); box-shadow:var(--panel-shadow); }
+  .interior .academic-cover h1 { margin-block:.2em; }
+  .interior .site-header :is(a,button):focus-visible,
+  .interior main :is(a,button,input,select,textarea,summary,canvas):focus-visible {
+    outline:2px solid var(--leaf);
+    outline-offset:3px;
+  }
+
+  .interior :is(.button,.game-play,.achievement-link,.achievement-reset,.orchard-map-link) {
+    min-height:44px;
+    border-radius:var(--control-radius);
+    font-size:clamp(.92rem,1.65vw,1.05rem);
+    line-height:1.5;
+    text-align:center;
+  }
+  .interior :is(.button,.game-play) { gap:.55em; padding:.45em .9em; }
+  .interior .button.secondary { border-color:var(--line); }
+  .interior :is(.card,.station-card,.goal-cards > li,.orchard-map-board,.achievement-stats > div) {
+    border-radius:var(--panel-radius);
+    box-shadow:var(--panel-shadow);
+  }
+  .interior :is(.quiz,.harvest-content .harvest-panel,.achievement-dashboard .card) { padding:var(--panel-padding); }
+  .interior :is(.quiz h3,.harvest-panel h2) { font-size:clamp(1.18rem,3.2vw,1.7rem); }
+  .interior :is(.quiz .target,.quiz .choices label) { border-radius:var(--control-radius); padding:.6em .8em; }
+  .interior .quiz progress { accent-color:var(--leaf); }
+
+  .interior #orchard,
+  .interior .dashboard-goals { padding-block:clamp(1.45rem,4.2vw,3rem); }
+  .interior #orchard .section-head { gap:.7rem 1rem; margin-block-end:var(--section-gap); }
+  .interior #orchard .section-head h1 { font-size:clamp(1.65rem,4.8vw,2.9rem); }
+  .interior .section-head p { margin-block-start:.25rem; }
+  .interior .orchard-map-link {
+    margin-block-start:.5rem;
+    padding:.25em .8em;
+    background:var(--sage);
+    text-decoration:none;
+  }
+  .interior .orchard-map-link:hover { text-decoration:underline; }
+  .interior :is(.station-cards,.goal-cards,.language-games) { gap:var(--section-gap); }
+  .interior .station-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .interior .station-card { --station-space:clamp(.55rem,1.8vw,1rem); }
+  .interior .station-cover {
+    block-size:clamp(11.2rem,53vw,21rem);
+    aspect-ratio:auto;
+    border-block-end:1px solid var(--line);
+  }
+  .interior .station-art {
+    object-fit:contain;
+    object-position:center;
+    padding:clamp(.3rem,1vw,.75rem);
+  }
+  .interior .station-order { inset-inline-start:.45rem; inset-block-start:.45rem; }
+  .interior .station-body { gap:.4rem; }
+  .interior .station-title h3 { font-size:clamp(.97rem,3vw,1.38rem); }
+  .interior .station-topic { font-size:clamp(.84rem,2.35vw,1.06rem); }
+  .interior .station-meta { font-size:clamp(.75rem,2vw,.93rem); }
+  .interior #orchard .station-card .station-link { min-height:44px; font-size:clamp(.84rem,2.45vw,1.07rem); }
+  .interior .goal-cards { margin-block:1rem 0; }
+  .interior .goal-cards > li { border-color:var(--line); }
+  .interior .goal-art { height:clamp(7.7rem,24vw,12rem); object-position:center; padding:.35rem; }
+  .interior .goal-cards li div { padding:clamp(.65rem,1.9vw,1rem); }
+  .interior .goal-cards p { margin-block:.3rem; color:var(--muted); }
+  .interior .goal-cards a { width:fit-content; }
+  .interior .orchard-map { margin-block-start:clamp(1.65rem,5vw,3rem); }
+  .interior .orchard-map-board { outline:1px solid var(--line); }
+
+  .interior :is(.games-title,.games-content,.achievement-dashboard) { font-size:clamp(.93rem,2.2vw,1.07rem); }
+  .interior .games-title p { font-size:inherit; line-height:1.6; }
+  .interior .games-content { margin-block-start:1rem; }
+  .interior .games-fruit-count { box-shadow:var(--panel-shadow); border-radius:var(--control-radius); }
+  .interior .language-games .game-card {
+    border-color:var(--line);
+    padding:clamp(.8rem,2.7vw,1.5rem);
+    gap:.46rem;
+  }
+  .interior .game-card h2 { font-size:clamp(1.05rem,2.7vw,1.4rem); }
+  .interior .game-card-actions { gap:.45rem .55rem; padding-block-start:.45rem; }
+  .interior .game-play { background:var(--green); color:var(--white); }
+  .interior .games-guide { padding:.8rem 1rem; border-radius:var(--panel-radius); }
+  .interior .detail-main:has(.harvest-title) { width:min(58rem,calc(100% - clamp(1.25rem,5vw,3rem))); }
+  .interior .harvest-content .harvest-panel { gap:clamp(.65rem,2.2vw,1.1rem); }
+  .interior .harvest-banner { height:clamp(4.75rem,14vw,7.8rem); }
+  .interior .harvest-choices button {
+    min-height:clamp(3.05rem,9vw,4.2rem);
+    border-radius:var(--control-radius);
+    font-size:clamp(.91rem,2.6vw,1.1rem);
+  }
+  .interior .harvest-choices .game-icon { font-size:1em; }
+  .interior :is(.matching-column button,.sentence-tiles button,.drawing-forms button) { min-height:44px; }
+  .interior .matching-column button { font-size:clamp(.88rem,2.4vw,1rem); }
+  .interior .harvest-feedback { padding:.55em .75em; }
+  .interior .harvest-result strong { font-size:clamp(1.55rem,5vw,2.25rem); }
+
+  .interior.achievement-page {
+    --achievement-card:var(--white);
+    --achievement-border:var(--line);
+    --achievement-green:var(--sage);
+  }
+  .interior .achievement-dashboard { gap:var(--section-gap); margin-block-start:1rem; }
+  .interior .achievement-columns,
+  .interior .achievement-panels { gap:var(--section-gap); }
+  .interior .achievement-stats { gap:clamp(.55rem,2vw,1rem); }
+  .interior .achievement-stats > div { min-height:4.15rem; padding:.55rem .75rem; }
+  .interior .achievement-stats strong { font-size:1.4em; }
+  .interior .achievement-stats span { font-size:.9em; }
+  .interior .achievement-actions { gap:.45rem; }
+  .interior :is(.achievement-link,.achievement-reset) { display:inline-flex; align-items:center; padding:.25em .65em; }
+  .interior .achievement-skills li { min-height:3.55rem; }
+  .interior .achievement-skills small { font-size:.81em; line-height:1.5; }
+  .interior .achievement-badges li { padding-block:.6em; }
+
+  @media (min-width:900px) {
+    .interior .station-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width:700px) {
+    .interior .language-games, .interior .achievement-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .interior .achievement-columns { grid-template-columns:minmax(0,1fr); }
+    .interior .achievement-stats > div { flex-wrap:nowrap; }
+    .interior .achievement-skills li { grid-template-columns:auto minmax(0,1fr) auto auto; }
+  }
+  @media (max-width:360px) {
+    .interior .language-games { grid-template-columns:minmax(0,1fr); }
+    .interior .site-header nav { gap:.15rem .2rem; }
+    .interior .site-header nav a { padding-inline:.3em; }
+  }
+}
