@@ -15,12 +15,14 @@ export const link = (text, href) => node("a", { class: "button", href }, text);
 export const button = (text, onclick, secondary = false) =>
   node("button", { class: secondary ? "button secondary" : "button", type: "button", onclick }, text);
 export const img = (src, alt = "", cls = "") => node("img", { src: "assets/images/" + src, alt, class: cls, decoding: "async" });
+export const rafiqPortrait = (alt = "", className = "") =>
+  node("img", {src:"1797060519359.jpg", alt, class:className, decoding:"async"});
 export const paragraph = text => node("p", {}, text);
 
 export function rafiq(...guidance) {
   const context = typeof guidance[0] === "object" && !(guidance[0] instanceof Node)
     ? guidance.shift() : {};
-  const summary = node("summary",{},img("identity/rafiq-hoopoe.webp"),node("span",{},"رفيق الضاد"));
+  const summary = node("summary",{},rafiqPortrait(),node("span",{},"رفيق الضاد"));
   const input = node("input",{id:"rafiq-question",maxlength:"200",autocomplete:"off",placeholder:"مثلًا: كيف أبدأ؟"});
   const reply = node("div",{class:"rafiq-reply",role:"status","aria-live":"polite"},
     paragraph("أهلًا! اسألني عن مهارة أو اطلب تلميحًا."));

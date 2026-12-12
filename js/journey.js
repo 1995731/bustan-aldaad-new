@@ -1,6 +1,6 @@
 import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq } from "./widgets.js";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait } from "./widgets.js?v=rafiq-portrait";
 
 import { lessonNotes } from "../content/lesson-notes.js";
 import { project, trees, pages, rubricRequired } from "../content/project.js";
@@ -33,7 +33,7 @@ function scene(title, { voice, art, showTeacher = true } = {}) {
   const h1 = node("h1", {id:"scene-title",tabindex:"-1"}, title);
   const hero = node("header", {class:"scene-hero"},
     node("div", {class:"scene-copy"}, h1, voice ? player(voice) : null),
-    node("div", {class:"scene-picture"}, art ? img(art) : null, showTeacher ? node("img",{class:"guide-teacher",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}) : null));
+    node("div", {class:"scene-picture"}, art ? img(art) : null, showTeacher ? rafiqPortrait("رفيق الضاد", "guide-teacher") : null));
   const body = node("div", {class:"scene-content"});
   main.replaceChildren(hero,body);
   document.title = title + " | بُسْتَانُ الضَّادِ";
@@ -648,7 +648,7 @@ function certificate() {
     paragraph("رِحْلَةٌ فِي بُسْتَانِ الضَّادِ"),paragraph("تُقَدَّمُ إِلَى"),heading("h3",state.profile?.name || "حارس بستان الضاد"),
     link("أضف اسمك أو عدّله",screen("profile")),
     paragraph("تَقْدِيرًا لِإِتْمَامِ رِحْلَتِهِ التَّعْلِيمِيَّةِ فِي بُسْتَانِ الضَّادِ، وَإِتْقَانِ مَهَارَاتِ وَحْدَةِ عَظَمَةِ الْخَالِقِ."),
-    heading("h3","حارس بستان الضاد"),node("img",{class:"rafiq-mini",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}),paragraph(project.motto),
+    heading("h3","حارس بستان الضاد"),rafiqPortrait("رفيق الضاد", "rafiq-mini"),paragraph(project.motto),
     node("ul",{},keys.map(id=>node("li",{},nameOf(id)))),
     paragraph(new Intl.DateTimeFormat("ar",{dateStyle:"long",calendar:"gregory"}).format(new Date(date))),
     node("div",{class:"credits"},paragraph(project.author),paragraph(project.supervisor))),
@@ -696,13 +696,13 @@ function story() {
   const body = scene("حين احتاج البستان إليك", {art:"scenes/orchard-growth.webp",showTeacher:false});
   const chapters = [
     "في صباح هادئ، فقدت أشجار البستان نضارتها. لم يعرف أهل البستان كيف يعيدون إليها ثمارها.",
-    "حطّ رفيق الضاد على غصن قريب. قال لك: لكل شجرة مهارة، وكل خطوة تتعلمها تساعد شجرة على النمو.",
+    "اقترب رفيق الضاد وقال لك: لكل شجرة مهارة، وكل خطوة تتعلمها تساعد شجرة على النمو.",
     "أنت حارس البستان في هذه الرحلة. اكتشف أولًا ما تعرفه، ثم اختر شجرة وابدأ العناية بها.",
   ];
   let step = 0;
   function draw() {
     const text = node("p",{tabindex:"-1"},chapters[step]);
-    body.replaceChildren(card(node("img",{class:"rafiq-mini",src:"assets/images/identity/rafiq.svg",alt:"رفيق الضاد"}),
+    body.replaceChildren(card(rafiqPortrait("رفيق الضاد", "rafiq-mini"),
       text,hasNewAudio("story-"+(step+1)) ? player("story-"+(step+1),{transcript:false}) : step === 0 ? player("welcome") : null,
       actions(step ? button("السابق",()=>{step--;draw();},true) : null,
         step < chapters.length-1 ? button("تابع الحكاية",()=>{step++;stopAudio();draw();}) : link("اكتشف قدراتك",screen("diagnostic")),
