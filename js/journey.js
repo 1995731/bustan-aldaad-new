@@ -4,7 +4,7 @@ import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, ha
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js";
-import { project, trees, pages, rubricRequired } from "../content/project.js?v=station-order";
+import { project, trees, rubricRequired } from "../content/project.js?v=station-order";
 import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
 import { remedies } from "./guide.js";
 
@@ -489,11 +489,10 @@ function station(id) {
     const help = rafiq({current:()=>({skill:id,route,formal:stage===4 && Boolean(activeQuestion.item || id==="handwriting"),errors:state.errors[id] || [],...activeQuestion})},
       stage < 4 ? paragraph(routes[route].support) : null);
     const scoreValue = state.practice[id] ?? state.diagnostic?.skills[id];
-    const sidebar = node("aside",{class:"lesson-sidebar","aria-label":"المسار والمرجع"},
+    const sidebar = node("aside",{class:"lesson-sidebar","aria-label":"المسار الموجّه"},
       card(heading("h2",diagnosed ? routes[route].title : "المسار الموجّه"),
         paragraph(diagnosed ? routes[route].support : "اقرأ الشرح وجرب الأمثلة، ثم أكمل التقويم التشخيصي لاختيار التدريب الذي يناسبك."),
-        isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null),
-      card(heading("h2","المرجع المدرسي"),paragraph("اللغة العربية، الصف الخامس الأساسي، الجزء الأول، الوحدة الأولى، ص "+pages[id]+".")));
+        isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null));
     const steps = node("details",{class:"lesson-steps",open:stage>1 ? "" : null},
       node("summary",{},"خطوات المحطة"),bar);
     if (stage>1) learning.prepend(steps);
