@@ -351,8 +351,10 @@ async function run() {
           await art.evaluate(image=>image.decode());
           assert.ok(await art.evaluate(image=>{
             const style = getComputedStyle(image);
-            return image.naturalHeight > 0 && style.objectFit === "contain" &&
-              image.getBoundingClientRect().height >= 192;
+            const {width,height} = image.getBoundingClientRect();
+            const proportionalHeight = width * image.naturalHeight / image.naturalWidth;
+            return width >= 140 && style.objectFit === "contain" &&
+              Math.abs(height - proportionalHeight) < 1;
           }),path+" shows the full lesson image at "+width);
           assert.ok(await page.locator(".lesson-hero h1").evaluate(title=>
             parseFloat(getComputedStyle(title).fontSize) >= 32));
