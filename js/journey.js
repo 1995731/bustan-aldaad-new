@@ -855,9 +855,6 @@ function achievement() {
   const title = hero.querySelector(".scene-copy");
   title.prepend(node("span", {class:"achievement-kicker"}, "تقدّم الوحدة"));
   title.append(paragraph("تابع رحلتك، وانظر إلى نمو مهاراتك وشجرتك."));
-  hero.classList.add("assessment-heading");
-  hero.append(node("a",{class:"button assessment-link",href:screen("assessment")},
-    "ابدأ التقويم البعدي ",node("span",{"aria-hidden":"true"},"←")));
 
   const icons = (symbol, color) => node("span", {
     class:"achievement-icon", "data-color":color, "aria-hidden":"true",
@@ -907,7 +904,7 @@ function achievement() {
           assessmentResult("القبلي", state.diagnostic),
           assessmentResult("البعدي", state.assessment),
           node("div", {class:"achievement-actions"},
-            panelLink("ابدأ القبلي", "diagnostic"), panelLink("ابدأ البعدي", "assessment"),
+            panelLink("ابدأ القبلي", "diagnostic"),
             state.diagnostic || state.assessment ? panelLink("تفاصيل الأداء", "results") : null)),
         card(heading("h2", "مستواي في كل مهارة"),
           node("ul", {class:"achievement-skills"}, skillRows.map(([id, label, symbol, color]) => {

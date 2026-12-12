@@ -150,7 +150,24 @@
   }
   .interior .assessment-heading h1 { margin:0; }
   .interior .assessment-link { min-height:44px; margin-inline-start:auto; }
+  .interior .orchard-controls {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:.3rem;
+    width:100%;
+  }
+  .interior .orchard-controls .assessment-link {
+    flex:none;
+    gap:.25rem;
+    padding:.35rem .55rem;
+    font-size:.82rem;
+  }
   .interior #orchard .section-head { gap:.7rem 1rem; margin-block-end:var(--section-gap); }
+  @media (max-width:480px) {
+    .interior .orchard-score { gap:.2rem; }
+    .interior .orchard-score span { gap:.2rem; padding-inline:.3rem; font-size:.75rem; }
+  }
   .interior #orchard .section-head h1 { font-size:clamp(1.65rem,4.8vw,2.9rem); }
   .interior .section-head p { margin-block-start:.25rem; }
   .interior .orchard-map-link {
