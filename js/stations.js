@@ -19,13 +19,13 @@ const shortTopics = {
 for (const [index, [id, name]] of Object.entries(trees).entries()) {
   const [stage] = growth(id);
   const goalArt = img("stations/" + id + "-tree.webp", "", "goal-art");
-  goalArt.loading = "lazy";
+  goalArt.loading = index < 3 ? "eager" : "lazy";
   goals.append(node("li",{"data-station":id},goalArt,
     node("div",{},node("h2",{},goalTitles[id]),paragraph(skills[id].goal),
       node("a",{href:"sections.html#"+id},name+" ←"))));
   const titleId = "station-" + id;
   const art = img("stations/" + id + "-tree.webp", "", "station-art");
-  art.loading = index === 0 ? "eager" : "lazy";
+  art.loading = index < 2 ? "eager" : "lazy";
   const isNew = stage === "seed";
   const mastered = stage === "fruit";
   const action = isNew ? "ادخل المحطة" : mastered ? "راجع المحطة" : "تابع المحطة";
@@ -63,18 +63,23 @@ document.querySelector("#station-links").hidden = true;
 
 const stationsSection = document.querySelector("#orchard");
 const goalsSection = document.querySelector("#goals");
+const mapSection = document.querySelector("#orchard-map");
 const stationsLink = document.querySelector('.dashboard-header a[href="orchard.html"]');
 const goalsLink = document.querySelector('.dashboard-header a[href="#goals"]');
 const skipLink = document.querySelector(".skip");
 
 function showActiveSection() {
-  const showGoals = location.hash === "#goals";
+  const showMap = location.hash === "#orchard-map";
+  const showGoals = showMap || location.hash === "#goals";
   stationsSection.hidden = showGoals;
   goalsSection.hidden = !showGoals;
   (showGoals ? stationsLink : goalsLink).removeAttribute("aria-current");
   (showGoals ? goalsLink : stationsLink).setAttribute("aria-current", "page");
   skipLink.href = showGoals ? "#goals" : "#main";
-  if (showGoals) goalsSection.focus();
+  if (showMap) {
+    mapSection.focus({preventScroll:true});
+    mapSection.scrollIntoView();
+  } else if (showGoals) goalsSection.focus();
 }
 showActiveSection();
 window.addEventListener("hashchange", showActiveSection);

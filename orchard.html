@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="css/welcome.css?v=paper">
   <link rel="icon" href="assets/images/identity/book-tree-logo.webp">
 
-  <script type="module" src="js/stations.js?map=1&amp;v=station-order"></script>
+  <script type="module" src="js/stations.js?map=1&amp;v=cards"></script>
 <link rel="stylesheet" href="css/settings.css">
 <script type="module" src="js/settings.js"></script>
-<link rel="stylesheet" href="css/dashboard.css?v=paper">
+<link rel="stylesheet" href="css/dashboard.css?v=cards">
 <link rel="stylesheet" href="css/orchard-design.css?v=paper">
 <link rel="stylesheet" href="css/bustan.css?v=paper">
-<link rel="stylesheet" href="css/stations.css?map=1&amp;v=paper">
+<link rel="stylesheet" href="css/stations.css?map=1&amp;v=cards">
 </head>
 <body>
 <a class="skip" href="#main">تَخَطَّ إِلَى الْمُحْتَوَى</a>
@@ -34,6 +34,7 @@
         <div>
           <h1 id="map-title">محطات البستان</h1>
           <p>اختر محطتك واجمع النجوم عندما تتقن مهارة جديدة</p>
+          <a class="orchard-map-link" href="#orchard-map">عرض الخريطة <span aria-hidden="true">←</span></a>
         </div>
         <div class="orchard-score"><span>النجوم <strong id="dashboard-stars">٠</strong></span><span>النقاط <strong id="dashboard-points">٠</strong></span><span>الإتقان <strong id="dashboard-percent">٠٪</strong></span></div>
       </div>
@@ -51,7 +52,7 @@
   <section class="wrap dashboard-goals" id="goals" aria-labelledby="goals-title" tabindex="-1" hidden>
     <h1 id="goals-title">ماذا سأتعلم؟</h1>
     <ol id="goal-cards" class="goal-cards"></ol>
-    <section class="orchard-map" aria-labelledby="orchard-map-title">
+    <section class="orchard-map" id="orchard-map" aria-labelledby="orchard-map-title" tabindex="-1">
       <h2 id="orchard-map-title">خريطة البستان المصورة</h2>
       <nav class="orchard-map-board" aria-labelledby="orchard-map-title">
         <img class="orchard-map-image" src="assets/images/maps/orchard-trail.webp" alt="" width="1400" height="934" loading="lazy">

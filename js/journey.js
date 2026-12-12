@@ -508,15 +508,25 @@ function station(id) {
 }
 
 function gamesPage() {
-  const body=scene("ساحة الألعاب اللغوية",{voice:"games",showTeacher:false});
-  main.querySelector(".scene-hero").classList.add("dashboard-page-title");
+  const body=scene("ساحة الألعاب اللغوية",{showTeacher:false});
+  main.querySelector(".scene-hero").classList.add("dashboard-page-title","games-title");
+  body.classList.add("games-content");
   const drawing = {title:"ارسم حرفك", description:"تتبّع الجيم والحاء وقارن رسمك بالنموذج."};
+  const gameSkills = {
+    "word-baskets":"grammar", "sun-moon":"spelling", vocabulary:"reading",
+    quill:"expression", detective:"spelling", "missing-word":"expression", draw:"handwriting", "verse-nouns":"grammar",
+  };
   const order = ["harvest","word-baskets","sun-moon","vocabulary","quill","detective","missing-word","draw","verse-nouns"];
   body.append(paragraph("العب لتتمرّن على مهارات الوحدة، وتابع نجومك في لوحة الإنجاز."),
-    node("div",{class:"language-games"},order.map(id=>{
+    node("details",{class:"games-audio"},
+      node("summary",{},"استمع إلى إرشادات اللعب"),player("games")),
+    node("div",{class:"language-games"},order.map((id,index)=>{
       const game = id === "draw" ? drawing : games[id];
-      return node("article",{class:"card"},heading("h2",game.title),paragraph(game.description),
-        link("العب الآن",screen("game-"+id)));
+      const art = img(game.art ? "scenes/"+game.art : "stations/handwriting-tree.webp", "", "game-art");
+      art.loading = index < 3 ? "eager" : "lazy";
+      return node("article", {class:"card", "data-station":gameSkills[id] ?? null},
+        art, node("div", {class:"game-card-body"}, heading("h2",game.title),
+          paragraph(game.description), link("العب الآن",screen("game-"+id))));
     })),back());
 }
 function drawingGame() {
@@ -670,9 +680,11 @@ function navigate() {
   document.documentElement.toggleAttribute("data-reduced",state.reduced);
   const id=location.hash.slice(1);
   document.body.classList.toggle("achievement-page", id === "achievements");
-  const achievementTab = document.querySelector('.dashboard-header nav a[href$="#achievements"]');
-  if (id === "achievements") achievementTab?.setAttribute("aria-current", "page");
-  else achievementTab?.removeAttribute("aria-current");
+  const currentTab = Object.hasOwn(trees,id) ? "orchard" : id.startsWith("game-") ? "games" : id;
+  for (const tab of document.querySelectorAll(".dashboard-header nav a")) {
+    if (tab.hash === "#" + currentTab) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
   if (Object.hasOwn(trees,id)) station(id);
   else if (id === "comprehension") location.replace(screen("reading"));
   else if (id === "results") report();

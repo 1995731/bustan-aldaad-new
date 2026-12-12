@@ -134,7 +134,7 @@
 }
 .station-topic {
   color:var(--station-caption);
-  margin:0 0 clamp(1.65rem,7.6vw,2.65rem);
+  margin:0 0 clamp(.4rem,1.8vw,.8rem);
   font-size:clamp(.82rem,3.65vw,1.26rem);
   line-height:1.5;
 }
@@ -211,7 +211,16 @@
 [data-theme="dark"] .station-stars { color:#bfcabf; }
 [data-theme="dark"] .station-star.earned { color:#eccd78; }
 
-.orchard-map { margin-block-start:1.65rem; }
+.orchard-map-link {
+  display:inline-flex;
+  align-items:center;
+  gap:.35em;
+  min-height:44px;
+  color:var(--green);
+  font-weight:700;
+  text-underline-offset:.25em;
+}
+.orchard-map { margin-block-start:1.65rem; scroll-margin-block-start:7rem; }
 .orchard-map h2 { margin:0 0 .7rem; font-size:clamp(1.5rem,4vw,2.4rem); }
 .orchard-map-board {
   position:relative;
