@@ -552,8 +552,9 @@ function gamesPage() {
         node("a", {class:"game-play", href:screen("game-"+id), "aria-describedby":titleId},
           node("span", {"aria-hidden":"true"}, "←"), played ? "العب مجددًا" : "العب الآن"),
         prizes.has(id) ? node("span", {class:"game-prize"}, "ثمرة مجمّعة") : null));
-  })), node("details", {class:"games-audio"},
-    node("summary", {}, "استمع إلى إرشادات اللعب"), player("games")));
+  })), node("aside", {class:"games-guide", "aria-labelledby":"games-guide-title"},
+    node("h2", {id:"games-guide-title"}, "كيف ألعب؟"),
+    paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، اختر مستوى وجرّب الإجابة قبل طلب التلميح.")));
 }
 function drawingGame() {
   const body=scene("ارسم حرفك",{showTeacher:false});
