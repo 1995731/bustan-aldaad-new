@@ -1,4 +1,4 @@
-import { skills, games, routes, bookCloze } from "../content/activities.js?v=missing-word";
+import { skills, games, routes, bookCloze } from "../content/activities.js?v=verse-nouns";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
@@ -605,7 +605,7 @@ function choiceGame(id) {
   const corrections = id === "detective";
   const cloze = id === "missing-word";
   const listedChoices = corrections || cloze;
-  const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression","missing-word":"expression"}[id];
+  const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression","missing-word":"expression","verse-nouns":"reading"}[id];
   const banner = ordering || listedChoices ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const {body, heading, intro} = compactGameScene(title, description);
   let index = 0;
@@ -631,7 +631,7 @@ function choiceGame(id) {
         onclick:() => select(option)},
         listedChoices ? node("span", {class:"detective-mark", "aria-hidden":"true"}, "✓") : gameIcon(baskets ? "basket" : "fruit"),
         node("span", {}, answer)));
-    const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling ? "leaf" : "fruit"), item.word) : null;
+    const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling || id === "verse-nouns" ? "leaf" : "fruit"), item.word) : null;
     if (word) {
       let start;
       word.addEventListener("pointerdown", event => {
@@ -843,26 +843,6 @@ function drawingGame() {
   const {body} = compactGameScene("ارسم حرفك", "تتبّع الجيم والحاء وقارن رسمك");
   body.append(drawingBoard());
 }
-function gamePage(id) {
-  const game=games[id];
-  const body=scene(game.title,{voice:id,art:"scenes/"+game.art});
-  function launch(level) {
-    stopAudio();
-    const selected=game.pools[level];
-    body.replaceChildren(quiz(selected,{
-      onDone(results,area){
-      const points=results.filter(r=>r.firstCorrect && !r.hints).length;
-      const earned=points===results.length ? 3 : points>=Math.ceil(results.length/2) ? 2 : points ? 1 : 0;
-      const record=id+"-"+level;
-      state.games[record]=Math.max(state.games[record]||0,earned);
-      save();
-      area.replaceChildren(heading("h2","نَتِيجَةُ اللُّعْبَةِ"),paragraph("النِّقَاطُ: "+arabic(points)+" مِنْ "+arabic(results.length)),
-        paragraph("النُّجُومُ: "+arabic(earned)),actions(button("أَعِدِ الْمُحَاوَلَةَ",()=>launch(level)),link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games"))));
-    }}), link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games")));
-  }
-  body.append(card(paragraph(voices[id] || game.description),actions(button("ابْدَأِ الْمُسْتَوَى الْأَوَّلَ",()=>launch(0)),button("ابْدَأِ الْمُسْتَوَى الثَّانِيَ",()=>launch(1),true))),
-    link("الْعَوْدَةُ إِلَى الْوَاحَةِ",screen("games")));
-}
 function achievement() {
   const body = scene("لوحة إنجازي", {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
@@ -1003,8 +983,7 @@ function navigate() {
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
   else if (id === "game-vocabulary") vocabularyGame();
-  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill","game-detective","game-missing-word"].includes(id)) choiceGame(id.slice(5));
-  else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
+  else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) choiceGame(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();
   else if (id === "farewell") farewell();

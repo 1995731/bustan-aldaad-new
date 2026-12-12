@@ -1,6 +1,6 @@
 import { answerText, node, paragraph } from "./widgets.js";
 import { forms, handwritingTasks } from "../content/assessment.js";
-import { skills, games, bookCloze } from "../content/activities.js?v=missing-word";
+import { skills, games, bookCloze } from "../content/activities.js?v=verse-nouns";
 import { trees } from "../content/project.js?v=station-order";
 
 const types = {diagnostic:"القبلي",formative:"التقويم القصير",review:"إعادة التقويم",assessment:"البعدي"};
@@ -18,6 +18,5 @@ for (const [id,title] of Object.entries(trees)) {
     node("div",{},fold("أسئلة التدريب",keys(skills[id].questions)),official,extras)));
 }
 document.querySelector("#answer-keys").append(fold("ألعاب البستان",node("div",{},
-  Object.values(games).map(game=>fold(game.title,game.questions ? keys(game.questions) : node("div",{},
-    game.pools.map((pool,i)=>fold(i ? "المستوى الثاني" : "المستوى الأول",keys(pool)))))))));
+  Object.values(games).map(game=>fold(game.title,keys(game.questions))))));
 document.querySelector("#print-guide").addEventListener("click",()=>window.print());
