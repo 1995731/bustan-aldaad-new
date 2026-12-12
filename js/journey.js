@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=quill";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=detective";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
@@ -601,8 +601,9 @@ function choiceGame(id) {
   const {title, description, questions} = games[id];
   const spelling = id === "sun-moon";
   const ordering = id === "quill";
+  const corrections = id === "detective";
   const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression"}[id];
-  const banner = ordering ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
+  const banner = ordering || corrections ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const {body, heading, intro} = compactGameScene(title, description);
   let index = 0;
   let firstCorrect = 0;
@@ -624,7 +625,9 @@ function choiceGame(id) {
     const tones = ["gold","blue","violet"];
     const picks = ordering ? [] : item.answers.map((answer, option) =>
       node("button", {type:"button", "aria-pressed":"false", "data-tone":baskets ? tones[option] : null,
-        onclick:() => select(option)}, gameIcon(baskets ? "basket" : "fruit"), node("span", {}, answer)));
+        onclick:() => select(option)},
+        corrections ? node("span", {class:"detective-mark", "aria-hidden":"true"}, "✓") : gameIcon(baskets ? "basket" : "fruit"),
+        node("span", {}, answer)));
     const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling ? "leaf" : "fruit"), item.word) : null;
     if (word) {
       let start;
@@ -670,7 +673,8 @@ function choiceGame(id) {
       button("تحقّق من إجابتي", () => {
         if (sentence ? !sentence.complete() : selected === null) {
           report.dataset.kind = "hint";
-          report.textContent = sentence ? "اختر الكلمات كلها بالترتيب." : baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
+          report.textContent = sentence ? "اختر الكلمات كلها بالترتيب."
+            : corrections ? "اختر التصحيح أولًا." : baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
           return;
         }
         attempts++;
@@ -696,21 +700,25 @@ function choiceGame(id) {
     );
     body.replaceChildren(node("section", {class:"card harvest-panel"},
       node("div", {class:"harvest-step"},
-        node("span", {class:"games-kicker"}, trees[stationId]),
+        node("span", {class:"games-kicker"}, trees[item.station ?? stationId]),
         node("span", {}, arabic(index+1) + " / " + arabic(questions.length))),
       meter(index, questions.length, "تقدّم أسئلة اللعبة"),
       banner, title, listen,
       word ? node("div", {class:"basket-prompt"}, word,
         paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
-      sentence?.view ?? node("div", {class:baskets ? "harvest-choices basket-choices" : "harvest-choices",
-        role:"group", "aria-label":baskets ? "اختر سلة" : "اختر ثمرة", "data-tone":"gold"}, picks),
+      sentence?.view ?? node("div", {
+        class:baskets ? "harvest-choices basket-choices" : corrections ? "harvest-choices detective-choices" : "harvest-choices",
+        role:"group", "aria-label":corrections ? "اختر التصحيح" : baskets ? "اختر سلة" : "اختر ثمرة",
+        "data-tone":"gold",
+      }, picks),
       report, controls));
     if (focus) title.focus({preventScroll:true});
   }
 
   function showResult() {
     const record = id+"-0";
-    state.games[record] = Math.max(state.games[record] || 0, firstCorrect);
+    const starsEarned = firstCorrect === questions.length ? 3 : firstCorrect >= Math.ceil(questions.length/2) ? 2 : firstCorrect;
+    state.games[record] = Math.max(state.games[record] || 0, starsEarned);
     save();
     heading.textContent = firstCorrect ? "جمعت ثمرة!" : "أكملت اللعبة!";
     intro.textContent = firstCorrect ? "أكملت جميع مراحل اللعبة وجمعت ثمرة." : "أكملت جميع مراحل اللعبة.";
@@ -992,7 +1000,7 @@ function navigate() {
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
   else if (id === "game-vocabulary") vocabularyGame();
-  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill"].includes(id)) choiceGame(id.slice(5));
+  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill","game-detective"].includes(id)) choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();

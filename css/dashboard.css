@@ -416,3 +416,22 @@
 }
 .sentence-answer button { background:var(--sage); }
 .sentence-tiles button:disabled { opacity:1; cursor:default; }
+
+.harvest-choices.detective-choices { grid-template-columns:minmax(0,1fr); }
+.detective-choices button {
+  display:flex;
+  align-items:center;
+  gap:.5em;
+  min-height:2.65rem;
+  padding:.35em .75em;
+  border-radius:.55rem;
+  background:var(--paper);
+  color:var(--ink);
+  text-align:start;
+}
+.detective-choices button[aria-pressed="true"] {
+  background:var(--sage);
+  color:var(--green);
+  border-color:var(--leaf);
+}
+.detective-mark { color:var(--leaf); }
