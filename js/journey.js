@@ -1,6 +1,6 @@
-import { skills, games, routes, bookCloze } from "../content/activities.js?v=verse-nouns";
+import { skills, games, routes, bookCloze } from "../content/activities.js?v=story-title";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=story-title";
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js";
@@ -325,7 +325,6 @@ function bookExpression() {
     attempts ? paragraph("يمكنك تحسين اختياراتك أو تغيير العنوان.") : null);
 }
 function lessonMedia(id, stage) {
-  if (id==="listening" && stage===1) return player("listening-story");
   if (id==="reading" && stage===1) return quran();
   if (id==="spelling" && stage===1) return node("div",{class:"lam-chart"},
     node("section",{},heading("h3","اللَّامُ الشَّمْسِيَّةُ"),paragraph("تُكتب اللام، ويُشدَّد الحرف بعدها."),
@@ -340,7 +339,7 @@ function lessonMedia(id, stage) {
 function award(id, into) {
   const trophy = node("div",{class:"award",role:"status"},fruitArt(id),img("rewards/wicker-basket.webp"),
     id === "comprehension" ? img("rewards/gold-star.jpg","نَجْمَةٌ ذَهَبِيَّةٌ") : null,
-    node("p",{},voices[id+"-mastery"] || "أَحْسَنْتَ! حَصَلْتَ عَلَى ثَمَرَةِ الْمَحَطَّةِ."),player("feedback-mastery",{transcript:false}),
+    node("p",{},voices[id+"-mastery"] || "أَحْسَنْتَ! حَصَلْتَ عَلَى ثَمَرَةِ الْمَحَطَّةِ."),id === "listening" ? null : player("feedback-mastery",{transcript:false}),
     link("إِلَى سَلَّةِ الْإِنْجَازِ",screen("achievements")));
   into.append(trophy);
 
@@ -408,7 +407,7 @@ function station(id) {
       return quiz(questions,{formal:assess, ...assess ? assessmentMedia(id) : {
         resources:()=>id === "listening" ? player(route===0 && stage===2 ? "listening-excerpt" : "listening-story",{transcript:false}) :
           id === "reading" ? node("details",{},node("summary",{},"اقرأ الآيات"),quran(false)) : null,
-      }, feedback:passed=>passed ? "feedback-correct" : "feedback-retry",
+      }, feedback:id === "listening" ? undefined : passed=>passed ? "feedback-correct" : "feedback-retry",
       hints:stage===2, support:skill.example, onContext:value=>{activeQuestion=value;},
       onDone(results,area){
         const value=score(results);
@@ -431,11 +430,13 @@ function station(id) {
       panel.append(paragraph(notes.reflection || skill.warmup),heading("h3","ماذا ستتعلم؟"),paragraph(skill.goal));
     }
     if (stage<=1) {
-      const lesson = card(heading("h2","نتعلّم معًا"),
-        paragraph(notes.detail || skill.lesson),
-        node("details",{class:"lesson-explanation"},node("summary",{},"استمع إلى الشرح"),player(id)),
-        node("div",{class:"lesson-example"},heading("h3","مثال تطبيقي"),paragraph(notes.example || skill.example)),
-        lessonMedia(id,1));
+      const media = lessonMedia(id,1);
+      const example = node("div",{class:"lesson-example"},heading("h3","مثال تطبيقي"),paragraph(notes.example || skill.example));
+      const lesson = card(heading("h2","نتعلّم معًا"),paragraph(notes.detail || skill.lesson));
+      if (id !== "listening") lesson.append(
+        node("details",{class:"lesson-explanation"},node("summary",{},"استمع إلى الشرح"),player(id)));
+      lesson.append(example);
+      if (media) lesson.append(media);
       if (notes.terms) lesson.append(heading("h3",id === "reading" ? "بطاقات المفردات" : "أمثلة للمراجعة"),
         node("div",{class:"lesson-terms"},notes.terms.map(([word,meaning]) =>
           node("details",{},node("summary",{},word),paragraph(meaning)))));
@@ -501,7 +502,11 @@ function station(id) {
       actions(button("تدريب يناسب مستواي",()=>jump(2)),button("اختبر مهارتي",()=>jump(4),true))));
     else learning.append(actions(button("الخطوة السابقة",()=>jump(stage-1),true),
       stage<4 ? button("الخطوة التالية",()=>jump(stage+1)) : null,back()));
-    if (stage<=1) learning.append(steps);
+    if (stage<=1) {
+      learning.append(steps);
+      if (id === "listening") learning.prepend(node("section",{class:"card story-listening"},
+        heading("h2","استمع إلى الحكاية"),player("listening-story",{openTranscript:true})));
+    }
     body.replaceChildren(node("div",{class:"lesson-layout"},learning,sidebar),help);
     if (focus) title.focus();
   }

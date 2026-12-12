@@ -1,5 +1,5 @@
 import { trees } from "../content/project.js?v=station-order";
-import { skills } from "../content/activities.js";
+import { skills } from "../content/activities.js?v=story-title";
 import { state, growth, medals, stars, points, arabic } from "./progress.js";
 import { node, img, stopAudio, rafiq, link, paragraph } from "./widgets.js?v=rafiq-portrait";
 

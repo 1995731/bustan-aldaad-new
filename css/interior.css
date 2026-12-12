@@ -103,6 +103,15 @@
     .interior .scene-hero.lesson-hero { grid-template-columns:minmax(0,1fr); }
     .interior .lesson-hero .scene-picture { width:min(100%,16rem); justify-self:center; }
   }
+  .interior .story-listening {
+    margin-block:1rem;
+    padding:clamp(.75rem,2vw,1.25rem);
+    border:1px solid var(--line);
+    border-radius:var(--control-radius);
+    background:var(--sage);
+  }
+  .interior .story-listening h3 { margin-block:0 .5rem; }
+  .interior .story-listening .voice-panel { margin-block:0; width:100%; }
   .interior .academic-cover { background:var(--sage); border:1px solid var(--line); box-shadow:var(--panel-shadow); }
   .interior .academic-cover h1 { margin-block:.2em; }
   .interior .site-header :is(a,button):focus-visible,
@@ -131,6 +140,16 @@
 
   .interior #orchard,
   .interior .dashboard-goals { padding-block:clamp(1.45rem,4.2vw,3rem); }
+  .interior .goals-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:.65rem 1rem;
+    margin-block-end:1rem;
+  }
+  .interior .goals-heading h1 { margin:0; }
+  .interior .goals-diagnostic { min-height:44px; margin-inline-start:auto; }
   .interior #orchard .section-head { gap:.7rem 1rem; margin-block-end:var(--section-gap); }
   .interior #orchard .section-head h1 { font-size:clamp(1.65rem,4.8vw,2.9rem); }
   .interior .section-head p { margin-block-start:.25rem; }

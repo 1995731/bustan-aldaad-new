@@ -83,7 +83,7 @@ export function rafiq(...guidance) {
 import { project } from "../content/project.js";
 
 export const audioPath = "surah-al-nahl-05-14.mp3";
-export const voices = await fetch("content/audio-scripts.json").then(response => response.json()).catch(() => ({}));
+export const voices = await fetch("content/audio-scripts.json?v=story-title").then(response => response.json()).catch(() => ({}));
 export const hasNewAudio = id => Object.hasOwn(voices, id);
 export const recorded = Object.keys(voices);
 export const teacherAudioPath = id => "assets/audio/teacher/" + id + ".mp3";
@@ -95,13 +95,14 @@ export function stopAudio(except) {
 }
 window.addEventListener("pagehide", () => stopAudio());
 
-export function player(id, { transcript = true } = {}) {
+export function player(id, { transcript = true, openTranscript = false } = {}) {
   const quran = id === "recitation";
   const text = voices[id];
   const playable = quran ? project.recitationApproved : recorded.includes(id);
   if (quran && !playable) return paragraph("التلاوة موقوفة حتى التحقق من القارئ والرواية وحقوق الاستخدام.");
   if (!playable && (!transcript || !text)) return null;
-  const label = quran ? "تلاوة سورة النحل — " + project.reciter : "تسجيل المعلمة";
+  const storyLabels = {"listening-story":"تسجيل الحكاية","listening-excerpt":"مقطع من الحكاية"};
+  const label = quran ? "تلاوة سورة النحل — " + project.reciter : storyLabels[id] || "تسجيل المعلمة";
   const panel = node("div", { class: "voice-panel" });
   if (playable) {
     const audio = node("audio", {
@@ -138,7 +139,7 @@ export function player(id, { transcript = true } = {}) {
     panel.append(controls);
   }
   if (transcript && text) {
-    panel.append(node("details", {}, node("summary", {}, "النَّصُّ الْمَكْتُوبُ"),
+    panel.append(node("details", {open:openTranscript ? "" : null}, node("summary", {}, "النَّصُّ الْمَكْتُوبُ"),
       node("div", { class: "transcript" }, text.split(/\n+/).map(paragraph))));
   }
   return panel;
