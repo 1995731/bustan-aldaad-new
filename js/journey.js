@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js";
+import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=harvest";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait } from "./widgets.js?v=rafiq-portrait";
 
@@ -507,6 +507,15 @@ function station(id) {
   draw(false);
 }
 
+function gameIcon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "assets/images/identity/game-icons.svg#"+name);
+  svg.append(use);
+  return node("span", {class:"game-icon", "aria-hidden":"true"}, svg);
+}
+
 function gamesPage() {
   const body = scene("ساحة الألعاب اللغوية", {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
@@ -527,35 +536,117 @@ function gamesPage() {
   const drawing = {title:"ارسم حرفك", description:"تتبّع الجيم والحاء وقارن رسمك بالنموذج."};
   const prizes = new Set(tiles.map(([id]) => id).filter(id =>
     [0, 1].some(level => state.games[id+"-"+level] > 0)));
-  function icon(name) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("aria-hidden", "true");
-    const use = document.createElementNS(svg.namespaceURI, "use");
-    use.setAttribute("href", "assets/images/identity/game-icons.svg#"+name);
-    svg.append(use);
-    return node("span", {class:"game-icon", "aria-hidden":"true"}, svg);
-  }
 
   const copy = hero.querySelector(".scene-copy");
   copy.prepend(node("span", {class:"games-kicker"}, "تعلّم باللعب"));
   copy.append(paragraph("العب لتتمرّن على مهارات الوحدة. كل لعبة تكملها بنجمة تضيف ثمرة إلى شجرتك."));
   hero.append(node("div", {class:"games-fruit-count", "data-tone":"gold"},
-    icon("fruit"), node("div", {}, node("strong", {}, arabic(prizes.size)), node("span", {}, "الثمار"))));
+    gameIcon("fruit"), node("div", {}, node("strong", {}, arabic(prizes.size)), node("span", {}, "الثمار"))));
 
   body.append(node("div", {class:"language-games"}, tiles.map(([id, symbol, tone]) => {
     const game = id === "draw" ? drawing : games[id];
     const played = [0, 1].some(level => Object.hasOwn(state.games, id+"-"+level));
     const titleId = "game-title-"+id;
     return node("article", {class:"card game-card", "data-tone":tone, "aria-labelledby":titleId},
-      icon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
+      gameIcon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
       node("div", {class:"game-card-actions"},
         node("a", {class:"game-play", href:screen("game-"+id), "aria-describedby":titleId},
           node("span", {"aria-hidden":"true"}, "←"), played ? "العب مجددًا" : "العب الآن"),
         prizes.has(id) ? node("span", {class:"game-prize"}, "ثمرة مجمّعة") : null));
   })), node("aside", {class:"games-guide", "aria-labelledby":"games-guide-title"},
     node("h2", {id:"games-guide-title"}, "كيف ألعب؟"),
-    paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، اختر مستوى وجرّب الإجابة قبل طلب التلميح.")));
+    paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، جرّب الإجابة قبل طلب التلميح.")));
 }
+function harvestGame() {
+  const {title, description, questions} = games.harvest;
+  const body = scene(title, {showTeacher:false});
+  const hero = main.querySelector(".scene-hero");
+  hero.classList.add("dashboard-page-title", "harvest-title");
+  body.classList.add("harvest-content");
+  const copy = hero.querySelector(".scene-copy");
+  const heading = copy.querySelector("h1");
+  copy.prepend(node("a", {class:"harvest-back", href:screen("games")}, "→ ساحة الألعاب"));
+  const intro = paragraph(description);
+  copy.append(intro);
+  let index = 0;
+  let firstCorrect = 0;
+
+  function showQuestion(focus = true) {
+    const item = questions[index];
+    let selected = null;
+    let attempts = 0;
+    const title = node("h2", {tabindex:"-1"}, item.prompt);
+    const report = node("p", {class:"harvest-feedback", role:"status"});
+    const picks = item.answers.map((answer, option) =>
+      node("button", {type:"button", "aria-pressed":"false", onclick:() => {
+        selected = option;
+        picks.forEach((pick, position) => pick.setAttribute("aria-pressed", String(position === option)));
+        report.textContent = "";
+      }}, gameIcon("fruit"), node("span", {}, answer)));
+    const next = button(index + 1 === questions.length ? "عرض النتيجة ←" : "تابع ←", () => {
+      index++;
+      if (index === questions.length) showResult();
+      else showQuestion();
+    });
+    const controls = actions(
+      button("تحقّق من إجابتي", () => {
+        if (selected === null) {
+          report.dataset.kind = "hint";
+          report.textContent = "اختر ثمرة أولًا.";
+          return;
+        }
+        attempts++;
+        if (selected !== item.correct) {
+          report.dataset.kind = "hint";
+          report.textContent = "جرّب مرة أخرى.";
+          return;
+        }
+        if (attempts === 1) firstCorrect++;
+        report.dataset.kind = "correct";
+        report.textContent = item.feedback;
+        picks.forEach(pick => { pick.disabled = true; });
+        controls.replaceChildren(next);
+        next.focus({preventScroll:true});
+      }),
+      button("تلميح", () => {
+        report.dataset.kind = "hint";
+        report.textContent = item.hint;
+      }, true),
+    );
+    body.replaceChildren(node("section", {class:"card harvest-panel"},
+      node("div", {class:"harvest-step"},
+        node("span", {class:"games-kicker"}, trees.reading),
+        node("span", {}, arabic(index+1) + " / " + arabic(questions.length))),
+      meter(index, questions.length, "تقدّم أسئلة اللعبة"),
+      img("stations/reading-tree.webp", "", "harvest-banner"), title,
+      node("div", {class:"harvest-choices", role:"group", "aria-label":"اختر ثمرة", "data-tone":"gold"}, picks),
+      report, controls));
+    if (focus) title.focus({preventScroll:true});
+  }
+
+  function showResult() {
+    const record = "harvest-0";
+    state.games[record] = Math.max(state.games[record] || 0, firstCorrect);
+    save();
+    heading.textContent = firstCorrect ? "جمعت ثمرة!" : "أكملت اللعبة!";
+    intro.textContent = firstCorrect ? "أكملت جميع مراحل اللعبة وجمعت ثمرة." : "أكملت جميع مراحل اللعبة.";
+    body.replaceChildren(node("section", {class:"card harvest-panel harvest-result", "data-tone":"gold"},
+      gameIcon("fruit"),
+      node("strong", {}, percent(Math.round(firstCorrect*100/questions.length))),
+      paragraph("الإجابات الصحيحة من المحاولة الأولى"),
+      actions(link("كل الألعاب", screen("games")), button("محاولة جديدة", () => {
+        index = 0;
+        firstCorrect = 0;
+        heading.textContent = title;
+        intro.textContent = description;
+        showQuestion();
+      }, true))));
+    heading.focus({preventScroll:true});
+  }
+
+  showQuestion(false);
+}
+
 function drawingGame() {
   const body=scene("ارسم حرفك",{showTeacher:false});
   body.append(card(handwriting()),link("العودة إلى ساحة الألعاب",screen("games")));
@@ -720,6 +811,7 @@ function navigate() {
   else if (id === "diagnostic" || id === "assessment") assessment(id==="assessment");
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
+  else if (id === "game-harvest") harvestGame();
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();

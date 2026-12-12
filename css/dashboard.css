@@ -275,3 +275,60 @@
 }
 .achievement-growth img.achievement-tree { inline-size:3.8em; flex:none; }
 .achievement-audio summary { color:var(--green); cursor:pointer; }
+
+.detail-main:has(.harvest-title) {
+  width:min(60rem, calc(100% - clamp(1.5rem,16vw,7.5rem)));
+  min-height:76vh;
+  padding-block:1.25rem 2rem;
+}
+.dashboard-page-title.harvest-title { padding:0; background:transparent; }
+.harvest-title h1, .harvest-panel h2 { font-family:inherit; line-height:1.5; }
+.harvest-title h1 { font-size:clamp(1.65rem,5vw,2.8rem); }
+.harvest-title p, .harvest-result p { color:var(--muted); }
+.harvest-back { color:var(--green); font-size:.88em; font-weight:700; text-decoration:none; }
+.harvest-back:hover { text-decoration:underline; }
+.scene-content.harvest-content { margin-block-start:.85rem; }
+.harvest-content .harvest-panel {
+  display:grid;
+  gap:.6rem;
+  border-radius:.95rem;
+  padding:clamp(.75rem,2.4vw,1.2rem);
+  box-shadow:0 .25rem 1rem #344e260c;
+}
+.harvest-panel > * + * { margin-block-start:0; }
+.harvest-step { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.85em; }
+.harvest-panel progress { width:100%; height:5px; accent-color:var(--leaf); }
+.harvest-banner {
+  width:100%;
+  height:clamp(3.75rem,12vw,6.5rem);
+  object-fit:cover;
+  object-position:center 55%;
+  border-radius:.55rem;
+}
+.harvest-panel h2 { font-size:clamp(1rem,3.5vw,1.55rem); }
+.harvest-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+.harvest-choices button {
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:.1rem;
+  min-height:3.5rem;
+  border-radius:1.25rem;
+  border:1px solid var(--line);
+  background:var(--game-tint);
+  color:#172f23;
+  font:inherit;
+  font-size:.92em;
+  font-weight:700;
+  cursor:pointer;
+}
+.harvest-choices .game-icon { width:1.5em; height:1.5em; background:transparent; }
+.harvest-choices button[aria-pressed="true"] { background:#dceee0; border-color:#42734d; }
+.harvest-choices button:disabled { opacity:1; cursor:default; }
+.harvest-feedback { border-radius:.45rem; padding:.28rem .55rem; font-size:.92em; }
+.harvest-feedback:empty { display:none; }
+.harvest-feedback[data-kind="correct"] { color:var(--green); background:var(--sage); }
+.harvest-feedback[data-kind="hint"] { color:var(--ink); background:var(--sage); }
+.harvest-panel .actions { margin:0; gap:.45rem; }
+.harvest-panel .button { min-height:44px; padding:.25em .75em; font-size:.9em; border-radius:.55rem; }
+.harvest-result strong { font-size:1.55em; color:var(--green); }
