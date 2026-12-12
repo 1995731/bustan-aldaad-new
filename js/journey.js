@@ -1,4 +1,4 @@
-import { skills, games, routes, expressionCloze, bookCloze } from "../content/activities.js?v=detective";
+import { skills, games, routes, bookCloze } from "../content/activities.js?v=missing-word";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
 import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=rafiq-portrait";
 
@@ -602,8 +602,10 @@ function choiceGame(id) {
   const spelling = id === "sun-moon";
   const ordering = id === "quill";
   const corrections = id === "detective";
-  const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression"}[id];
-  const banner = ordering || corrections ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
+  const cloze = id === "missing-word";
+  const listedChoices = corrections || cloze;
+  const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression","missing-word":"expression"}[id];
+  const banner = ordering || listedChoices ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const {body, heading, intro} = compactGameScene(title, description);
   let index = 0;
   let firstCorrect = 0;
@@ -626,7 +628,7 @@ function choiceGame(id) {
     const picks = ordering ? [] : item.answers.map((answer, option) =>
       node("button", {type:"button", "aria-pressed":"false", "data-tone":baskets ? tones[option] : null,
         onclick:() => select(option)},
-        corrections ? node("span", {class:"detective-mark", "aria-hidden":"true"}, "✓") : gameIcon(baskets ? "basket" : "fruit"),
+        listedChoices ? node("span", {class:"detective-mark", "aria-hidden":"true"}, "✓") : gameIcon(baskets ? "basket" : "fruit"),
         node("span", {}, answer)));
     const word = baskets ? node("span", {class:"basket-word"}, gameIcon(spelling ? "leaf" : "fruit"), item.word) : null;
     if (word) {
@@ -674,7 +676,8 @@ function choiceGame(id) {
         if (sentence ? !sentence.complete() : selected === null) {
           report.dataset.kind = "hint";
           report.textContent = sentence ? "اختر الكلمات كلها بالترتيب."
-            : corrections ? "اختر التصحيح أولًا." : baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
+            : cloze ? "أضف إجابتك قبل المتابعة."
+              : corrections ? "اختر التصحيح أولًا." : baskets ? "اختر سلة أولًا." : "اختر ثمرة أولًا.";
           return;
         }
         attempts++;
@@ -707,8 +710,8 @@ function choiceGame(id) {
       word ? node("div", {class:"basket-prompt"}, word,
         paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
       sentence?.view ?? node("div", {
-        class:baskets ? "harvest-choices basket-choices" : corrections ? "harvest-choices detective-choices" : "harvest-choices",
-        role:"group", "aria-label":corrections ? "اختر التصحيح" : baskets ? "اختر سلة" : "اختر ثمرة",
+        class:baskets ? "harvest-choices basket-choices" : listedChoices ? "harvest-choices detective-choices" : "harvest-choices",
+        role:"group", "aria-label":cloze ? "اختر الإجابة" : corrections ? "اختر التصحيح" : baskets ? "اختر سلة" : "اختر ثمرة",
         "data-tone":"gold",
       }, picks),
       report, controls));
@@ -846,7 +849,6 @@ function gamePage(id) {
     stopAudio();
     const selected=game.pools[level];
     body.replaceChildren(quiz(selected,{
-      resources: () => id === "missing-word" && level === 0 ? paragraph(expressionCloze.passage) : null,
       onDone(results,area){
       const points=results.filter(r=>r.firstCorrect && !r.hints).length;
       const earned=points===results.length ? 3 : points>=Math.ceil(results.length/2) ? 2 : points ? 1 : 0;
@@ -1000,7 +1002,7 @@ function navigate() {
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
   else if (id === "game-vocabulary") vocabularyGame();
-  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill","game-detective"].includes(id)) choiceGame(id.slice(5));
+  else if (["game-harvest","game-word-baskets","game-sun-moon","game-quill","game-detective","game-missing-word"].includes(id)) choiceGame(id.slice(5));
   else if (id.startsWith("game-") && Object.hasOwn(games,id.slice(5))) gamePage(id.slice(5));
   else if (id === "achievements") achievement();
   else if (id === "certificate") certificate();

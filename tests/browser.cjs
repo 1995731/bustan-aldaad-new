@@ -233,8 +233,8 @@ async function run() {
     assert.equal((await page.pdf({format:"A4"})).subarray(0,4).toString(),"%PDF");
 
     console.log("Verified six post-tests and printable certificate");
-    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, vocabulary, quill, detective, ...otherGames} = games;
-    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon],["quill",quill],["detective",detective]]) {
+    const {harvest, "word-baskets":baskets, "sun-moon":sunMoon, vocabulary, quill, detective, "missing-word":missingWord, ...otherGames} = games;
+    for (const [id, game] of [["harvest",harvest],["word-baskets",baskets],["sun-moon",sunMoon],["quill",quill],["detective",detective],["missing-word",missingWord]]) {
       await open("sections.html#game-"+id);
       const choices = page.locator(".harvest-choices button");
       for (const [index,item] of game.questions.entries()) {
@@ -388,7 +388,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, six video-matched games + 4 other levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, seven video-matched games + 2 other levels + canvas, Rafiq, 60 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

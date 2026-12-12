@@ -387,7 +387,7 @@
 }
 .matching-column button[aria-pressed="true"] { border-color:var(--leaf); }
 .matching-column button:disabled { cursor:default; opacity:1; }
-:is(.matching-panel,.harvest-panel:has(.sentence-tiles)) .harvest-feedback[data-kind="hint"] {
+:is(.matching-panel,.harvest-panel:has(.sentence-tiles,.detective-choices)) .harvest-feedback[data-kind="hint"] {
   background:#fff0d9;
   color:#684916;
 }
