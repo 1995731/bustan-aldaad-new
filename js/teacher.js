@@ -20,3 +20,25 @@ for (const [id,title] of Object.entries(trees)) {
 document.querySelector("#answer-keys").append(fold("ألعاب البستان",node("div",{},
   Object.values(games).map(game=>fold(game.title,keys(game.questions))))));
 document.querySelector("#print-guide").addEventListener("click",()=>window.print());
+
+const guideIndex = document.querySelector(".guide-index");
+const compactGuide = matchMedia("(max-width: 700px)");
+
+function updateGuideIndex() {
+  guideIndex.open = !compactGuide.matches;
+}
+
+function markGuideSection() {
+  for (const link of guideIndex.querySelectorAll("a")) {
+    if (link.hash === location.hash) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+updateGuideIndex();
+markGuideSection();
+compactGuide.addEventListener("change",updateGuideIndex);
+window.addEventListener("hashchange",markGuideSection);
+guideIndex.querySelector("nav").addEventListener("click",event=>{
+  if (compactGuide.matches && event.target.closest("a")) guideIndex.open = false;
+});
