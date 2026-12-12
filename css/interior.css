@@ -55,6 +55,28 @@
   .interior .scene-hero { border-radius:var(--panel-radius); }
   .interior .scene-hero:not(.dashboard-page-title) { box-shadow:var(--panel-shadow); }
   .interior .dashboard-page-title { padding-block:0; }
+  .interior .diagnostic-hero {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
+    gap:clamp(.7rem,3vw,2rem);
+    padding:clamp(.85rem,3vw,1.6rem);
+  }
+  .interior .diagnostic-hero .scene-picture {
+    min-height:0;
+    padding:0;
+    background:transparent;
+    border-radius:0;
+  }
+  .interior .diagnostic-hero .scene-picture > img {
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:18rem;
+    object-fit:contain;
+    border-radius:0;
+  }
+  @media (max-width:600px) {
+    .interior .diagnostic-hero { grid-template-columns:minmax(0,1fr); }
+  }
   .interior :is(.games-title,.harvest-title,.achievement-title) h1 { font-size:clamp(1.7rem,4.6vw,3rem); }
   .interior :is(.harvest-title,.achievement-title) .scene-copy > p { margin-block-start:.35em; }
   .interior .scene-hero.lesson-hero {

@@ -341,7 +341,7 @@ export function quiz(questions, config = {}) {
     const hint = formal || !hints || !item.hint ? null : node("details",{},
       node("summary",{},"تَلْمِيحٌ"),paragraph(item.hint));
     hint?.addEventListener("toggle",()=>{if (hint.open) hintsUsed[itemIndex]=(hintsUsed[itemIndex] || 0)+1;});
-    area.replaceChildren(step,progress,title,resource,audioPanel,fields,hint,report,controls);
+    area.replaceChildren(...[step,progress,title,resource,audioPanel,fields,hint,report,controls].filter(Boolean));
     if (focus) title.focus();
   }
   function review() {

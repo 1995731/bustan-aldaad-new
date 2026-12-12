@@ -1,6 +1,6 @@
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=story-title";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=story-title";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=diagnostic-header";
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js";
@@ -72,7 +72,9 @@ const nameOf = id => trees[id] + " — " + skills[id].title;
 function assessment(final) {
   const id = final ? "assessment" : "diagnostic";
   const body = scene(final ? "التقويم البعدي" : "اكتشف قدراتك",
-    {voice:id,art:final ? "sections/assessment-checklist.webp" : "scenes/orchard-growth.webp"});
+    final ? {voice:id,art:"sections/assessment-checklist.webp"}
+      : {art:"scenes/orchard-growth.webp",showTeacher:false});
+  if (!final) main.querySelector(".scene-hero").classList.add("diagnostic-hero");
   const result = state[id] || {skills:{}, attempts:{}, details:{}};
   result.attempts ||= {};
   result.details ||= {};
