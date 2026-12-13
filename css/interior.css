@@ -7,6 +7,12 @@
 
 @font-face {
   font-family:Tajawal;
+  src:url("../assets/fonts/Tajawal-Medium.ttf") format("truetype");
+  font-weight:500;
+  font-display:swap;
+}
+@font-face {
+  font-family:Tajawal;
   src:url("../assets/fonts/Tajawal-Bold.ttf") format("truetype");
   font-weight:700;
   font-display:swap;
@@ -36,7 +42,8 @@
     --panel-padding:clamp(.85rem,2.6vw,1.65rem);
     background:var(--paper);
     color:var(--ink);
-    font-family:Cairo,"Noto Sans Arabic",Tahoma,sans-serif;
+    font-family:Tajawal,Cairo,"Noto Sans Arabic",Tahoma,sans-serif;
+    font-weight:500;
     line-height:1.7;
   }
   :root:not([data-theme="dark"]) .interior {
@@ -55,7 +62,7 @@
 
   .interior .wrap { width:var(--page-width); }
   .interior :is(h1,h2,h3,.brand) { font-family:inherit; line-height:1.35; }
-  .interior :is(h1,h2) { font-weight:800; }
+  .interior :is(h1,h2,h3,h4,h5,h6) { font-family:inherit; font-weight:900; }
   .interior h1 { font-size:clamp(1.7rem,4.6vw,3rem); }
   .interior .site-header {
     background:var(--white);
@@ -299,25 +306,21 @@
   :root:not([data-theme="dark"]) .interior .station-content {
     --ink:#101d15;
   }
-  .interior :is(.lesson-hero,.station-content) {
-    font-family:Tajawal,Cairo,"Noto Sans Arabic",Tahoma,sans-serif;
-  }
-  .interior :is(.lesson-hero,.station-content) :is(h1,h2,h3) {
-    font-weight:900;
-  }
+  .interior main p { font-weight:500; }
+  .interior main :is(h1,h2,h3,h4,h5,h6) { font-weight:900; }
+  .interior .station-content :is(h1,h2,h3) { color:var(--ink); }
   .interior .station-content {
-    --muted:var(--ink);
-    color:var(--ink);
+    color:var(--muted);
     font-size:clamp(1.25rem, 1.18rem + .35vw, 1.4375rem);
-    font-weight:700;
+    font-weight:500;
     line-height:1.85;
   }
   .interior .station-content .lesson-player .transcript { font-size:inherit; }
   .interior .scene-hero.lesson-hero .scene-copy > p,
   .interior .lesson-hero .station-heading-meta .lesson-kicker {
-    color:inherit;
+    color:#455d4e;
     font-size:clamp(1.125rem, 1.05rem + .35vw, 1.3125rem);
-    font-weight:700;
+    font-weight:500;
   }
   .interior .station-content :is(.lesson-board .card h2, .lesson-sidebar h2) {
     font-size:clamp(1.5rem, 1.3rem + .7vw, 1.875rem);
@@ -325,7 +328,7 @@
   .interior :is(.lesson-hero,.station-content) :is(.button, summary),
   .interior .station-content :is(.choices label, select, textarea, input[type="text"]) {
     font-size:clamp(1.0625rem, 1rem + .3vw, 1.1875rem);
-    font-weight:800;
+    font-weight:500;
     overflow-wrap:anywhere;
   }
 
