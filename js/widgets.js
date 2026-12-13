@@ -83,7 +83,7 @@ export function rafiq(...guidance) {
 import { project } from "../content/project.js";
 
 export const audioPath = "surah-al-nahl-05-14.mp3";
-export const voices = await fetch("content/audio-scripts.json?v=story-title").then(response => response.json()).catch(() => ({}));
+export const voices = await fetch("content/audio-scripts.json?v=source-story").then(response => response.json()).catch(() => ({}));
 export const hasNewAudio = id => Object.hasOwn(voices, id);
 export const recorded = Object.keys(voices);
 export const teacherAudioPath = id => "assets/audio/teacher/" + id + ".mp3";

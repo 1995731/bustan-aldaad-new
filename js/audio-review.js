@@ -5,7 +5,7 @@ const status = document.querySelector("#review-status");
 const clips = document.querySelector("#review-clips");
 const names = {
   "welcome":"الترحيب",
-  "listening-story":"قصة يجود عليّ بماله",
+  "listening-story":"قصة يجود عليَّ بشيء فأبخل به!",
   "listening-excerpt":"المقطع القصير من قصة الاستماع",
   "spelling":"شرح اللام الشمسية والقمرية",
   "grammar":"شرح أقسام الكلمة",
