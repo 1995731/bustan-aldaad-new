@@ -126,6 +126,8 @@ async function run() {
     await open("sections.html#story");
     await page.getByRole("button",{name:"تابع الحكاية"}).click();
     await page.getByRole("link",{name:"تخطّ الحكاية"}).click();
+    await page.getByRole("heading",{name:"الاختبار التشخيصي القبلي"}).waitFor();
+    await open("sections.html#diagnostic-skills");
     await position(0).getByRole("button").click();
     assert.equal(await quiz.locator(".transcript").count(),0);
     await answer(forms.diagnostic.listening[0]);
