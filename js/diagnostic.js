@@ -1,6 +1,6 @@
-import {diagnosticSequence as questions} from "../content/assessment.js?v=diagnostic-video";
+import {diagnosticSequence, postAssessmentSequence} from "../content/assessment.js?v=post-video";
 import {node, button, link, paragraph} from "./widgets.js?v=diagnostic-header";
-import {arabic, state, save, logAttempt, routeFrom} from "./progress.js";
+import {arabic, state, save, logAttempt, routeFrom, updateCertificate} from "./progress.js";
 import {trees} from "../content/project.js?v=station-order";
 
 const subjects = {
@@ -10,17 +10,14 @@ const subjects = {
   handwriting:["الخط","pencil","violet"],
   expression:["التعبير","fruit","rose"],
 };
-const model = "جَمَالٌ حِينَ";
 const criteria = [
   "قارنتُ جسم الحرف بنموذج النسخ.",
   "وضعتُ نقطة الجيم وتركتُ الحاء بلا نقطة.",
   "راجعتُ موضع الحرف على السطر واتصاله.",
 ];
-const draftKey = "diagnostic-sequence";
 const percent = score => arabic(score)+"٪";
-const title = "الاختبار التشخيصي القبلي";
 
-function handwritingCanvas() {
+function handwritingCanvas(model) {
   const canvas = node("canvas",{width:900,height:300,"aria-label":"لوحة نسخ "+model});
   const ink = canvas.getContext("2d");
   let activePointer = null;
@@ -55,7 +52,12 @@ function handwritingCanvas() {
   ];
 }
 
-export function diagnostic(body, hero, icon) {
+export function sequentialAssessment(body, hero, icon, final) {
+  const phase = final ? "assessment" : "diagnostic";
+  const questions = final ? postAssessmentSequence : diagnosticSequence;
+  const title = final ? "الاختبار البعدي" : "الاختبار التشخيصي القبلي";
+  const model = final ? "شَجَرٌ وَبَحْرٌ" : "جَمَالٌ حِينَ";
+  const draftKey = phase+"-sequence";
   hero.classList.add("dashboard-page-title","diagnostic-title");
   body.classList.add("video-diagnostic");
   const copy = hero.querySelector(".scene-copy");
@@ -152,7 +154,7 @@ export function diagnostic(body, hero, icon) {
 
   function renderWriting() {
     setHeading(title,"أتممت أسئلة المهارات اللغوية. بقيت مهمة الخط.");
-    writingBoard ||= handwritingCanvas();
+    writingBoard ||= handwritingCanvas(model);
     const report = node("p",{class:"diagnostic-feedback",role:"status"});
     const confirmation = node("input",{type:"checkbox",onchange:event=>{confirmed=event.target.checked;storeDraft();}});
     confirmation.checked=confirmed;
@@ -175,7 +177,7 @@ export function diagnostic(body, hero, icon) {
   }
 
   function finish() {
-    const result = state.diagnostic ||= {skills:{}};
+    const result = state[phase] ||= {skills:{}};
     result.attempts ||= {};
     result.details ||= {};
     for (const skill of Object.keys(subjects)) {
@@ -189,10 +191,11 @@ export function diagnostic(body, hero, icon) {
       result.skills[skill]=score;
       result.attempts[skill]=(result.attempts[skill] || 0)+1;
       result.details[skill]={method:writing ? "تقويم ذاتي" : "آلي",details};
-      logAttempt(skill,"diagnostic",score,details);
-      routeFrom(skill,score,"قبلي");
+      logAttempt(skill,phase,score,details);
+      routeFrom(skill,score,final ? "بعدي" : "قبلي");
     }
     result.sequenceComplete=true;
+    if (final) updateCertificate();
     delete state.drafts[draftKey];
     save();
     renderResults();
@@ -200,7 +203,7 @@ export function diagnostic(body, hero, icon) {
     window.scrollTo(0,0);
   }
 
-  const reportKicker = node("span",{class:"diagnostic-tag"},"بداية الرحلة");
+  const reportKicker = node("span",{class:"diagnostic-tag"},final ? "قياس التقدم" : "بداية الرحلة");
   const dashboardLink = link("لوحة الإنجاز","sections.html#achievements");
   dashboardLink.classList.add("secondary","diagnostic-dashboard-link");
 
@@ -208,10 +211,12 @@ export function diagnostic(body, hero, icon) {
     copy.prepend(reportKicker);
     hero.append(dashboardLink);
     body.classList.add("diagnostic-results");
-    setHeading("تقرير الاختبار التشخيصي القبلي","هذه النتيجة تساعدك على اختيار التدريب التالي.");
-    const results = state.diagnostic.skills;
+    setHeading("تقرير "+title,"هذه النتيجة تساعدك على اختيار التدريب التالي.");
+    const results = state[phase].skills;
     const ids = Object.keys(subjects);
     const weakest = ids.reduce((a,b)=>results[b]<results[a] ? b : a);
+    const languageScores = ids.filter(id=>id!=="handwriting").map(id=>results[id]);
+    const languageScore = Math.round(languageScores.reduce((sum,score)=>sum+score,0)/languageScores.length);
     body.replaceChildren(
       node("div",{class:"diagnostic-result-grid"},ids.map(id=>{
         const [label,symbol,color]=subjects[id];
@@ -221,11 +226,15 @@ export function diagnostic(body, hero, icon) {
           node("strong",{},percent(score)),node("progress",{max:100,value:score,"aria-label":label}),
           paragraph(trackLabel),link("راجع المحطة ←","sections.html#"+id));
       })),
-      node("div",{class:"diagnostic-recommendation"},node("strong",{},"ابدأ من "+trees[weakest]),
-        paragraph("نقترح هذه المحطة حسب المهارة التي تحتاج إلى دعم. يمكنك زيارة المحطات الأخرى أيضًا.")),
+      final
+        ? node("div",{class:"diagnostic-recommendation"},node("strong",{},"نتيجتك البعدية"),
+          paragraph(percent(languageScore)+" في أسئلة المهارات اللغوية."))
+        : node("div",{class:"diagnostic-recommendation"},node("strong",{},"ابدأ من "+trees[weakest]),
+          paragraph("نقترح هذه المحطة حسب المهارة التي تحتاج إلى دعم. يمكنك زيارة المحطات الأخرى أيضًا.")),
       node("div",{class:"diagnostic-actions"},
         link("استكشف الخريطة","orchard.html#orchard-map"),link("عرض لوحة الإنجاز","sections.html#achievements"),
-        link("تشخيص الاستماع","sections.html#diagnostic-skills"),
+        final ? link("التقويم البعدي للاستماع","sections.html#assessment-skills")
+          : link("تشخيص الاستماع","sections.html#diagnostic-skills"),
         button("أعد الاختبار",()=>{
           answers.length=0;
           checks.fill(false);
@@ -238,6 +247,6 @@ export function diagnostic(body, hero, icon) {
         },true)));
   }
 
-  if (state.diagnostic?.sequenceComplete && !state.drafts[draftKey]) renderResults();
+  if (state[phase]?.sequenceComplete && !state.drafts[draftKey]) renderResults();
   else renderQuestion();
 }

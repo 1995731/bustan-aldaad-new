@@ -216,7 +216,7 @@ async function run() {
     console.log("Verified guided treatment and formative mastery");
     await open("sections.html#certificate");
     await page.getByText("بعد إتقان المهارات الست",{exact:false}).waitFor();
-    await open("sections.html#assessment");
+    await open("sections.html#assessment-skills");
     for (const [i,id] of skillIds.entries()) {
       await position(i).getByRole("button").click();
       if (id==="handwriting") await rateHandwriting(5);

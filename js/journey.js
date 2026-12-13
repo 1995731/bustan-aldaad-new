@@ -8,7 +8,7 @@ import { project, trees, rubricRequired } from "../content/project.js?v=station-
 import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
 import { remedies } from "./guide.js";
 
-import { diagnostic } from "./diagnostic.js";
+import { sequentialAssessment } from "./diagnostic.js?v=post-video";
 
 const main = document.querySelector("#main");
 const home = "orchard.html#orchard";
@@ -988,11 +988,12 @@ function navigate() {
   else if (id === "results") report();
   else if (id === "story") story();
   else if (id === "profile") profile();
-  else if (id === "diagnostic") {
-    const body = scene("الاختبار التشخيصي القبلي",{showTeacher:false});
-    diagnostic(body,main.querySelector(".scene-hero"),gameIcon);
+  else if (id === "diagnostic" || id === "assessment") {
+    const final = id === "assessment";
+    const body = scene(final ? "الاختبار البعدي" : "الاختبار التشخيصي القبلي",{showTeacher:false});
+    sequentialAssessment(body,main.querySelector(".scene-hero"),gameIcon,final);
   }
-  else if (id === "diagnostic-skills" || id === "assessment") assessment(id==="assessment");
+  else if (id === "diagnostic-skills" || id === "assessment-skills") assessment(id==="assessment-skills");
   else if (id === "games") gamesPage();
   else if (id === "game-draw") drawingGame();
   else if (id === "game-vocabulary") vocabularyGame();
@@ -1002,7 +1003,7 @@ function navigate() {
   else if (id === "farewell") farewell();
   else if (["teacher","about"].includes(id)) location.replace(id==="teacher" ? "teacher-guide.html" : "about.html");
   else profile();
-  if (!Object.hasOwn(trees,id)) main.append(rafiq({formal:["diagnostic","diagnostic-skills","assessment"].includes(id)}));
+  if (!Object.hasOwn(trees,id)) main.append(rafiq({formal:["diagnostic","diagnostic-skills","assessment","assessment-skills"].includes(id)}));
 }
 window.addEventListener("hashchange",navigate);
 navigate();
