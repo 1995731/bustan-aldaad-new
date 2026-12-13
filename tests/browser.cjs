@@ -20,9 +20,10 @@ async function run() {
     const position = i => page.locator(".assessment-menu > li").nth(i);
     const finish = () => quiz.getByRole("button",{name:"تَسْلِيمُ الْإِجَابَاتِ"}).click();
     const chooseStep = async index => {
-      const details = page.locator(".lesson-steps");
-      await details.evaluate(element=>{element.open=true;});
-      await details.locator(".steps button").nth(index).click();
+      const steps = page.locator("#station-steps");
+      assert.equal(await steps.isVisible(),false);
+      await page.getByRole("button",{name:"خطوات المحطة",exact:true}).click();
+      await steps.locator(".steps button").nth(index).click();
     };
 
     async function playToEnd(locator) {

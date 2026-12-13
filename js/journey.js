@@ -383,12 +383,16 @@ function station(id) {
     stage = target;
     draw();
   }
+  const stepsButton = button("خطوات المحطة",()=>{
+    const guide = body.querySelector("#station-steps");
+    guide.hidden = !guide.hidden;
+    stepsButton.setAttribute("aria-expanded",String(!guide.hidden));
+    if (!guide.hidden) guide.querySelector('[aria-current="step"]').focus();
+  },true);
+  stepsButton.setAttribute("aria-controls","station-steps");
+  stepsButton.setAttribute("aria-expanded","false");
   hero.querySelector(".scene-copy").append(paragraph(skill.goal),
-    actions(button("خطوات المحطة",()=>{
-        const steps = body.querySelector(".lesson-steps");
-        steps.open = true;
-        steps.querySelector("summary").focus();
-      },true),button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
+    actions(stepsButton,button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
   const labels = ["التَّمْهِيدُ","الشَّرْحُ وَالْمِثَالُ","تَدْرِيبٌ مُوَجَّهٌ","تَدْرِيبٌ مُسْتَقِلٌّ","التَّقْوِيمُ التَّكْوِينِيُّ"];
   function draw() {
     stopAudio();
@@ -510,11 +514,11 @@ function station(id) {
     const help = rafiq({current:()=>({skill:id,route,formal:stage===4 && Boolean(activeQuestion.item || id==="handwriting"),errors:state.errors[id] || [],...activeQuestion})},
       stage < 4 ? paragraph(routes[route].support) : null);
     const scoreValue = state.practice[id] ?? state.diagnostic?.skills[id];
-    const steps = node("details",{class:"lesson-steps",open:stage>1 ? "" : null},
-      node("summary",{},"خطوات المحطة"),bar);
-    const guide = card(steps,diagnosed ? paragraph(routes[route].support) : null,
+    const guide = card(bar,diagnosed ? paragraph(routes[route].support) : null,
       isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null);
-    guide.classList.add("station-guide");
+    guide.id = "station-steps";
+    guide.hidden = true;
+    stepsButton.setAttribute("aria-expanded","false");
     if (stage>=2) {
       panel.id = "lesson-train";
       learning.append(panel,actions(button("الخطوة السابقة",()=>jump(stage-1),true),
