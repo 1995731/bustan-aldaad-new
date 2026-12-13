@@ -149,13 +149,6 @@
   .interior .station-pagination-progress progress { width:100%; }
   .interior .station-pagination .actions { margin:0; }
   .interior .station-guide { min-width:0; }
-  .interior .station-phase-nav {
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:.4rem;
-  }
-  .interior .station-phase-nav .button { padding:.3rem .4rem; font-size:clamp(.85rem,2vw,1rem); }
-  .interior .station-phase-nav [aria-current="step"] { background:var(--green); color:var(--white); }
   .interior .station-guide .lesson-steps summary,
   .interior .lesson-player summary,
   .interior .lesson-terms summary {

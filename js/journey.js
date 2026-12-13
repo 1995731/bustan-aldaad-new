@@ -375,29 +375,22 @@ function station(id) {
   state.visits[id] = true;
   let stage = diagnosed ? Math.min(4,state.stages[id] || 0) : 0;
   save();
-  function jump(target, section) {
+  function jump(target) {
     if (target >= 2 && !diagnosed) {
       location.hash = id === "listening" ? "diagnostic-skills" : "diagnostic";
       return;
     }
     stage = target;
-    draw(section);
+    draw();
   }
   hero.querySelector(".scene-copy").append(paragraph(skill.goal),
-    actions(button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true),
-      button("خطوات المحطة",()=>{
+    actions(button("خطوات المحطة",()=>{
         const steps = body.querySelector(".lesson-steps");
         steps.open = true;
         steps.querySelector("summary").focus();
-      },true)));
+      },true),button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
   const labels = ["التَّمْهِيدُ","الشَّرْحُ وَالْمِثَالُ","تَدْرِيبٌ مُوَجَّهٌ","تَدْرِيبٌ مُسْتَقِلٌّ","التَّقْوِيمُ التَّكْوِينِيُّ"];
-  const guidePhases = [
-    ["استمع","lesson-listen"],
-    ["فكّر","lesson-think"],
-    ["تعلّم","lesson-learn"],
-    ["تدرّب","lesson-train"],
-  ];
-  function draw(section) {
+  function draw() {
     stopAudio();
     state.stages[id] = stage;
     save();
@@ -517,33 +510,9 @@ function station(id) {
     const help = rafiq({current:()=>({skill:id,route,formal:stage===4 && Boolean(activeQuestion.item || id==="handwriting"),errors:state.errors[id] || [],...activeQuestion})},
       stage < 4 ? paragraph(routes[route].support) : null);
     const scoreValue = state.practice[id] ?? state.diagnostic?.skills[id];
-    let activePhase = stage >= 2 ? "lesson-train" : stage === 1 ? "lesson-learn" : "lesson-think";
-    const phaseNav = node("nav",{class:"station-phase-nav","aria-label":"المسار الموجّه"});
-    function selectPhase(target) {
-      const destination = learning.querySelector("#"+target);
-      if (!destination) {
-        jump(target==="lesson-train" ? 2 : 0,target);
-        return;
-      }
-      activePhase = target;
-      for (const step of phaseNav.children) {
-        if (step.dataset.section===activePhase) step.setAttribute("aria-current","step");
-        else step.removeAttribute("aria-current");
-      }
-      const heading = destination.querySelector("h2");
-      heading.tabIndex = -1;
-      heading.focus({preventScroll:true});
-      destination.scrollIntoView({block:"start"});
-    }
-    phaseNav.append(...guidePhases.map(([label,target],i)=>{
-      const step = button(arabic(i+1)+" "+label,()=>selectPhase(target),true);
-      step.dataset.section = target;
-      if (target===activePhase) step.setAttribute("aria-current","step");
-      return step;
-    }));
     const steps = node("details",{class:"lesson-steps",open:stage>1 ? "" : null},
       node("summary",{},"خطوات المحطة"),bar);
-    const guide = card(phaseNav,steps,diagnosed ? paragraph(routes[route].support) : null,
+    const guide = card(steps,diagnosed ? paragraph(routes[route].support) : null,
       isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null);
     guide.classList.add("station-guide");
     if (stage>=2) {
@@ -558,8 +527,7 @@ function station(id) {
       learning.append(summary);
     }
     body.replaceChildren(guide,learning,stationNav,help);
-    if (section) selectPhase(section);
-    else if (stage>=2) title.focus();
+    if (stage>=2) title.focus();
   }
   draw();
 }
