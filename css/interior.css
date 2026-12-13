@@ -401,7 +401,13 @@
   .interior .orchard-map { margin-block-start:clamp(1.65rem,5vw,3rem); }
   .interior .orchard-map-board { outline:1px solid var(--line); }
 
-  .interior :is(.games-title,.games-content,.achievement-dashboard) { font-size:clamp(.93rem,2.2vw,1.07rem); }
+  .interior .achievement-dashboard { font-size:clamp(.93rem,2.2vw,1.07rem); }
+  .interior :is(.games-title,.games-content,.harvest-title,.harvest-content) {
+    font-size:clamp(1.1875rem,1.12rem + .35vw,1.375rem);
+  }
+  @media (max-width:600px) {
+    .interior .language-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
   .interior .games-title p { font-size:inherit; line-height:1.6; }
   .interior .games-content { margin-block-start:1rem; }
   .interior .games-fruit-count { box-shadow:var(--panel-shadow); border-radius:var(--control-radius); }
@@ -410,7 +416,7 @@
     padding:clamp(.8rem,2.7vw,1.5rem);
     gap:.46rem;
   }
-  .interior .game-card h2 { font-size:clamp(1.05rem,2.7vw,1.4rem); }
+  .interior :is(.game-card h2,.harvest-panel h2) { font-size:clamp(1.375rem,1.22rem + .65vw,1.75rem); }
   .interior .game-card-actions { gap:.45rem .55rem; padding-block-start:.45rem; }
   .interior .game-play { background:var(--green); color:var(--white); }
   .interior .games-guide { padding:.8rem 1rem; border-radius:var(--panel-radius); }
@@ -419,11 +425,18 @@
   .interior .harvest-choices button {
     min-height:clamp(3.05rem,9vw,4.2rem);
     border-radius:var(--control-radius);
-    font-size:clamp(.91rem,2.6vw,1.1rem);
+    font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);
   }
   .interior .harvest-choices .game-icon { font-size:1em; }
   .interior :is(.matching-column button,.sentence-tiles button,.drawing-forms button) { min-height:44px; }
-  .interior .matching-column button { font-size:clamp(.88rem,2.4vw,1rem); }
+  .interior :is(.games-content,.harvest-content,.harvest-title) :is(.game-play,.button,summary),
+  .interior :is(.matching-column button,.sentence-tiles button) {
+    font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);
+    overflow-wrap:anywhere;
+  }
+  .interior .harvest-content :is(.harvest-feedback,.basket-prompt,.harvest-step) {
+    font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);
+  }
   .interior .harvest-feedback { padding:.55em .75em; }
   .interior .harvest-result strong { font-size:clamp(1.55rem,5vw,2.25rem); }
 
