@@ -1,18 +1,18 @@
 @media screen {
   .interior .project-about { max-width:72rem; }
-  .project-intro {
-    display:grid;
-    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
-    align-items:center;
-    gap:var(--section-gap);
-    padding:var(--panel-padding);
+  .project-intro { padding-block:.35rem .15rem; }
+  .project-intro h1 { margin-block:.35rem .15rem; }
+  .project-intro > p:last-child { color:var(--muted); }
+  .project-course {
+    display:inline-block;
+    padding:.18rem .65rem;
+    border-radius:999px;
     background:var(--sage);
-    border:1px solid var(--line);
-    border-radius:var(--panel-radius);
+    color:var(--green);
+    font-size:.85rem;
+    font-weight:800;
   }
-  .project-intro img { width:100%; height:auto; border-radius:var(--control-radius); }
-  .project-course { color:var(--green); font-weight:800; }
-  .project-intro .credits { margin-block-start:.85rem; }
+  .project-credits { padding:var(--panel-padding); }
   .project-layout {
     display:grid;
     grid-template-columns:minmax(12rem,1fr) minmax(0,3fr);
@@ -53,47 +53,40 @@
     box-shadow:var(--panel-shadow);
     scroll-margin-block-start:1rem;
   }
-  .project-grid, .project-tools, .project-process ol {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:.75rem;
+  .project-about .project-section h2 { font-size:clamp(1.3rem,3.6vw,1.85rem); }
+  .project-about .project-section h3 { font-size:1.05rem; }
+  .project-definitions { margin-inline:0; }
+  .project-definitions dt,
+  .project-process h3 { font-weight:800; color:var(--green); }
+  .project-definitions dt { margin-block-start:.65rem; }
+  .project-definitions dd {
+    margin:0;
+    padding-block-end:.55rem;
+    border-block-end:1px solid var(--line);
   }
-  .project-grid > div, .project-tools li, .project-process li {
+  .project-process, .project-process ol, .project-tools { margin-inline:0; padding:0; }
+  .project-process ol, .project-tools { list-style:none; }
+  .project-process li {
+    padding-block:.45rem .6rem;
+    border-block-end:1px solid var(--line);
+  }
+  .project-process li > span { display:none; }
+  .project-process h3 { margin:0 0 .15rem; }
+  .project-process figcaption { margin-block-start:.8rem; color:var(--muted); }
+  .project-tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+  .project-tools li {
     padding:.8rem;
     border-radius:var(--control-radius);
     background:var(--sage);
   }
-  .project-definitions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.5fr); gap:.65rem 1rem; }
-  .project-definitions dt { font-weight:800; color:var(--green); }
-  .project-definitions dd { margin:0; }
-  .project-process, .project-process ol, .project-tools { margin-inline:0; padding:0; }
-  .project-process ol, .project-tools { list-style:none; }
-  .project-process ol, .project-tools { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .project-process li { position:relative; }
-  .project-process li > span {
-    display:inline-grid;
-    place-items:center;
-    width:2rem;
-    height:2rem;
-    border-radius:50%;
-    background:var(--green);
-    color:var(--white);
-    font-weight:800;
-  }
-  .project-process h3 { margin-block:.45rem .2rem; }
-  .project-process figcaption { margin-block-start:.8rem; color:var(--muted); }
   .project-tools img { display:block; margin-block-end:.55rem; }
   .project-tools h3 { text-align:start; }
   .project-about #references li + li { margin-block-start:.6rem; }
-  @media (max-width:900px) {
-    .project-process ol, .project-tools { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  }
   @media (max-width:600px) {
-    .project-intro, .project-definitions { grid-template-columns:minmax(0,1fr); }
-    .project-process ol, .project-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .project-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
   @media (max-width:380px) {
-    .project-grid, .project-process ol, .project-tools { grid-template-columns:minmax(0,1fr); }
+    .project-tools { grid-template-columns:minmax(0,1fr); }
   }
 }
 
