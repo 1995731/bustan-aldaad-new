@@ -6,35 +6,46 @@
   <title>رحلة في بستان الضاد</title>
   <meta name="description" content="ستّ محطات عربية تفاعلية للصف الخامس الأساسي في فلسطين، من وحدة عظمة الخالق.">
   <link rel="icon" href="assets/images/identity/book-tree-logo.webp">
-  <link rel="stylesheet" href="css/site.css?v=shared-footer">
+  <link rel="stylesheet" href="css/site.css?v=station-template">
   <link rel="stylesheet" href="css/journey.css">
   <link rel="stylesheet" href="css/settings.css">
-  <link rel="stylesheet" href="css/welcome.css?v=original-cover">
+  <link rel="stylesheet" href="css/welcome.css?v=orchard-card">
   <script type="module" src="js/settings.js"></script>
   <script type="module" src="js/welcome.js?v=required-name"></script>
 </head>
 <body class="welcome">
   <main class="welcome-cover" id="main">
-    <img class="welcome-art" src="1796901123015.jpg" width="1751" height="2336" alt="" fetchpriority="high">
-    <div class="visually-hidden">
-      <h1>رحلة في بستان الضاد</h1>
-      <p>اللغة العربية للصف الخامس الأساسي. الوحدة الأولى «عظمة الخالق».</p>
-      <p>إعداد الطالبة فاطمة نعيم قبلان</p>
-      <p>إشراف الأستاذ الدكتور مجدي عقل</p>
+    <nav class="welcome-tools" aria-label="روابط الغلاف">
+      <a class="button secondary cover-guide" href="teacher-guide.html">دليل المعلم</a>
+      <button class="button secondary" type="button" data-settings aria-haspopup="dialog">الإعدادات</button>
+    </nav>
+    <div class="welcome-layout">
+      <div class="welcome-picture" aria-hidden="true">
+        <div class="bustan-portrait welcome-portrait">
+          <img class="welcome-art" src="1796901123015.jpg" width="1751" height="2336" alt="" fetchpriority="high">
+        </div>
+      </div>
+      <div class="welcome-copy">
+        <section class="welcome-card" aria-labelledby="welcome-title">
+          <h1 id="welcome-title">رِحْلَةٌ فِي بُسْتَانِ الضَّادِ</h1>
+          <p class="welcome-description">ازرع حرفًا، واسقِ كلمةً، وشاهد لغتك العربية تكبر وتُثمر مثل شجرة البستان 🌱</p>
+          <ul class="welcome-info">
+            <li>الوحدة الأولى: عظمة الخالق</li>
+            <li>الصف الخامس</li>
+            <li>اللغة العربية</li>
+          </ul>
+          <form id="welcome-form" action="orchard.html">
+            <label class="welcome-name">
+              <span class="visually-hidden">اسمك الأول أو اسم مستعار</span>
+              <span class="welcome-name-icon" aria-hidden="true">♙</span>
+              <input id="learner-name" type="text" autocomplete="off" maxlength="32" placeholder="اكتب اسمك لنبدأ" required>
+            </label>
+            <button class="button" id="start-journey" type="submit" disabled>ابدأ رحلتك في البستان <span aria-hidden="true">←</span></button>
+          </form>
+        </section>
+        <p class="welcome-credits">إعداد الطالبة فاطمة نعيم قبلان · إشراف الأستاذ الدكتور مجدي عقل</p>
+      </div>
     </div>
-    <a class="cover-hit cover-guide" href="teacher-guide.html"><span class="visually-hidden">دليل المعلم</span></a>
-    <button class="cover-hit cover-settings" type="button" data-settings aria-haspopup="dialog">
-      <span class="visually-hidden">الإعدادات</span>
-    </button>
-    <form id="welcome-form" action="orchard.html">
-      <label class="cover-name">
-        <span class="visually-hidden">اسمك الأول أو اسم مستعار</span>
-        <input id="learner-name" type="text" autocomplete="off" maxlength="32" placeholder=" " required>
-      </label>
-      <button class="cover-hit cover-start" id="start-journey" type="submit" disabled>
-        <span class="visually-hidden">ابدأ رحلتك في البستان</span>
-      </button>
-    </form>
   </main>
 <footer class="site-footer">
   <div class="wrap footer-row">
