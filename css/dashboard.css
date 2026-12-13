@@ -105,6 +105,14 @@
   overflow-wrap:anywhere;
 }
 .games-content, .games-title { font-size:clamp(.72rem,1.65vw,1rem); }
+.game-card-art {
+  display:block;
+  width:100%;
+  height:clamp(4.5rem,19vw,9rem);
+  object-fit:contain;
+  background:var(--paper);
+  border-radius:.55rem;
+}
 .game-card :is(h2,p) { margin:0; }
 .game-card h2 { font-size:1.23em; }
 .game-card p { color:var(--muted); line-height:1.65; }
@@ -300,10 +308,13 @@
 .harvest-step { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:.85em; }
 .harvest-panel progress { width:100%; height:5px; accent-color:var(--leaf); }
 .harvest-banner {
+  display:block;
   width:100%;
-  height:clamp(3.75rem,12vw,6.5rem);
-  object-fit:cover;
-  object-position:center 55%;
+  margin-block-start:.75rem;
+  height:clamp(8rem,25vw,13rem);
+  object-fit:contain;
+  object-position:center;
+  background:var(--paper);
   border-radius:.55rem;
 }
 .harvest-panel h2 { font-size:clamp(1rem,3.5vw,1.55rem); }

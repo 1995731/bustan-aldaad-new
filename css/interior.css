@@ -416,7 +416,6 @@
   .interior .games-guide { padding:.8rem 1rem; border-radius:var(--panel-radius); }
   .interior .detail-main:has(.harvest-title) { width:min(58rem,calc(100% - clamp(1.25rem,5vw,3rem))); }
   .interior .harvest-content .harvest-panel { gap:clamp(.65rem,2.2vw,1.1rem); }
-  .interior .harvest-banner { height:clamp(4.75rem,14vw,7.8rem); }
   .interior .harvest-choices button {
     min-height:clamp(3.05rem,9vw,4.2rem);
     border-radius:var(--control-radius);

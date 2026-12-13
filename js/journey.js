@@ -544,6 +544,18 @@ function gameIcon(name) {
   return node("span", {class:"game-icon", "aria-hidden":"true"}, svg);
 }
 
+const gameArt = {
+  harvest:"stations/reading-tree.webp",
+  "word-baskets":"scenes/three-baskets.webp",
+  "sun-moon":"stations/spelling-tree.webp",
+  vocabulary:"scenes/children-reading.webp",
+  quill:"stations/expression-tree.webp",
+  detective:"scenes/orchard-puzzles.webp",
+  "missing-word":"stations/listening-tree.webp",
+  draw:"stations/handwriting-tree.webp",
+  "verse-nouns":"scenes/orchard-growth.webp",
+};
+
 function gamesPage() {
   const body = scene("ساحة الألعاب اللغوية", {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
@@ -575,8 +587,10 @@ function gamesPage() {
     const game = id === "draw" ? drawing : games[id];
     const played = [0, 1].some(level => Object.hasOwn(state.games, id+"-"+level));
     const titleId = "game-title-"+id;
+    const art = img(gameArt[id], "", "game-card-art");
+    art.loading = "lazy";
     return node("article", {class:"card game-card", "data-tone":tone, "aria-labelledby":titleId},
-      gameIcon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
+      art, gameIcon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
       node("div", {class:"game-card-actions"},
         node("a", {class:"game-play", href:screen("game-"+id), "aria-describedby":titleId},
           node("span", {"aria-hidden":"true"}, "←"), played ? "العب مجددًا" : "العب الآن"),
@@ -596,6 +610,7 @@ function compactGameScene(title, description, audioId) {
   copy.prepend(node("a", {class:"harvest-back", href:screen("games")}, "→ ساحة الألعاب"));
   const intro = paragraph(description);
   copy.append(intro,player(audioId,{lessonControls:true,listenLabel:"استمع إلى تعليمات اللعبة"}));
+  hero.after(img(gameArt[audioId], "", "harvest-banner"));
   return {body, heading, intro};
 }
 
@@ -634,7 +649,6 @@ function choiceGame(id) {
   const cloze = id === "missing-word";
   const listedChoices = corrections || cloze;
   const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression","missing-word":"expression","verse-nouns":"reading"}[id];
-  const banner = ordering || listedChoices ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
   const {body, heading, intro} = compactGameScene(title, description, id);
   let index = 0;
   let firstCorrect = 0;
@@ -735,7 +749,7 @@ function choiceGame(id) {
         node("span", {class:"games-kicker"}, trees[item.station ?? stationId]),
         node("span", {}, arabic(index+1) + " / " + arabic(questions.length))),
       meter(index, questions.length, "تقدّم أسئلة اللعبة"),
-      banner, title, listen,
+      title, listen,
       word ? node("div", {class:"basket-prompt"}, word,
         paragraph("اسحب البطاقة إلى السلة أو اختر السلة بالنقر.")) : null,
       sentence?.view ?? node("div", {
