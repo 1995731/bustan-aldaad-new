@@ -275,28 +275,32 @@
   .interior :is(.quiz .target,.quiz .choices label) { border-radius:var(--control-radius); padding:.6em .8em; }
   .interior .quiz progress { accent-color:var(--leaf); }
 
+  :root:not([data-theme="dark"]) .interior .station-content {
+    --ink:#101d15;
+  }
   .interior .station-content {
     --muted:var(--ink);
-    font-size:clamp(1.0625rem, 1rem + .3vw, 1.1875rem);
-    font-weight:500;
+    color:var(--ink);
+    font-size:clamp(1.25rem, 1.18rem + .35vw, 1.4375rem);
+    font-weight:650;
     line-height:1.85;
   }
+  .interior .station-content .lesson-player .transcript { font-size:inherit; }
   .interior .scene-hero.lesson-hero .scene-copy > p,
   .interior .lesson-hero .station-heading-meta .lesson-kicker {
     color:inherit;
-    font-size:clamp(1rem, .95rem + .3vw, 1.1875rem);
-    font-weight:600;
+    font-size:clamp(1.125rem, 1.05rem + .35vw, 1.3125rem);
+    font-weight:700;
   }
   .interior .station-content :is(.lesson-board .card h2, .lesson-sidebar h2) {
-    font-size:clamp(1.35rem, 1.2rem + .6vw, 1.75rem);
+    font-size:clamp(1.5rem, 1.3rem + .7vw, 1.875rem);
   }
   .interior :is(.lesson-hero,.station-content) :is(.button, summary),
   .interior .station-content :is(.choices label, select, textarea, input[type="text"]) {
-    font-size:clamp(1rem, .95rem + .25vw, 1.125rem);
-    font-weight:650;
+    font-size:clamp(1.0625rem, 1rem + .3vw, 1.1875rem);
+    font-weight:700;
     overflow-wrap:anywhere;
   }
-
 
   .interior #orchard,
   .interior .dashboard-goals { padding-block:clamp(1.45rem,4.2vw,3rem); }
