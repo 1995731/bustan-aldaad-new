@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/journey.css">
   <link rel="stylesheet" href="css/bustan.css?v=paper">
   <link rel="stylesheet" href="css/interior.css">
-  <link rel="stylesheet" href="css/about-project.css">
+  <link rel="stylesheet" href="css/about-project.css?v=sidebar">
 </head>
 <body class="interior">
 <header class="site-header"><div class="wrap header-row">
@@ -30,96 +30,102 @@
     <img src="assets/images/scenes/orchard-growth.webp" alt="" width="350" height="200">
   </header>
 
-  <nav class="project-index" aria-label="أقسام صفحة عن المشروع">
-    <a href="#identity">الفكرة والأهداف</a><a href="#pedagogy">الأسس التربوية</a><a href="#design">معايير التصميم</a>
-    <a href="#addie">نموذج ADDIE</a><a href="#ai-tools">أدوات الذكاء الاصطناعي</a><a href="#future">الرؤية المستقبلية</a><a href="#references">المراجع</a>
-  </nav>
+  <div class="project-layout">
+    <details class="project-index" open>
+      <summary>محتويات الصفحة</summary>
+      <nav aria-label="أقسام صفحة عن المشروع">
+          <a href="#identity">الفكرة والأهداف</a><a href="#pedagogy">الأسس التربوية</a><a href="#design">معايير التصميم</a>
+          <a href="#addie">نموذج ADDIE</a><a href="#ai-tools">أدوات الذكاء الاصطناعي</a><a href="#future">الرؤية المستقبلية</a><a href="#references">المراجع</a>
+        </nav>
+    </details>
+    <div class="project-sections">
+      <section id="identity" class="project-section">
+        <h2>الفكرة والفلسفة</h2>
+        <p>يتنقّل الطالب في بستان يضم ست محطات للغة العربية. تبدأ الرحلة بقياس استعداد الطالب في كل مهارة، ثم تقترح له تدريبًا يناسب مستواه. تمثّل البذور والنمو والإثمار درجات الدعم، وتساعد النجوم والثمار الطالب على متابعة تقدّمه.</p>
+        <div class="project-grid">
+          <div><h3>المشكلة التعليمية ومبررات التصميم</h3><p>قد يقرأ طالب الآيات بطلاقة ويحتاج في الوقت نفسه إلى دعم في الإملاء أو الخط. لذلك يقيس الموقع كل مهارة على حدة ويربط نتيجتها بنشاط مناسب، ثم يعيد القياس بعد التدريب.</p></div>
+          <div><h3>الفئة المستهدفة</h3><p>طلبة الصف الخامس الأساسي الذين يدرسون الوحدة الأولى «عظمة الخالق»، ومعلمو اللغة العربية الذين يستخدمون الموقع في التشخيص والتدريب ومتابعة التقدّم.</p></div>
+          <div><h3>الأهداف العامة</h3><p>تنمية فهم المسموع والمقروء، واستعمال أقسام الكلمة، وتمييز اللام الشمسية والقمرية، ونسخ الجيم والحاء، واختيار المفردات الملائمة وترتيب الأفكار في التعبير.</p></div>
+          <div><h3>أهمية الموقع ومميزاته</h3><p>يجمع بين خريطة المحطات، والألعاب اللغوية، ولوحة الخط، وتقارير التقدّم. تُحفظ نتائج المتعلّم في متصفحه، ويظل تقدير الجهر والخط والتعبير من مهام المعلّم.</p></div>
+        </div>
+      </section>
 
-  <section id="identity" class="project-section">
-    <h2>الفكرة والفلسفة</h2>
-    <p>يتنقّل الطالب في بستان يضم ست محطات للغة العربية. تبدأ الرحلة بقياس استعداد الطالب في كل مهارة، ثم تقترح له تدريبًا يناسب مستواه. تمثّل البذور والنمو والإثمار درجات الدعم، وتساعد النجوم والثمار الطالب على متابعة تقدّمه.</p>
-    <div class="project-grid">
-      <div><h3>المشكلة التعليمية ومبررات التصميم</h3><p>قد يقرأ طالب الآيات بطلاقة ويحتاج في الوقت نفسه إلى دعم في الإملاء أو الخط. لذلك يقيس الموقع كل مهارة على حدة ويربط نتيجتها بنشاط مناسب، ثم يعيد القياس بعد التدريب.</p></div>
-      <div><h3>الفئة المستهدفة</h3><p>طلبة الصف الخامس الأساسي الذين يدرسون الوحدة الأولى «عظمة الخالق»، ومعلمو اللغة العربية الذين يستخدمون الموقع في التشخيص والتدريب ومتابعة التقدّم.</p></div>
-      <div><h3>الأهداف العامة</h3><p>تنمية فهم المسموع والمقروء، واستعمال أقسام الكلمة، وتمييز اللام الشمسية والقمرية، ونسخ الجيم والحاء، واختيار المفردات الملائمة وترتيب الأفكار في التعبير.</p></div>
-      <div><h3>أهمية الموقع ومميزاته</h3><p>يجمع بين خريطة المحطات، والألعاب اللغوية، ولوحة الخط، وتقارير التقدّم. تُحفظ نتائج المتعلّم في متصفحه، ويظل تقدير الجهر والخط والتعبير من مهام المعلّم.</p></div>
+      <section id="pedagogy" class="project-section">
+        <h2>الأسس النظرية والتربوية</h2>
+        <dl class="project-definitions">
+          <dt>التعلّم للإتقان</dt><dd>يتيح التقويم القصير تحديد موضع الصعوبة، ثم يوجّه المتعلّم إلى التدريب وإعادة المحاولة وفق معايير الإتقان في الموقع (Bloom, 1968).</dd>
+          <dt>التعلّم التكيفي والسقالات</dt><dd>تحدد نتيجة كل مهارة مستوى البداية، وتتدرّج المساندة من المثال والتلميح إلى التطبيق باستقلالية. يتغيّر المسار بحسب أداء المتعلّم، ويعرض «رفيق الضاد» دعمًا قائمًا على قواعد محلية (Brusilovsky, 2001; Wood et al., 1976).</dd>
+          <dt>التعلّم بالوسائط والتقويم التكويني</dt><dd>تجاور التلاوة الآيات في درس القراءة، ويقارن الطالب رسمه بنموذج الخط. تقيس الأنشطة القصيرة الفهم، ويستعمل المعلم التقرير لتحديد الخطوة التالية (Mayer, 2021).</dd>
+        </dl>
+      </section>
+
+      <section id="design" class="project-section">
+        <h2>معايير التصميم الجيد وتبريراتها</h2>
+        <p>تستند القرارات إلى مادة مساق تصميم المحتوى الرقمي (عقل، د.ت.).</p>
+        <dl class="project-definitions">
+          <dt>الدقة العلمية ووضوح الهدف</dt><dd>رُبطت كل محطة بمهارة من الوحدة وبأداء يمكن ملاحظته، مثل تصنيف الكلمة أو رسم الحرف. ويراجع المعلم الأداء الذي يحتاج إلى ملاحظة مباشرة.</dd>
+          <dt>تنظيم النص والتسلسل البصري</dt><dd>تتدرّج أحجام العناوين، وتُحاذى الفقرات إلى اليمين، وتفصل مسافات واضحة بين مجموعات المحتوى. يميّز هذا التنظيم عنوان المهمة من شرحها وخطوة تنفيذها.</dd>
+          <dt>جودة الصور والرسوم وتكاملها مع النص</dt><dd>تظهر صور المحطات كاملة في بطاقاتها، ويرتبط كل معلم في الخريطة باسم محطته. ويتيح نموذج الخط للطالب مقارنة رسمه بشكل الحرف وموضع النقطة واتصال الحرف.</dd>
+          <dt>الجشطلت والحمل المعرفي</dt><dd>يجمع التقارب والمنطقة المشتركة بين عنوان البطاقة ومحتواها، ويكشف التشابه عن البطاقات التي تؤدي الوظيفة نفسها. وتعرض الاختبارات سؤالًا في كل خطوة، مع وسائط قريبة من المهمة.</dd>
+          <dt>الهوية البصرية والاتساق</dt><dd>تربط لوحة الأخضر والألوان الفاتحة بين البستان وبطاقاته. تدعم أسماء المحطات والأزرار المكتوبة التنقّل، فيما تميّز الألوان المحطات بصريًا.</dd>
+          <dt>سهولة الاستخدام والإتاحة</dt><dd>تتجاوب البطاقات مع عرض الشاشة، وتوجد تسميات نصية للحالة وأدوات للتحكم في الصوت. تساعد مؤشرات التركيز والتنقّل بلوحة المفاتيح على استخدام الروابط والأزرار (World Wide Web Consortium, 2023).</dd>
+        </dl>
+      </section>
+
+      <section id="addie" class="project-section">
+        <h2>نموذج ADDIE في بستان الضاد</h2>
+        <figure class="project-process">
+          <ol>
+            <li><span aria-hidden="true">١</span><h3>التحليل</h3><p>تحليل مهارات «عظمة الخالق» وتحديد نقطة البداية بالتشخيص.</p></li>
+            <li><span aria-hidden="true">٢</span><h3>التصميم</h3><p>ربط كل هدف بمحطة وتدريب ومسارات دعم وتقويم.</p></li>
+            <li><span aria-hidden="true">٣</span><h3>التطوير</h3><p>بناء المحطات والألعاب ولوحة الخط والخريطة والتقرير.</p></li>
+            <li><span aria-hidden="true">٤</span><h3>التنفيذ</h3><p>استخدام الرحلة من المتصفح ومراجعة المعلّم للأداء المباشر.</p></li>
+            <li><span aria-hidden="true">٥</span><h3>التقويم</h3><p>مقارنة القبلي والبعدي ومراجعة المحاولات بحسب المهارة.</p></li>
+          </ol>
+          <figcaption>تُستخدم نتائج التقويم لاختيار تدريب جديد عند الحاجة. صُمّم الإنفوجرافيك استنادًا إلى نموذج برانش (Branch, 2009).</figcaption>
+        </figure>
+      </section>
+
+      <section id="ai-tools" class="project-section">
+        <h2>أدوات الذكاء الاصطناعي في المشروع</h2>
+        <ul class="project-tools">
+          <li><img src="assets/images/brands/openai.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">ChatGPT</h3><p>استُخدم لاقتراح أفكار للمشروع وصياغة أوامر توليد الصور (البرومبتات).</p></li>
+          <li><img src="assets/images/brands/codex-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Codex</h3><p>تعديل ملفات الموقع، واختبار المحطات والألعاب والتنقّل، ونشر التحديثات.</p></li>
+          <li><img src="assets/images/brands/claude-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Claude</h3><p>استُخدم لاقتراح بعض أفكار المشروع.</p></li>
+          <li><img src="assets/images/brands/gemini-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Gemini</h3><p>استُخدم لتوليد صور المشروع انطلاقًا من الأوامر النصية.</p></li>
+          <li><img src="assets/images/brands/elevenlabs.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">ElevenLabs</h3><p>إنتاج تسجيلات تعليمية بالفصحى، حُفظت ملفاتها داخل الموقع. التلاوة القرآنية تسجيل أصلي منفصل.</p></li>
+        </ul>
+        <p class="project-brand-credit">الشعارات من مجموعة <a href="https://github.com/lobehub/lobe-icons" lang="en">Lobe Icons</a>.</p>
+      </section>
+
+      <section id="future" class="project-section">
+        <h2>الرؤية المستقبلية</h2>
+        <p>تجربة الموقع في الصف لقياس أثر التدريب، ومراجعة الأسئلة التي تتكرر فيها الأخطاء، وتحسين الإتاحة بناءً على ملاحظات الطلبة والمعلّمين. ويمكن بعد ذلك توسيع الرحلة إلى وحدات أخرى من المنهاج.</p>
+      </section>
+
+      <section id="references" class="project-section">
+        <h2>المراجع والمصادر الأكاديمية وفق APA 7</h2>
+        <h3>المنهاج والملفات العربية</h3>
+        <ul>
+          <li>بواطنة، ك.، والحاج، ب.، والترك، ص.، وغبن، أ.، وأبو حمد، س.، ولحلوح، ع.، والخطيب، أ.، وشريدة، ر. (٢٠٢٠). <cite>اللغة العربية للصف الخامس الأساسي، الجزء الأول</cite> (ط. ٣). وزارة التربية والتعليم الفلسطينية، مركز المناهج الفلسطينية. <a href="مضغوط_S_الوحدة الاولى.pdf">الملف المرفق</a></li>
+          <li>قبلان، ف. ن. (د.ت.). <cite>رحلة في بستان الضاد: المادة التعليمية الرقمية العلاجية، الوحدة الأولى عظمة الخالق</cite> [مادة تعليمية غير منشورة تتضمن نص الاستماع]. <a href="bustan_learning_content_updated.docx">الملف المرفق</a></li>
+          <li>عقل، م. س. (د.ت.). <cite>تصميم النصوص والصور والرسوم والإنفوجرافيك التعليمي</cite> [مادة تعليمية لمساق تصميم المحتوى الرقمي]. <a href="Arabic_Educational_Material_Text_Images_Infographics%20(1).pdf">الملف المرفق</a></li>
+          <li>Pradana, R. B. (د.ت.). <cite><bdi>quran-json</bdi></cite> (الإصدار ٣٫١٫٢) [بيانات رقمية]. <a href="https://cdn.jsdelivr.net/npm/quran-json@3.1.2/README.md">توثيق الحزمة</a>. استُخدم النص العثماني لسورة النحل، الآيات ٥–١٤، المنسوب إلى <a href="https://quranenc.com/ar/home">موسوعة القرآن الكريم</a>. <a href="content/QURAN-SOURCE.md">سجل إسناد النص</a></li>
+          <li>صبحي، إ. (قارئ). (د.ت.). <cite>سورة النحل، الآيات ٥–١٤</cite> [تلاوة قرآنية صوتية مرفقة؛ النسبة بحسب صاحبة المشروع]. <a href="surah-al-nahl-05-14.mp3">التسجيل الأصلي</a></li>
+        </ul>
+        <p>نسبة تسجيل التلاوة إلى القارئ إسلام صبحي مبنية على إفادة صاحبة المشروع. ملف التسجيل لا يتضمن جهة النشر أو تاريخها.</p>
+        <h3>مراجع الاستراتيجيات ونموذج ADDIE</h3>
+        <ul dir="ltr" lang="en">
+          <li>Bloom, B. S. (1968). <cite>Learning for mastery</cite>. Evaluation Comment, 1(2), 1–12. <a href="https://eric.ed.gov/?id=ED053419">ERIC record</a></li>
+          <li>Branch, R. M. (2009). <cite>Instructional design: The ADDIE approach</cite>. Springer. <a href="https://doi.org/10.1007/978-0-387-09506-6">https://doi.org/10.1007/978-0-387-09506-6</a></li>
+          <li>Brusilovsky, P. (2001). Adaptive hypermedia. <cite>User Modeling and User-Adapted Interaction, 11</cite>, 87–110. <a href="https://doi.org/10.1023/A:1011143116306">DOI</a></li>
+          <li>Mayer, R. E. (2021). <cite>Multimedia learning</cite> (3rd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/9781316941355">DOI</a></li>
+          <li>Wood, D., Bruner, J. S., &amp; Ross, G. (1976). The role of tutoring in problem solving. <cite>Journal of Child Psychology and Psychiatry, 17</cite>(2), 89–100. <a href="https://doi.org/10.1111/j.1469-7610.1976.tb00381.x">DOI</a></li>
+          <li>World Wide Web Consortium. (2023). <cite>Web content accessibility guidelines (WCAG) 2.2</cite>. <a href="https://www.w3.org/TR/WCAG22/">W3C Recommendation</a></li>
+        </ul>
+      </section>
     </div>
-  </section>
-
-  <section id="pedagogy" class="project-section">
-    <h2>الأسس النظرية والتربوية</h2>
-    <dl class="project-definitions">
-      <dt>التعلّم للإتقان</dt><dd>يتيح التقويم القصير تحديد موضع الصعوبة، ثم يوجّه المتعلّم إلى التدريب وإعادة المحاولة وفق معايير الإتقان في الموقع (Bloom, 1968).</dd>
-      <dt>التعلّم التكيفي والسقالات</dt><dd>تحدد نتيجة كل مهارة مستوى البداية، وتتدرّج المساندة من المثال والتلميح إلى التطبيق باستقلالية. يتغيّر المسار بحسب أداء المتعلّم، ويعرض «رفيق الضاد» دعمًا قائمًا على قواعد محلية (Brusilovsky, 2001; Wood et al., 1976).</dd>
-      <dt>التعلّم بالوسائط والتقويم التكويني</dt><dd>تجاور التلاوة الآيات في درس القراءة، ويقارن الطالب رسمه بنموذج الخط. تقيس الأنشطة القصيرة الفهم، ويستعمل المعلم التقرير لتحديد الخطوة التالية (Mayer, 2021).</dd>
-    </dl>
-  </section>
-
-  <section id="design" class="project-section">
-    <h2>معايير التصميم الجيد وتبريراتها</h2>
-    <p>تستند القرارات إلى مادة مساق تصميم المحتوى الرقمي (عقل، د.ت.).</p>
-    <dl class="project-definitions">
-      <dt>الدقة العلمية ووضوح الهدف</dt><dd>رُبطت كل محطة بمهارة من الوحدة وبأداء يمكن ملاحظته، مثل تصنيف الكلمة أو رسم الحرف. ويراجع المعلم الأداء الذي يحتاج إلى ملاحظة مباشرة.</dd>
-      <dt>تنظيم النص والتسلسل البصري</dt><dd>تتدرّج أحجام العناوين، وتُحاذى الفقرات إلى اليمين، وتفصل مسافات واضحة بين مجموعات المحتوى. يميّز هذا التنظيم عنوان المهمة من شرحها وخطوة تنفيذها.</dd>
-      <dt>جودة الصور والرسوم وتكاملها مع النص</dt><dd>تظهر صور المحطات كاملة في بطاقاتها، ويرتبط كل معلم في الخريطة باسم محطته. ويتيح نموذج الخط للطالب مقارنة رسمه بشكل الحرف وموضع النقطة واتصال الحرف.</dd>
-      <dt>الجشطلت والحمل المعرفي</dt><dd>يجمع التقارب والمنطقة المشتركة بين عنوان البطاقة ومحتواها، ويكشف التشابه عن البطاقات التي تؤدي الوظيفة نفسها. وتعرض الاختبارات سؤالًا في كل خطوة، مع وسائط قريبة من المهمة.</dd>
-      <dt>الهوية البصرية والاتساق</dt><dd>تربط لوحة الأخضر والألوان الفاتحة بين البستان وبطاقاته. تدعم أسماء المحطات والأزرار المكتوبة التنقّل، فيما تميّز الألوان المحطات بصريًا.</dd>
-      <dt>سهولة الاستخدام والإتاحة</dt><dd>تتجاوب البطاقات مع عرض الشاشة، وتوجد تسميات نصية للحالة وأدوات للتحكم في الصوت. تساعد مؤشرات التركيز والتنقّل بلوحة المفاتيح على استخدام الروابط والأزرار (World Wide Web Consortium, 2023).</dd>
-    </dl>
-  </section>
-
-  <section id="addie" class="project-section">
-    <h2>نموذج ADDIE في بستان الضاد</h2>
-    <figure class="project-process">
-      <ol>
-        <li><span aria-hidden="true">١</span><h3>التحليل</h3><p>تحليل مهارات «عظمة الخالق» وتحديد نقطة البداية بالتشخيص.</p></li>
-        <li><span aria-hidden="true">٢</span><h3>التصميم</h3><p>ربط كل هدف بمحطة وتدريب ومسارات دعم وتقويم.</p></li>
-        <li><span aria-hidden="true">٣</span><h3>التطوير</h3><p>بناء المحطات والألعاب ولوحة الخط والخريطة والتقرير.</p></li>
-        <li><span aria-hidden="true">٤</span><h3>التنفيذ</h3><p>استخدام الرحلة من المتصفح ومراجعة المعلّم للأداء المباشر.</p></li>
-        <li><span aria-hidden="true">٥</span><h3>التقويم</h3><p>مقارنة القبلي والبعدي ومراجعة المحاولات بحسب المهارة.</p></li>
-      </ol>
-      <figcaption>تُستخدم نتائج التقويم لاختيار تدريب جديد عند الحاجة. صُمّم الإنفوجرافيك استنادًا إلى نموذج برانش (Branch, 2009).</figcaption>
-    </figure>
-  </section>
-
-  <section id="ai-tools" class="project-section">
-    <h2>أدوات الذكاء الاصطناعي في المشروع</h2>
-    <ul class="project-tools">
-      <li><img src="assets/images/brands/openai.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">ChatGPT</h3><p>استُخدم لاقتراح أفكار للمشروع وصياغة أوامر توليد الصور (البرومبتات).</p></li>
-      <li><img src="assets/images/brands/codex-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Codex</h3><p>تعديل ملفات الموقع، واختبار المحطات والألعاب والتنقّل، ونشر التحديثات.</p></li>
-      <li><img src="assets/images/brands/claude-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Claude</h3><p>استُخدم لاقتراح بعض أفكار المشروع.</p></li>
-      <li><img src="assets/images/brands/gemini-color.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">Gemini</h3><p>استُخدم لتوليد صور المشروع انطلاقًا من الأوامر النصية.</p></li>
-      <li><img src="assets/images/brands/elevenlabs.svg" alt="" width="32" height="32"><h3 lang="en" dir="ltr">ElevenLabs</h3><p>إنتاج تسجيلات تعليمية بالفصحى، حُفظت ملفاتها داخل الموقع. التلاوة القرآنية تسجيل أصلي منفصل.</p></li>
-    </ul>
-    <p class="project-brand-credit">الشعارات من مجموعة <a href="https://github.com/lobehub/lobe-icons" lang="en">Lobe Icons</a>.</p>
-  </section>
-
-  <section id="future" class="project-section">
-    <h2>الرؤية المستقبلية</h2>
-    <p>تجربة الموقع في الصف لقياس أثر التدريب، ومراجعة الأسئلة التي تتكرر فيها الأخطاء، وتحسين الإتاحة بناءً على ملاحظات الطلبة والمعلّمين. ويمكن بعد ذلك توسيع الرحلة إلى وحدات أخرى من المنهاج.</p>
-  </section>
-
-  <section id="references" class="project-section">
-    <h2>المراجع والمصادر الأكاديمية وفق APA 7</h2>
-    <h3>المنهاج والملفات العربية</h3>
-    <ul>
-      <li>بواطنة، ك.، والحاج، ب.، والترك، ص.، وغبن، أ.، وأبو حمد، س.، ولحلوح، ع.، والخطيب، أ.، وشريدة، ر. (٢٠٢٠). <cite>اللغة العربية للصف الخامس الأساسي، الجزء الأول</cite> (ط. ٣). وزارة التربية والتعليم الفلسطينية، مركز المناهج الفلسطينية. <a href="مضغوط_S_الوحدة الاولى.pdf">الملف المرفق</a></li>
-      <li>قبلان، ف. ن. (د.ت.). <cite>رحلة في بستان الضاد: المادة التعليمية الرقمية العلاجية، الوحدة الأولى عظمة الخالق</cite> [مادة تعليمية غير منشورة تتضمن نص الاستماع]. <a href="bustan_learning_content_updated.docx">الملف المرفق</a></li>
-      <li>عقل، م. س. (د.ت.). <cite>تصميم النصوص والصور والرسوم والإنفوجرافيك التعليمي</cite> [مادة تعليمية لمساق تصميم المحتوى الرقمي]. <a href="Arabic_Educational_Material_Text_Images_Infographics%20(1).pdf">الملف المرفق</a></li>
-      <li>Pradana, R. B. (د.ت.). <cite><bdi>quran-json</bdi></cite> (الإصدار ٣٫١٫٢) [بيانات رقمية]. <a href="https://cdn.jsdelivr.net/npm/quran-json@3.1.2/README.md">توثيق الحزمة</a>. استُخدم النص العثماني لسورة النحل، الآيات ٥–١٤، المنسوب إلى <a href="https://quranenc.com/ar/home">موسوعة القرآن الكريم</a>. <a href="content/QURAN-SOURCE.md">سجل إسناد النص</a></li>
-      <li>صبحي، إ. (قارئ). (د.ت.). <cite>سورة النحل، الآيات ٥–١٤</cite> [تلاوة قرآنية صوتية مرفقة؛ النسبة بحسب صاحبة المشروع]. <a href="surah-al-nahl-05-14.mp3">التسجيل الأصلي</a></li>
-    </ul>
-    <p>نسبة تسجيل التلاوة إلى القارئ إسلام صبحي مبنية على إفادة صاحبة المشروع. ملف التسجيل لا يتضمن جهة النشر أو تاريخها.</p>
-    <h3>مراجع الاستراتيجيات ونموذج ADDIE</h3>
-    <ul dir="ltr" lang="en">
-      <li>Bloom, B. S. (1968). <cite>Learning for mastery</cite>. Evaluation Comment, 1(2), 1–12. <a href="https://eric.ed.gov/?id=ED053419">ERIC record</a></li>
-      <li>Branch, R. M. (2009). <cite>Instructional design: The ADDIE approach</cite>. Springer. <a href="https://doi.org/10.1007/978-0-387-09506-6">https://doi.org/10.1007/978-0-387-09506-6</a></li>
-      <li>Brusilovsky, P. (2001). Adaptive hypermedia. <cite>User Modeling and User-Adapted Interaction, 11</cite>, 87–110. <a href="https://doi.org/10.1023/A:1011143116306">DOI</a></li>
-      <li>Mayer, R. E. (2021). <cite>Multimedia learning</cite> (3rd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/9781316941355">DOI</a></li>
-      <li>Wood, D., Bruner, J. S., &amp; Ross, G. (1976). The role of tutoring in problem solving. <cite>Journal of Child Psychology and Psychiatry, 17</cite>(2), 89–100. <a href="https://doi.org/10.1111/j.1469-7610.1976.tb00381.x">DOI</a></li>
-      <li>World Wide Web Consortium. (2023). <cite>Web content accessibility guidelines (WCAG) 2.2</cite>. <a href="https://www.w3.org/TR/WCAG22/">W3C Recommendation</a></li>
-    </ul>
-  </section>
+  </div>
 </main>
 
 <footer class="site-footer">
