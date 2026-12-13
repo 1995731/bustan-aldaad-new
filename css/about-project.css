@@ -1,0 +1,78 @@
+@media screen {
+  .interior .project-about { max-width:72rem; }
+  .project-intro {
+    display:grid;
+    grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+    align-items:center;
+    gap:var(--section-gap);
+    padding:var(--panel-padding);
+    background:var(--sage);
+    border:1px solid var(--line);
+    border-radius:var(--panel-radius);
+  }
+  .project-intro img { width:100%; height:auto; border-radius:var(--control-radius); }
+  .project-course { color:var(--green); font-weight:800; }
+  .project-intro .credits { margin-block-start:.85rem; }
+  .project-index { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:1rem; }
+  .project-index a {
+    padding:.45rem .7rem;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    color:var(--green);
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:var(--control-radius);
+  }
+  .project-about .project-section {
+    margin-block:var(--section-gap);
+    padding:var(--panel-padding);
+    border:1px solid var(--line);
+    border-radius:var(--panel-radius);
+    background:var(--white);
+    box-shadow:var(--panel-shadow);
+    scroll-margin-block-start:1rem;
+  }
+  .project-grid, .project-tools, .project-process ol {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.75rem;
+  }
+  .project-grid > div, .project-tools li, .project-process li {
+    padding:.8rem;
+    border-radius:var(--control-radius);
+    background:var(--sage);
+  }
+  .project-definitions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.5fr); gap:.65rem 1rem; }
+  .project-definitions dt { font-weight:800; color:var(--green); }
+  .project-definitions dd { margin:0; }
+  .project-process, .project-process ol, .project-tools { margin-inline:0; padding:0; }
+  .project-process ol, .project-tools { list-style:none; }
+  .project-process ol, .project-tools { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .project-process li { position:relative; }
+  .project-process li > span {
+    display:inline-grid;
+    place-items:center;
+    width:2rem;
+    height:2rem;
+    border-radius:50%;
+    background:var(--green);
+    color:var(--white);
+    font-weight:800;
+  }
+  .project-process h3 { margin-block:.45rem .2rem; }
+  .project-process figcaption { margin-block-start:.8rem; color:var(--muted); }
+  .project-tools img { display:block; margin-block-end:.55rem; }
+  .project-tools h3 { text-align:start; }
+  .project-about #references li + li { margin-block-start:.6rem; }
+  @media (max-width:900px) {
+    .project-process ol, .project-tools { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (max-width:600px) {
+    .project-intro, .project-definitions { grid-template-columns:minmax(0,1fr); }
+    .project-process ol, .project-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:380px) {
+    .project-grid, .project-process ol, .project-tools { grid-template-columns:minmax(0,1fr); }
+  }
+}

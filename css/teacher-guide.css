@@ -1,0 +1,36 @@
+@media screen {
+  .interior .teacher-guide .academic-cover {
+    background:var(--hero);
+    color:#fffef8;
+    border:0;
+  }
+  .teacher-guide .academic-cover .actions { margin-block-end:0; }
+  .teacher-guide .academic-cover .actions .button { background:#fffef8; color:#175130; }
+  .teacher-guide .guide-sections > section > h2 {
+    padding-inline-start:.65rem;
+    border-inline-start:.22rem solid var(--leaf);
+  }
+  .teacher-guide .guide-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.7rem;
+  }
+  .teacher-guide .guide-grid > *, .teacher-guide .guide-note {
+    margin:0;
+    padding:.7rem;
+    background:var(--sage);
+    border-radius:var(--control-radius);
+  }
+  .teacher-guide .guide-steps img {
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:.4rem;
+    border:1px solid var(--line);
+  }
+  .teacher-guide .guide-steps figcaption { margin-block-start:.55rem; }
+  .teacher-guide summary { cursor:pointer; }
+  @media (max-width:480px) {
+    .teacher-guide .guide-grid { grid-template-columns:minmax(0,1fr); }
+  }
+}
