@@ -127,19 +127,22 @@ export function player(id, { transcript = true, openTranscript = false, lessonCo
     }, true);
     mute.setAttribute("aria-pressed", String(audio.muted));
     audio.addEventListener("volumechange", () => mute.setAttribute("aria-pressed", String(audio.muted)));
-    panel.append(node("strong", {}, label));
+    const title = node("strong", {}, label);
     if (lessonControls) {
       replay.prepend(node("span",{"aria-hidden":"true"},"↻ "));
-      mute.prepend(node("span",{"aria-hidden":"true"},"🔇 "));
-      const duration = paragraph("مدة التسجيل —");
-      duration.className = "lesson-audio-duration";
+      const speaker = node("span",{"aria-hidden":"true"},audio.muted ? "🔇" : "🔊");
+      mute.prepend(speaker);
+      audio.addEventListener("volumechange",()=>{ speaker.textContent = audio.muted ? "🔇" : "🔊"; });
+      const duration = node("span",{class:"lesson-audio-duration"}, "");
       audio.addEventListener("durationchange",()=>{
         if (!Number.isFinite(audio.duration)) return;
-        const seconds = Math.round(audio.duration);
+        const seconds = Math.floor(audio.duration);
         const time = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
         duration.replaceChildren("مدة التسجيل ",node("bdi",{},time.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])));
       });
-      panel.append(duration);
+      panel.append(node("div",{class:"lesson-audio-header"},title,duration));
+    } else {
+      panel.append(title);
     }
     panel.append(audio);
     const controls = node("div", {class:"actions"}, replay, mute);
