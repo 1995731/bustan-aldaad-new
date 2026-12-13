@@ -94,7 +94,6 @@
   .interior .lesson-hero[data-lesson="expression"] { --lesson-surface:#fae9ee; }
   .interior .lesson-hero .scene-copy { padding:clamp(.85rem,3vw,2.25rem); }
   .interior .lesson-hero h1 { font-size:clamp(2.05rem,4.8vw,3.5rem); }
-  .interior .scene-hero.lesson-hero .scene-copy > p { color:#354c3e; font-size:clamp(.95rem,2vw,1.15rem); }
   .interior .scene-hero.lesson-hero .scene-copy > .lesson-kicker {
     display:inline-block;
     padding:.12rem .55rem;
@@ -275,6 +274,29 @@
   .interior :is(.quiz h3,.harvest-panel h2) { font-size:clamp(1.18rem,3.2vw,1.7rem); }
   .interior :is(.quiz .target,.quiz .choices label) { border-radius:var(--control-radius); padding:.6em .8em; }
   .interior .quiz progress { accent-color:var(--leaf); }
+
+  .interior .station-content {
+    --muted:var(--ink);
+    font-size:clamp(1.0625rem, 1rem + .3vw, 1.1875rem);
+    font-weight:500;
+    line-height:1.85;
+  }
+  .interior .scene-hero.lesson-hero .scene-copy > p,
+  .interior .lesson-hero .station-heading-meta .lesson-kicker {
+    color:inherit;
+    font-size:clamp(1rem, .95rem + .3vw, 1.1875rem);
+    font-weight:600;
+  }
+  .interior .station-content :is(.lesson-board .card h2, .lesson-sidebar h2) {
+    font-size:clamp(1.35rem, 1.2rem + .6vw, 1.75rem);
+  }
+  .interior :is(.lesson-hero,.station-content) :is(.button, summary),
+  .interior .station-content :is(.choices label, select, textarea, input[type="text"]) {
+    font-size:clamp(1rem, .95rem + .25vw, 1.125rem);
+    font-weight:650;
+    overflow-wrap:anywhere;
+  }
+
 
   .interior #orchard,
   .interior .dashboard-goals { padding-block:clamp(1.45rem,4.2vw,3rem); }

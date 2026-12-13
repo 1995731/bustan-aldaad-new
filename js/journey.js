@@ -353,6 +353,7 @@ function station(id) {
   const skill = skills[id];
   const notes = lessonNotes[id] || {};
   const body = scene(skill.topic,{art:"stations/"+id+"-tree.webp",showTeacher:false});
+  body.classList.add("station-content");
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("lesson-hero");
   hero.dataset.lesson = id;
