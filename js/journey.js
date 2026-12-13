@@ -357,7 +357,19 @@ function station(id) {
   hero.classList.add("lesson-hero");
   hero.dataset.lesson = id;
   hero.querySelector(".scene-picture img").fetchPriority = "high";
-  hero.querySelector("h1").before(node("p",{class:"lesson-kicker"},trees[id]+" · "+skill.title));
+  const position = keys.indexOf(id);
+  hero.querySelector("h1").before(node("div",{class:"station-heading-meta"},
+    node("span",{class:"station-scene","aria-hidden":"true"},
+      node("span",{class:"bustan-portrait"},node("img",{src:"1796901123015.jpg",alt:""}))),
+    node("p",{class:"lesson-kicker"},trees[id]+" · "+skill.title)));
+  const stationNav = node("nav",{class:"card station-pagination","aria-label":"التنقّل بين محطات الوحدة"},
+    node("div",{class:"station-pagination-progress"},
+      paragraph("المحطة "+arabic(position+1)+" من "+arabic(keys.length)),
+      meter(position+1,keys.length,"موضعك بين محطات الوحدة")),
+    node("div",{class:"actions"},
+      position>0 ? link("→ السابق: "+trees[keys[position-1]],screen(keys[position-1])) : link("→ جميع المحطات",home),
+      position+1<keys.length ? link("التالي: "+trees[keys[position+1]]+" ←",screen(keys[position+1]))
+        : link("التقويم البعدي ←",screen("assessment"))));
   const diagnosed = isScore(state.diagnostic?.skills[id]);
   state.current = id;
   state.visits[id] = true;
@@ -540,11 +552,12 @@ function station(id) {
         stage<4 ? button("الخطوة التالية",()=>jump(stage+1)) : null,back()));
     } else {
       const summary = card(heading("h2","خلاصة المحطة والتدريب"),paragraph(notes.summary || skill.goal),
+        paragraph(diagnosed ? "مستوى التدريب: "+routes[route].title+"." : "يحدّد التقويم التشخيصي مستوى تدريبك: البذور، أو النمو، أو الإثمار."),
         actions(button("تدريب يناسب مستواي",()=>jump(2)),button("اختبر مهارتي",()=>jump(4),true)));
       summary.id = "lesson-train";
       learning.append(summary);
     }
-    body.replaceChildren(guide,learning,help);
+    body.replaceChildren(guide,learning,stationNav,help);
     if (section) selectPhase(section);
     else if (stage>=2) title.focus();
   }
