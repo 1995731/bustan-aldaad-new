@@ -102,7 +102,9 @@ async function run() {
     await page.getByRole("button",{name:"تم",exact:true}).click();
     await page.locator("#learner-name").fill("قارئ الضاد");
     await page.locator("#start-journey").click();
-    await page.waitForURL("**/orchard.html");
+    await page.waitForURL("**/orchard.html#goals");
+    await page.getByRole("heading",{name:"ماذا سأتعلم؟",exact:true}).waitFor();
+    await page.getByRole("link",{name:"المحطات التعليمية",exact:true}).click();
     await page.locator(".station-link").first().waitFor();
     assert.equal(await page.locator("#station-links").isVisible(),false);
     assert.equal(await page.locator(".station-link").count(),6);
