@@ -186,6 +186,8 @@
   .interior .lesson-board > section[id] h2 .game-icon svg { width:1.25rem; height:1.25rem; }
   .interior .lesson-board .voice-panel { width:100%; max-width:none; }
   .interior #lesson-listen { margin-block-end:.65rem; }
+  .interior .lesson-listen-toggle { margin-block:.5rem; }
+  .interior #lesson-listen > .lesson-listen-toggle { margin-block:0; }
   .interior .lesson-listen-toggle > summary {
     display:list-item;
     list-style-position:inside;

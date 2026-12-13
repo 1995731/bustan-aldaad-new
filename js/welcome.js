@@ -26,3 +26,7 @@ form.addEventListener("submit", event => {
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
+
+import("./widgets.js?v=mona").then(({player})=>{
+  document.querySelector("#welcome-audio").append(player("welcome",{lessonControls:true,listenLabel:"استمع إلى الترحيب"}));
+});

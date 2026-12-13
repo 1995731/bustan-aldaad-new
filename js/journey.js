@@ -1,6 +1,6 @@
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=compact-audio";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=mona";
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js?v=station-layout";
@@ -583,9 +583,10 @@ function gamesPage() {
         prizes.has(id) ? node("span", {class:"game-prize"}, "ثمرة مجمّعة") : null));
   })), node("aside", {class:"games-guide", "aria-labelledby":"games-guide-title"},
     node("h2", {id:"games-guide-title"}, "كيف ألعب؟"),
-    paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، جرّب الإجابة قبل طلب التلميح.")));
+    paragraph("اختر لعبة واضغط «العب الآن». في ألعاب الأسئلة، جرّب الإجابة قبل طلب التلميح."),
+    player("games",{lessonControls:true,listenLabel:"استمع إلى إرشادات اللعب"})));
 }
-function compactGameScene(title, description) {
+function compactGameScene(title, description, audioId) {
   const body = scene(title, {showTeacher:false});
   const hero = main.querySelector(".scene-hero");
   hero.classList.add("dashboard-page-title", "harvest-title");
@@ -594,7 +595,7 @@ function compactGameScene(title, description) {
   const heading = copy.querySelector("h1");
   copy.prepend(node("a", {class:"harvest-back", href:screen("games")}, "→ ساحة الألعاب"));
   const intro = paragraph(description);
-  copy.append(intro);
+  copy.append(intro,player(audioId,{lessonControls:true,listenLabel:"استمع إلى تعليمات اللعبة"}));
   return {body, heading, intro};
 }
 
@@ -634,7 +635,7 @@ function choiceGame(id) {
   const listedChoices = corrections || cloze;
   const stationId = {harvest:"reading","word-baskets":"grammar","sun-moon":"spelling",quill:"expression","missing-word":"expression","verse-nouns":"reading"}[id];
   const banner = ordering || listedChoices ? null : img("stations/"+(spelling ? "spelling" : "reading")+"-tree.webp", "", "harvest-banner");
-  const {body, heading, intro} = compactGameScene(title, description);
+  const {body, heading, intro} = compactGameScene(title, description, id);
   let index = 0;
   let firstCorrect = 0;
 
@@ -772,7 +773,7 @@ function choiceGame(id) {
 
 function vocabularyGame() {
   const {title, description, questions, meaningOrder} = games.vocabulary;
-  const {body, heading, intro} = compactGameScene(title, description);
+  const {body, heading, intro} = compactGameScene(title, description, "vocabulary");
   const total = questions.reduce((sum, question) => sum+question.pairs.length, 0);
   const prompt = "اختر كلمة أولًا، ثم ابحث عن معناها.";
   const report = node("p", {class:"harvest-feedback matching-feedback", "data-kind":"hint", role:"status"}, prompt);
@@ -867,7 +868,7 @@ function vocabularyGame() {
 }
 
 function drawingGame() {
-  const {body} = compactGameScene("ارسم حرفك", "تتبّع الجيم والحاء وقارن رسمك");
+  const {body} = compactGameScene("ارسم حرفك", "تتبّع الجيم والحاء وقارن رسمك", "draw");
   body.append(drawingBoard());
 }
 function achievement() {
@@ -1009,7 +1010,9 @@ function navigate() {
   else if (id === "diagnostic" || id === "assessment") {
     const final = id === "assessment";
     const body = scene(final ? "الاختبار البعدي" : "الاختبار التشخيصي القبلي",{showTeacher:false});
-    sequentialAssessment(body,main.querySelector(".scene-hero"),gameIcon,final);
+    const hero = main.querySelector(".scene-hero");
+    sequentialAssessment(body,hero,gameIcon,final);
+    hero.querySelector(".scene-copy").append(player(id,{lessonControls:true,listenLabel:"استمع إلى تعليمات التقويم"}));
   }
   else if (id === "diagnostic-skills" || id === "assessment-skills") assessment(id==="assessment-skills");
   else if (id === "games") gamesPage();

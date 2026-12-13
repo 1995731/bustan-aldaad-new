@@ -8,8 +8,8 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-VOICE = "qi4PkV9c01kb869Vh7Su"  # Asmaa, Modern Standard Arabic
-MODEL = "eleven_multilingual_v2"
+VOICE = "o0oG1TnHDWDdKbAeBgCO"  # Mona
+MODEL = "eleven_v3"
 URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}?output_format=mp3_44100_64"
 
 

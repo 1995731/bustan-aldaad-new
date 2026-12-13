@@ -1,7 +1,7 @@
 import { trees } from "../content/project.js?v=station-order";
 import { skills } from "../content/activities.js?v=source-story";
 import { state, growth, medals, stars, points, arabic } from "./progress.js";
-import { node, img, stopAudio, rafiq, link, paragraph } from "./widgets.js?v=rafiq-portrait";
+import { node, img, stopAudio, rafiq, link, paragraph, player } from "./widgets.js?v=mona";
 
 const cards = document.querySelector("#station-cards");
 const stationCards = document.createDocumentFragment();
@@ -64,6 +64,7 @@ document.querySelector("#station-links").hidden = true;
 const stationsSection = document.querySelector("#orchard");
 const goalsSection = document.querySelector("#goals");
 const mapSection = document.querySelector("#orchard-map");
+mapSection.querySelector("h2").after(player("map",{lessonControls:true,listenLabel:"استمع إلى إرشادات الخريطة"}));
 const stationsLink = document.querySelector('.dashboard-header a[href="orchard.html"]');
 const goalsLink = document.querySelector('.dashboard-header a[href="#goals"]');
 const skipLink = document.querySelector(".skip");
