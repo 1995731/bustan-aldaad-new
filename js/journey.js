@@ -1,6 +1,6 @@
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=station-audio";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=compact-audio";
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js?v=station-layout";
@@ -465,10 +465,8 @@ function station(id) {
       if (notes.situation) lesson.append(node("div",{class:"lesson-example expression-situation"},heading("h3","موقف التعبير"),
         paragraph(notes.situation),button("أكمل أحداث القصة",()=>jump(3),true)));
       lesson.id = "lesson-learn";
-      const listening = card(heading("h2",id === "listening" ? "استمع للحكاية" : "استمع إلى الشرح"),
+      const listening = node("section",{id:"lesson-listen"},
         player(id === "listening" ? "listening-story" : id,{lessonControls:true}));
-      listening.id = "lesson-listen";
-      if (id === "listening") listening.classList.add("story-listening");
       const think = card(node("h2",{},gameIcon("leaf"),"فكّر أولًا"),paragraph(notes.reflection || skill.warmup));
       think.id = "lesson-think";
       const goals = card(node("h2",{},gameIcon("target"),"ماذا ستتعلم؟"),paragraph(skill.goal));

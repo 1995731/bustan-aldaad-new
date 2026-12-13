@@ -164,7 +164,15 @@ export function player(id, { transcript = true, openTranscript = false, lessonCo
     });
     panel.append(disclosure);
   }
-  return panel;
+  if (!lessonControls) return panel;
+  const prompt = !playable ? "اقرأ الشرح" : storyLabels[id] ? "استمع للحكاية" : quran ? "استمع إلى التلاوة" : "استمع إلى الشرح";
+  const disclosure = node("details",{class:"lesson-listen-toggle"},
+    node("summary",{},prompt),panel);
+  const audio = panel.querySelector("audio");
+  disclosure.addEventListener("toggle",()=>{
+    if (!disclosure.open) audio?.pause();
+  });
+  return disclosure;
 }
 
 const normalize = text => text.normalize("NFC").replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670]/gu, "").trim();
