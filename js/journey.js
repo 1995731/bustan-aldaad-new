@@ -1,9 +1,9 @@
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=source-story";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=station-layout";
 
 import { drawingBoard } from "./drawing-game.js";
-import { lessonNotes } from "../content/lesson-notes.js";
+import { lessonNotes } from "../content/lesson-notes.js?v=station-layout";
 import { project, trees, rubricRequired } from "../content/project.js?v=station-order";
 import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
 import { remedies } from "./guide.js";
@@ -190,13 +190,13 @@ function handwritingAssessment(form, finish) {
     node("button",{class:"button",type:"submit"},"احفظ تقدير المعلم"));
 }
 
-function quran(withAudio = true) {
+function quran(withAudio = true, lessonControls = false) {
   const list = node("div",{class:"quran-text","aria-label":"سُورَةُ النَّحْلِ، الْآيَاتُ ٥–١٤"});
   readQuran.then(verses => {
     if (!verses.length) list.textContent="تَعَذَّرَ عَرْضُ الْآيَاتِ. أَعِدْ تَحْمِيلَ الصَّفْحَةِ.";
     else list.replaceChildren(...verses.map(verse=>node("span",{},verse.text+" ",node("b",{class:"verse-number"},arabic(verse.id))," ")));
   });
-  return node("div",{},heading("h3","سُورَةُ النَّحْلِ، الْآيَاتُ ٥–١٤"),list,withAudio ? player("recitation") : null);
+  return node("div",{},heading("h3","سُورَةُ النَّحْلِ، الْآيَاتُ ٥–١٤"),list,withAudio ? player("recitation",{lessonControls}) : null);
 }
 function rubricForm(id, onAward) {
   const items = rubric[id];
@@ -329,12 +329,12 @@ function bookExpression() {
     attempts ? paragraph("يمكنك تحسين اختياراتك أو تغيير العنوان.") : null);
 }
 function lessonMedia(id, stage) {
-  if (id==="reading" && stage===1) return quran();
+  if (id==="reading" && stage===1) return quran(true,true);
   if (id==="spelling" && stage===1) return node("div",{class:"lam-chart"},
     node("section",{},heading("h3","اللَّامُ الشَّمْسِيَّةُ"),paragraph("تُكتب اللام، ويُشدَّد الحرف بعدها."),
-      paragraph("ت ث د ذ ر ز س ش ص ض ط ظ ل ن"),player("dictation-1")),
+      paragraph("ت ث د ذ ر ز س ش ص ض ط ظ ل ن"),player("dictation-1",{lessonControls:true})),
     node("section",{},heading("h3","اللَّامُ الْقَمَرِيَّةُ"),paragraph("تُكتب اللام وتُنطَق."),
-      paragraph("أ ب ج ح خ ع غ ف ق ك م هـ و ي"),player("dictation-2")));
+      paragraph("أ ب ج ح خ ع غ ف ق ك م هـ و ي"),player("dictation-2",{lessonControls:true})));
   if (id==="handwriting" && stage===3) return handwriting();
   if (id==="expression" && stage===3) return node("div",{},bookExpression(),expression());
   return null;
@@ -363,18 +363,29 @@ function station(id) {
   state.visits[id] = true;
   let stage = diagnosed ? Math.min(4,state.stages[id] || 0) : 0;
   save();
-  function jump(target) {
+  function jump(target, section) {
     if (target >= 2 && !diagnosed) {
       location.hash = id === "listening" ? "diagnostic-skills" : "diagnostic";
       return;
     }
     stage = target;
-    draw();
+    draw(section);
   }
   hero.querySelector(".scene-copy").append(paragraph(skill.goal),
-    actions(button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
+    actions(button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true),
+      button("خطوات المحطة",()=>{
+        const steps = body.querySelector(".lesson-steps");
+        steps.open = true;
+        steps.querySelector("summary").focus();
+      },true)));
   const labels = ["التَّمْهِيدُ","الشَّرْحُ وَالْمِثَالُ","تَدْرِيبٌ مُوَجَّهٌ","تَدْرِيبٌ مُسْتَقِلٌّ","التَّقْوِيمُ التَّكْوِينِيُّ"];
-  function draw(focus=true) {
+  const guidePhases = [
+    ["استمع","lesson-listen"],
+    ["فكّر","lesson-think"],
+    ["تعلّم","lesson-learn"],
+    ["تدرّب","lesson-train"],
+  ];
+  function draw(section) {
     stopAudio();
     state.stages[id] = stage;
     save();
@@ -429,16 +440,10 @@ function station(id) {
           actions(button("أعد التدريب",()=>draw(),true),button("اذهب إلى التقويم القصير",()=>jump(4))));
       }});
     }
-    if (stage===0) {
-      title.textContent = "فكّر أولًا";
-      panel.append(paragraph(notes.reflection || skill.warmup),heading("h3","ماذا ستتعلم؟"),paragraph(skill.goal));
-    }
     if (stage<=1) {
       const media = lessonMedia(id,1);
       const example = node("div",{class:"lesson-example"},heading("h3","مثال تطبيقي"),paragraph(notes.example || skill.example));
       const lesson = card(heading("h2","نتعلّم معًا"),paragraph(notes.detail || skill.lesson));
-      if (id !== "listening") lesson.append(
-        node("details",{class:"lesson-explanation"},node("summary",{},"استمع إلى الشرح"),player(id)));
       lesson.append(example);
       if (media) lesson.append(media);
       if (notes.terms) lesson.append(heading("h3",id === "reading" ? "بطاقات المفردات" : "أمثلة للمراجعة"),
@@ -450,9 +455,15 @@ function station(id) {
       if (notes.game) lesson.append(link(notes.gameName,screen("game-"+notes.game)));
       if (notes.situation) lesson.append(node("div",{class:"lesson-example expression-situation"},heading("h3","موقف التعبير"),
         paragraph(notes.situation),button("أكمل أحداث القصة",()=>jump(3),true)));
-      if (stage===0) learning.append(panel);
-      if (stage===1) panel.replaceChildren(title,lesson);
-      else learning.append(lesson);
+      lesson.id = "lesson-learn";
+      const listening = card(heading("h2",id === "listening" ? "استمع للحكاية" : "استمع إلى الشرح"),
+        player(id === "listening" ? "listening-story" : id,{lessonControls:true}));
+      listening.id = "lesson-listen";
+      if (id === "listening") listening.classList.add("story-listening");
+      const think = card(node("h2",{},gameIcon("leaf"),"فكّر أولًا"),paragraph(notes.reflection || skill.warmup));
+      think.id = "lesson-think";
+      const goals = card(node("h2",{},gameIcon("target"),"ماذا ستتعلم؟"),paragraph(skill.goal));
+      learning.append(think,listening,goals,lesson);
       if (id === "handwriting" && stage===0) learning.append(card(handwriting()));
       if (id === "expression" && stage===0) learning.append(card(expression()));
     }
@@ -494,27 +505,50 @@ function station(id) {
     const help = rafiq({current:()=>({skill:id,route,formal:stage===4 && Boolean(activeQuestion.item || id==="handwriting"),errors:state.errors[id] || [],...activeQuestion})},
       stage < 4 ? paragraph(routes[route].support) : null);
     const scoreValue = state.practice[id] ?? state.diagnostic?.skills[id];
-    const sidebar = node("aside",{class:"lesson-sidebar","aria-label":"المسار الموجّه"},
-      card(heading("h2",diagnosed ? routes[route].title : "المسار الموجّه"),
-        paragraph(diagnosed ? routes[route].support : "اقرأ الشرح وجرب الأمثلة، ثم أكمل التقويم التشخيصي لاختيار التدريب الذي يناسبك."),
-        isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null));
+    let activePhase = stage >= 2 ? "lesson-train" : stage === 1 ? "lesson-learn" : "lesson-think";
+    const phaseNav = node("nav",{class:"station-phase-nav","aria-label":"المسار الموجّه"});
+    function selectPhase(target) {
+      const destination = learning.querySelector("#"+target);
+      if (!destination) {
+        jump(target==="lesson-train" ? 2 : 0,target);
+        return;
+      }
+      activePhase = target;
+      for (const step of phaseNav.children) {
+        if (step.dataset.section===activePhase) step.setAttribute("aria-current","step");
+        else step.removeAttribute("aria-current");
+      }
+      const heading = destination.querySelector("h2");
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+      destination.scrollIntoView({block:"start"});
+    }
+    phaseNav.append(...guidePhases.map(([label,target],i)=>{
+      const step = button(arabic(i+1)+" "+label,()=>selectPhase(target),true);
+      step.dataset.section = target;
+      if (target===activePhase) step.setAttribute("aria-current","step");
+      return step;
+    }));
     const steps = node("details",{class:"lesson-steps",open:stage>1 ? "" : null},
       node("summary",{},"خطوات المحطة"),bar);
-    if (stage>1) learning.prepend(steps);
-    if (stage!==0) learning.append(panel);
-    if (stage<=1) learning.append(card(heading("h2","خلاصة المحطة"),paragraph(notes.summary || skill.goal),
-      actions(button("تدريب يناسب مستواي",()=>jump(2)),button("اختبر مهارتي",()=>jump(4),true))));
-    else learning.append(actions(button("الخطوة السابقة",()=>jump(stage-1),true),
-      stage<4 ? button("الخطوة التالية",()=>jump(stage+1)) : null,back()));
-    if (stage<=1) {
-      learning.append(steps);
-      if (id === "listening") learning.prepend(node("section",{class:"card story-listening"},
-        heading("h2","استمع إلى الحكاية"),player("listening-story",{openTranscript:true})));
+    const guide = card(phaseNav,steps,diagnosed ? paragraph(routes[route].support) : null,
+      isScore(scoreValue) ? meter(scoreValue,100,"مستواك في المحطة") : null);
+    guide.classList.add("station-guide");
+    if (stage>=2) {
+      panel.id = "lesson-train";
+      learning.append(panel,actions(button("الخطوة السابقة",()=>jump(stage-1),true),
+        stage<4 ? button("الخطوة التالية",()=>jump(stage+1)) : null,back()));
+    } else {
+      const summary = card(heading("h2","خلاصة المحطة والتدريب"),paragraph(notes.summary || skill.goal),
+        actions(button("تدريب يناسب مستواي",()=>jump(2)),button("اختبر مهارتي",()=>jump(4),true)));
+      summary.id = "lesson-train";
+      learning.append(summary);
     }
-    body.replaceChildren(node("div",{class:"lesson-layout"},learning,sidebar),help);
-    if (focus) title.focus();
+    body.replaceChildren(guide,learning,help);
+    if (section) selectPhase(section);
+    else if (stage>=2) title.focus();
   }
-  draw(false);
+  draw();
 }
 
 function gameIcon(name) {

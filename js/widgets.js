@@ -95,7 +95,7 @@ export function stopAudio(except) {
 }
 window.addEventListener("pagehide", () => stopAudio());
 
-export function player(id, { transcript = true, openTranscript = false } = {}) {
+export function player(id, { transcript = true, openTranscript = false, lessonControls = false } = {}) {
   const quran = id === "recitation";
   const text = voices[id];
   const playable = quran ? project.recitationApproved : recorded.includes(id);
@@ -103,10 +103,10 @@ export function player(id, { transcript = true, openTranscript = false } = {}) {
   if (!playable && (!transcript || !text)) return null;
   const storyLabels = {"listening-story":"تسجيل الحكاية","listening-excerpt":"مقطع من الحكاية"};
   const label = quran ? "تلاوة سورة النحل — " + project.reciter : storyLabels[id] || "تسجيل المعلمة";
-  const panel = node("div", { class: "voice-panel" });
+  const panel = node("div", { class: lessonControls ? "voice-panel lesson-player" : "voice-panel" });
   if (playable) {
     const audio = node("audio", {
-      controls: "", preload: "none", "aria-label": label,
+      controls: "", preload: lessonControls ? "metadata" : "none", "aria-label": label,
       src: quran ? audioPath : teacherAudioPath(id),
       onplay: () => stopAudio(audio),
       onerror: () => { if (!panel.querySelector("[role=status]")) panel.append(node("p",{role:"status"},"تعذّر تشغيل التسجيل. تحقّق من الاتصال ثم أعد تحميل الصفحة.")); },
@@ -127,7 +127,21 @@ export function player(id, { transcript = true, openTranscript = false } = {}) {
     }, true);
     mute.setAttribute("aria-pressed", String(audio.muted));
     audio.addEventListener("volumechange", () => mute.setAttribute("aria-pressed", String(audio.muted)));
-    panel.append(node("strong", {}, label), audio);
+    panel.append(node("strong", {}, label));
+    if (lessonControls) {
+      replay.prepend(node("span",{"aria-hidden":"true"},"↻ "));
+      mute.prepend(node("span",{"aria-hidden":"true"},"🔇 "));
+      const duration = paragraph("مدة التسجيل —");
+      duration.className = "lesson-audio-duration";
+      audio.addEventListener("durationchange",()=>{
+        if (!Number.isFinite(audio.duration)) return;
+        const seconds = Math.round(audio.duration);
+        const time = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+        duration.replaceChildren("مدة التسجيل ",node("bdi",{},time.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])));
+      });
+      panel.append(duration);
+    }
+    panel.append(audio);
     const controls = node("div", {class:"actions"}, replay, mute);
     if (quran) {
       controls.prepend(button("تشغيل التلاوة",()=>audio.play().catch(()=>{}),true));
@@ -139,8 +153,13 @@ export function player(id, { transcript = true, openTranscript = false } = {}) {
     panel.append(controls);
   }
   if (transcript && text) {
-    panel.append(node("details", {open:openTranscript ? "" : null}, node("summary", {}, "النَّصُّ الْمَكْتُوبُ"),
-      node("div", { class: "transcript" }, text.split(/\n+/).map(paragraph))));
+    const summary = node("summary", {}, lessonControls ? "عرض النص كاملًا" : "النَّصُّ الْمَكْتُوبُ");
+    const disclosure = node("details", {open:openTranscript ? "" : null}, summary,
+      node("div", { class: "transcript" }, text.split(/\n+/).map(paragraph)));
+    if (lessonControls) disclosure.addEventListener("toggle",()=>{
+      summary.textContent = disclosure.open ? "إخفاء" : "عرض النص كاملًا";
+    });
+    panel.append(disclosure);
   }
   return panel;
 }
