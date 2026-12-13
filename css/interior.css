@@ -5,6 +5,27 @@
   font-display:swap;
 }
 
+@font-face {
+  font-family:Tajawal;
+  src:url("../assets/fonts/Tajawal-Bold.ttf") format("truetype");
+  font-weight:700;
+  font-display:swap;
+}
+
+@font-face {
+  font-family:Tajawal;
+  src:url("../assets/fonts/Tajawal-ExtraBold.ttf") format("truetype");
+  font-weight:800;
+  font-display:swap;
+}
+
+@font-face {
+  font-family:Tajawal;
+  src:url("../assets/fonts/Tajawal-Black.ttf") format("truetype");
+  font-weight:900;
+  font-display:swap;
+}
+
 @media screen {
   .interior {
     --panel-radius:1.25rem;
@@ -278,11 +299,17 @@
   :root:not([data-theme="dark"]) .interior .station-content {
     --ink:#101d15;
   }
+  .interior :is(.lesson-hero,.station-content) {
+    font-family:Tajawal,Cairo,"Noto Sans Arabic",Tahoma,sans-serif;
+  }
+  .interior :is(.lesson-hero,.station-content) :is(h1,h2,h3) {
+    font-weight:900;
+  }
   .interior .station-content {
     --muted:var(--ink);
     color:var(--ink);
     font-size:clamp(1.25rem, 1.18rem + .35vw, 1.4375rem);
-    font-weight:650;
+    font-weight:700;
     line-height:1.85;
   }
   .interior .station-content .lesson-player .transcript { font-size:inherit; }
@@ -298,7 +325,7 @@
   .interior :is(.lesson-hero,.station-content) :is(.button, summary),
   .interior .station-content :is(.choices label, select, textarea, input[type="text"]) {
     font-size:clamp(1.0625rem, 1rem + .3vw, 1.1875rem);
-    font-weight:700;
+    font-weight:800;
     overflow-wrap:anywhere;
   }
 
