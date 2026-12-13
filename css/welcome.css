@@ -1,66 +1,76 @@
-.welcome { min-height:100svh; background:var(--paper); }
+.welcome {
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(calc(100svh - 1rem), auto) auto;
+  min-height: 100svh;
+  padding-block: .5rem;
+  background: var(--paper);
+}
 .welcome-cover {
-  min-height:100svh;
-  display:grid;
-  grid-template-rows:auto 1fr;
-  max-width:88rem;
-  margin-inline:auto;
-  padding:clamp(.8rem,3vw,2.4rem);
+  position: relative;
+  width: min(100%, 48rem, max(20rem, 72svh));
+  container-type: inline-size;
+  color: #153920;
 }
-.welcome-tools, .welcome-layout { display:flex; }
-.welcome-tools { justify-content:space-between; gap:.5rem; padding-block-end:.75rem; }
-.welcome-tools .button { min-height:44px; font-size:.92rem; padding-inline:.9rem; }
-.welcome-layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  align-items:stretch;
-  gap:clamp(.85rem,4vw,4rem);
+.welcome-art { display: block; width: 100%; height: auto; }
+
+/* Align the native controls with their artwork on the uploaded cover. */
+.cover-hit, .cover-name {
+  position: absolute;
+  margin: 0;
+  border: 0;
 }
-.welcome-copy { align-self:center; }
-.welcome-unit {
-  display:inline-block;
-  border-radius:999px;
-  padding:.3rem .7rem;
-  background:var(--sage);
-  color:var(--green);
-  font-weight:700;
+.cover-hit {
+  display: block;
+  background: transparent;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
 }
-.welcome h1 { margin-block:.5rem; font-size:clamp(2.2rem,6vw,5.6rem); line-height:1.15; }
-.welcome-description { font-size:clamp(1.125rem,2.1vw,1.5rem); color:var(--ink); }
-#welcome-form { display:grid; gap:.55rem; max-width:30rem; margin-block:1.1rem; }
-.cover-name { color:var(--green); font-weight:700; }
-#welcome-form #learner-name {
-  min-height:48px;
-  width:100%;
-  border:1px solid var(--line);
-  border-radius:.85rem;
-  padding:.45rem .85rem;
-  color:var(--ink);
-  background:var(--white);
-  font:inherit;
+.cover-hit:hover { background: #fff2; }
+.cover-hit:focus-visible, .cover-name:focus-within {
+  outline: 3px solid #176246;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffffe6;
 }
-.welcome .button:focus-visible, .welcome input:focus-visible { outline:3px solid var(--leaf); outline-offset:3px; }
-.welcome .cover-start:disabled { cursor:default; opacity:.55; }
-.welcome-credits { font-weight:700; font-size:clamp(1rem,1.65vw,1.25rem); color:var(--green); }
-.welcome-credits p { margin-block:.2rem; }
-.welcome-picture {
-  display:grid;
-  place-items:center start;
-  min-height:18rem;
-  padding:clamp(.7rem,2.5vw,2rem);
-  border-radius:1.5rem;
-  background:var(--sage) url("../assets/images/scenes/orchard-growth.webp") center / cover;
-  overflow:hidden;
+.cover-guide { left: 4%; top: 4.3%; width: 20.6%; height: 4.7%; border-radius: 100vw; }
+.cover-settings { right: 3.3%; top: 4.1%; width: 6.7%; height: 5%; border-radius: 50%; }
+.cover-start { left: 11.2%; right: 11.2%; top: 82.45%; height: 10.05%; border-radius: 100vw; }
+
+.cover-name {
+  left: 11.05%;
+  right: 11.05%;
+  top: 71.35%;
+  height: 7.95%;
+  display: flex;
+  align-items: center;
+  padding-inline: 12% 2.25%;
+  border-radius: 100vw;
+  cursor: text;
 }
-.welcome-portrait {
-  width:clamp(8.5rem,35%,15rem);
-  border:3px solid #fff8e2;
-  border-radius:5rem 5rem 1.25rem 1.25rem;
-  box-shadow:0 .45rem 1.25rem #152f2340;
+.cover-name #learner-name {
+  width: 100%;
+  min-height: 0;
+  height: 72%;
+  border: 0;
+  padding: 0 .45rem;
+  border-radius: .35rem;
+  background: transparent;
+  color: #153920;
+  outline: 0;
+  box-shadow: none;
+  font: 700 max(16px, 4.1cqi)/1.2 var(--display);
 }
+.cover-name #learner-name:not(:placeholder-shown) { background: #fff; }
+
+[data-theme="dark"] .welcome { background: var(--paper); }
+
+.garden-map { max-width:740px; margin-inline:auto; }
+.garden-map > summary { cursor:pointer; width:fit-content; margin:0 auto 1rem; min-height:44px; padding:.5rem .9rem; color:#234d34; background:#e7efe0; border:1px solid #afc4a7; border-radius:1rem; font-weight:700; }
+.garden-map > summary:focus-visible { outline:3px solid #622b05; outline-offset:2px; }
+
+.cover-start:disabled { background:#f7f8ef66; cursor:default; }
 @media (max-width:700px) {
-  .welcome-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(10rem,1fr) auto; }
-  .welcome-picture { grid-row:1; min-height:10rem; }
-  .welcome-portrait { width:clamp(5.5rem,24vw,8.25rem); }
-  #welcome-form { max-width:none; }
+  .welcome { grid-template-rows:auto auto; padding-block:0; align-content:space-between; }
+  .welcome-cover { width:min(100%,48rem); }
 }
