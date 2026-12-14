@@ -1,6 +1,6 @@
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=mona";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=inline-audio-player";
 
 import { drawingBoard } from "./drawing-game.js";
 import { lessonNotes } from "../content/lesson-notes.js?v=station-layout";

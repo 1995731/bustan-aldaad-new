@@ -75,15 +75,7 @@
   .welcome-cover { width:min(100%,48rem); }
 }
 
-#welcome-audio { padding-block:.4rem; }
-#welcome-audio summary {
-  width:fit-content;
-  min-height:44px;
-  padding:.45rem .85rem;
-  border:1px solid var(--line);
-  border-radius:.8rem;
-  background:var(--sage);
-  color:var(--green);
-  cursor:pointer;
+#welcome-audio {
+  width:min(100% - 2rem,36rem);
+  padding-block:.4rem;
 }
-#welcome-audio audio { display:block; width:100%; }

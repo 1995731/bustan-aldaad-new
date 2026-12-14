@@ -127,22 +127,17 @@ export function player(id, { transcript = true, openTranscript = false, lessonCo
     }, true);
     mute.setAttribute("aria-pressed", String(audio.muted));
     audio.addEventListener("volumechange", () => mute.setAttribute("aria-pressed", String(audio.muted)));
-    const title = node("strong", {}, label);
     if (lessonControls) {
+      replay.setAttribute("aria-label", replay.textContent);
+      mute.setAttribute("aria-label", mute.textContent);
+      replay.textContent = "إعادة";
+      mute.textContent = "كتم";
       replay.prepend(node("span",{"aria-hidden":"true"},"↻ "));
       const speaker = node("span",{"aria-hidden":"true"},audio.muted ? "🔇" : "🔊");
       mute.prepend(speaker);
       audio.addEventListener("volumechange",()=>{ speaker.textContent = audio.muted ? "🔇" : "🔊"; });
-      const duration = node("span",{class:"lesson-audio-duration"}, "");
-      audio.addEventListener("durationchange",()=>{
-        if (!Number.isFinite(audio.duration)) return;
-        const seconds = Math.floor(audio.duration);
-        const time = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
-        duration.replaceChildren("مدة التسجيل ",node("bdi",{},time.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d])));
-      });
-      panel.append(node("div",{class:"lesson-audio-header"},title,duration));
     } else {
-      panel.append(title);
+      panel.append(node("strong", {}, label));
     }
     panel.append(audio);
     const controls = node("div", {class:"actions"}, replay, mute);
@@ -156,11 +151,11 @@ export function player(id, { transcript = true, openTranscript = false, lessonCo
     panel.append(controls);
   }
   if (transcript && text) {
-    const summary = node("summary", {}, lessonControls ? "عرض النص كاملًا" : "النَّصُّ الْمَكْتُوبُ");
+    const summary = node("summary", {}, lessonControls ? "النص الكامل" : "النَّصُّ الْمَكْتُوبُ");
     const disclosure = node("details", {open:openTranscript ? "" : null}, summary,
       node("div", { class: "transcript" }, text.split(/\n+/).map(paragraph)));
     if (lessonControls) disclosure.addEventListener("toggle",()=>{
-      summary.textContent = disclosure.open ? "إخفاء" : "عرض النص كاملًا";
+      summary.textContent = disclosure.open ? "إخفاء النص" : "النص الكامل";
     });
     panel.append(disclosure);
   }

@@ -1,7 +1,7 @@
 import { trees } from "../content/project.js?v=station-order";
 import { skills } from "../content/activities.js?v=source-story";
 import { state, growth, medals, stars, points, arabic } from "./progress.js";
-import { node, img, stopAudio, rafiq, link, paragraph, player } from "./widgets.js?v=mona";
+import { node, img, stopAudio, rafiq, link, paragraph, player } from "./widgets.js?v=inline-audio-player";
 
 const cards = document.querySelector("#station-cards");
 const stationCards = document.createDocumentFragment();
