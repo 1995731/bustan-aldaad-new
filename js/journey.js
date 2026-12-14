@@ -587,10 +587,8 @@ function gamesPage() {
     const game = id === "draw" ? drawing : games[id];
     const played = [0, 1].some(level => Object.hasOwn(state.games, id+"-"+level));
     const titleId = "game-title-"+id;
-    const art = img(gameArt[id], "", "game-card-art");
-    art.loading = "lazy";
     return node("article", {class:"card game-card", "data-tone":tone, "aria-labelledby":titleId},
-      art, gameIcon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
+      gameIcon(symbol), node("h2", {id:titleId}, game.title), paragraph(game.description),
       node("div", {class:"game-card-actions"},
         node("a", {class:"game-play", href:screen("game-"+id), "aria-describedby":titleId},
           node("span", {"aria-hidden":"true"}, "←"), played ? "العب مجددًا" : "العب الآن"),
