@@ -8,16 +8,12 @@ if (["#orchard", "#goals"].includes(location.hash)) {
 
 const form = document.querySelector("#welcome-form");
 const name = document.querySelector("#learner-name");
-const start = document.querySelector("#start-journey");
 name.value = state.profile?.name ?? "";
-const syncStart = () => { start.disabled = !name.value.trim(); };
-name.addEventListener("input",syncStart);
-syncStart();
+
 
 form.addEventListener("submit", event => {
   event.preventDefault();
   const learner = name.value.trim();
-  if (!learner) return;
   state.profile = { ...state.profile, name: learner };
   save();
   location.assign(form.action);

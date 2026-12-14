@@ -157,6 +157,15 @@ export function player(id, { transcript = true, openTranscript = false, lessonCo
     if (lessonControls) disclosure.addEventListener("toggle",()=>{
       summary.textContent = disclosure.open ? "إخفاء النص" : "النص الكامل";
     });
+    if(id==="listening-story"){
+      const story=disclosure.querySelector(".transcript");
+      story.replaceChildren(paragraph("النص المقروء بتصرّف. نسمّي صاحب الحكاية المسافر لأن اسمه غير موثّق."));
+      fetch("content/listening.txt").then(r=>{
+        if(!r.ok) throw Error();
+        return r.text();
+      }).then(body=>story.append(...body.trim().split(/\n+/).map(paragraph)))
+        .catch(()=>story.append(paragraph("تعذّر فتح النص المقروء.")));
+    }
     panel.append(disclosure);
   }
   if (!lessonControls) return panel;
@@ -350,9 +359,9 @@ export function quiz(questions, config = {}) {
       const response = passed ? "إجابة صحيحة: " + answerText(item) + " ⸺ " + (item.explain || item.hint || "")
         : attempts[index] === 1 ? "جرّب هذه الخطوة: " + (item.hint || "راجع المثال وجرّب مرة أخرى.")
         : "التصويب: " + answerText(item) + " ⸺ " + (item.explain || item.hint || "");
-      report.replaceChildren(paragraph(response),
+      report.replaceChildren(...[paragraph(response),
         !passed && attempts[index] >= 2 && support ? paragraph(support) : null,
-        voice ? player(voice,{transcript:false}) : null);
+        voice ? player(voice,{transcript:false}) : null].filter(Boolean));
     }
     if (index > 0) controls.append(button("السَّابِقُ", () => { stopAudio(); index--; persist(); checked=false; render(); },true));
     if (!formal) controls.append(button("تَحَقَّقْ",checkAnswer,true));

@@ -42,3 +42,6 @@ window.addEventListener("hashchange",markGuideSection);
 guideIndex.querySelector("nav").addEventListener("click",event=>{
   if (compactGuide.matches && event.target.closest("a")) guideIndex.open = false;
 });
+
+import {setup} from "./portfolio.js";
+setup(document.querySelector("#teacher-setup"));

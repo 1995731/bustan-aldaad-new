@@ -5,7 +5,7 @@ const status = document.querySelector("#review-status");
 const clips = document.querySelector("#review-clips");
 const names = {
   "welcome":"الترحيب",
-  "listening-story":"قصة يجود عليَّ بشيء فأبخل به!",
+  "listening-story":"قصة يَجُودُ عَلَيَّ بِشَيْءٍ فَأَبْخَلُ بِهِ",
   "listening-excerpt":"المقطع القصير من قصة الاستماع",
   "spelling":"شرح اللام الشمسية والقمرية",
   "grammar":"شرح أقسام الكلمة",
@@ -13,7 +13,7 @@ const names = {
   "handwriting":"شرح الحرفين في الخط",
   "expression":"شرح التعبير",
 };
-const archives = new Set(["listening-pre","listening-post","listening-check","listening-retry-check"]);
+const archives = new Set(["listening-pre","listening-post","listening-retry-check"]);
 const entries = Object.entries(voices);
 status.textContent = entries.length
   ? "عدد التسجيلات المتاحة للمراجعة السمعية مع النص المرجعي: " + arabic(entries.length)

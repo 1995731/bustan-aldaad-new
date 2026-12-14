@@ -67,13 +67,27 @@ async function run() {
       assert.equal(await rubric.locator("fieldset").count(),required);
       for (let i=0;i<required;i++) await rubric.locator("select[name^='task-']").nth(i).selectOption(i<pass ? "1" : "0");
       await rubric.locator("input[type=checkbox]").check();
+      if(required===6){
+        await rubric.locator(".teacher-code").fill("1111");
+        await rubric.locator("button[type=submit]").click();
+        await rubric.getByText(/الرمز غير صحيح/).waitFor();
+        assert.ok(!(await saved()).mastery.handwriting);
+      }
+      await rubric.locator(".teacher-code").fill("5839");
       await rubric.getByRole("button",{name:"احفظ تقدير المعلم"}).click();
+      await rubric.waitFor({state:"detached"});
     }
     async function ratePerformance() {
       const rubric=page.locator(".rubric");
       for (const select of await rubric.locator("select").all()) await select.selectOption("3");
       await rubric.locator("input[type=checkbox]").check();
+      await rubric.locator(".teacher-code").fill("5839");
+      await rubric.locator(".teacher-code").fill("9999");
+      await rubric.locator("button[type=submit]").click();
+      await rubric.getByText(/الرمز غير صحيح/).waitFor();
+      await rubric.locator(".teacher-code").fill("5839");
       await rubric.getByRole("button",{name:"حِفْظُ تَقْوِيمِ الْمُعَلِّمِ"}).click();
+      await rubric.locator(".pin-status:empty").waitFor({state:"attached"});
     }
 
     const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});
@@ -90,9 +104,13 @@ async function run() {
     await page.locator(".welcome-art").evaluate(async image=>await image.decode());
     assert.deepEqual(await page.locator(".welcome-art").evaluate(image=>[image.naturalWidth,image.naturalHeight]),[1751,2336]);
     assert.equal(await page.locator(".station-link").count(),0);
+    assert.equal(await page.locator('a[href="teacher-guide.html"]').count(),0);
+    await page.locator("#start-journey").click();
+    await page.waitForURL("**/orchard.html#goals");
+    await open("about.html");
     await page.getByRole("link",{name:"دليل المعلم"}).click();
     await page.waitForURL("**/teacher-guide.html");
-    await page.goBack();
+    await open("");
     await page.locator("[data-settings]").click();
     await page.getByLabel("داكن",{exact:true}).check();
     assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
@@ -126,13 +144,22 @@ async function run() {
       const activities = await import("./content/activities.js");
       return {forms:assessment.forms,games:activities.games,bookCloze:activities.bookCloze};
     });
+    for(const questions of Object.values(forms.diagnostic)){
+      assert.equal(questions.length,6);
+      assert.ok(questions.every(q=>q.subskill && (q.type!=="choice" || q.answers.length>=3)));
+    }
     await open("sections.html#story");
     await page.getByRole("button",{name:"تابع الحكاية"}).click();
     await page.getByRole("link",{name:"تخطّ الحكاية"}).click();
-    await page.getByRole("heading",{name:"الاختبار التشخيصي القبلي"}).waitFor();
-    await open("sections.html#diagnostic-skills");
+    await page.getByRole("heading",{name:"اكتشف قدراتك"}).waitFor();
+    await open("teacher-guide.html");
+    for(const input of await page.locator("#teacher-setup input").all()) await input.fill("5839");
+    await page.getByRole("button",{name:"حفظ الرمز"}).click();
+    await page.getByText(/تم إعداد رمز/).waitFor();
+    await open("sections.html#diagnostic");
     await position(0).getByRole("button").click();
     assert.equal(await quiz.locator(".transcript").count(),0);
+    assert.match(await quiz.locator("audio").getAttribute("src"),/listening-check.mp3/);
     await answer(forms.diagnostic.listening[0]);
     await next();
     assert.match(await quiz.locator(".feedback").innerText(),/استمع إلى التسجيل/);
@@ -143,14 +170,14 @@ async function run() {
     for (const [i,id] of skillIds.entries()) {
       if (!i) continue;
       await position(i).getByRole("button").click();
-      if (id==="handwriting") await rateHandwriting(4,3);
+      if (id==="handwriting") await rateHandwriting(6,4);
       else if (id==="grammar") {
         await answer(forms.diagnostic.grammar[0]);
         await next();
         await page.reload();
         await position(i).getByRole("button",{name:"تابع المحاولة"}).click();
         await formal(forms.diagnostic.grammar.slice(1));
-      } else await formal(forms.diagnostic[id],id==="reading" ? 3 : 4);
+      } else await formal(forms.diagnostic[id],id==="reading" ? 3 : 6);
       await page.getByRole("button",{name:"مهارة أخرى"}).click();
     }
     assert.deepEqual((await saved()).routes,{listening:0,reading:1,grammar:2,spelling:2,handwriting:1,expression:2});
@@ -158,6 +185,7 @@ async function run() {
 
     console.log("Verified six diagnostic routes and resumption");
     const before = await saved();
+    assert.ok(!Object.values(before.mastery).some(Boolean),"diagnosis alone awards no fruit");
     for (const route of [0,1,2]) {
       await page.evaluate(({storageKey,before,skillIds,route})=>{
         localStorage.setItem(storageKey,JSON.stringify({...before,routes:Object.fromEntries(skillIds.map(id=>[id,route]))}));
@@ -166,8 +194,18 @@ async function run() {
       for (const id of skillIds) {
         await open("sections.html#"+id);
         await chooseStep(2);
+        if (id==="reading" && route===0) assert.match(await page.locator(".lesson-example").last().innerText(),/مَوَاخِرُ/);
         if (id==="handwriting") assert.equal(await page.locator("canvas").count(),1);
         else assert.ok(Number(await quiz.locator("progress").getAttribute("max"))>=2);
+        if(route===2){
+          await chooseStep(3);
+          const answerBox=page.getByLabel("إجابتي عن التحدي");
+          const compare=page.getByRole("button",{name:"قارن بالنموذج"});
+          assert.ok(await compare.isDisabled());
+          await answerBox.fill("إجابة تجريبية");
+          await compare.click();
+          assert.ok(await compare.locator("xpath=following-sibling::p").isVisible());
+        }
       }
     }
     await page.evaluate(({storageKey,before})=>localStorage.setItem(storageKey,JSON.stringify(before)),{storageKey,before});
@@ -207,7 +245,8 @@ async function run() {
         for (const [i,value] of bookCloze.order.entries()) await page.locator(".book-cloze select").nth(i).selectOption(String(value));
         await page.getByRole("button",{name:"تحقّق من الفراغات"}).click();
         assert.match(await page.locator(".book-cloze .feedback").innerText(),/٩ من ٩/);
-        await page.getByLabel("مسودتي").fill("سقيتُ عصفورًا. تركتُه يشرب بأمان.");
+        await page.getByLabel("عنوان قصتي").fill("العصفور");
+        await page.getByLabel("مسودتي").fill("رأيت عصفورًا. سقيتُ عصفورًا. تركتُه يشرب بأمان.");
       }
       await chooseStep(4);
       if (id==="handwriting") await rateHandwriting(5);
@@ -297,7 +336,7 @@ async function run() {
     }
     await page.getByRole("heading",{name:"جمعت ثمرة!",exact:true}).waitFor();
     assert.equal(await page.locator(".harvest-result strong").innerText(),"١٠ مطابقات");
-    assert.equal((await saved()).games["vocabulary-0"],3);
+    assert.equal((await saved()).games["vocabulary-0"],2);
     await page.getByRole("button",{name:"العب مجددًا",exact:true}).click();
     assert.equal(await page.locator(".matching-progress progress").getAttribute("value"),"0");
 
@@ -324,24 +363,21 @@ async function run() {
     assert.equal(await page.locator(".drawing-checks input").first().isChecked(),true);
 
     await open("sections.html#results");
-    assert.match(await page.locator(".report").innerText(),/\+٧٥ نقطة مئوية/);
+    assert.match(await page.locator(".report").innerText(),/\+٨٣ نقطة مئوية/);
     const download = page.waitForEvent("download");
     await page.getByRole("button",{name:"تصدير النتائج"}).click();
     assert.equal((await download).suggestedFilename(),"bustan-progress.json");
-    const media = await page.evaluate(async()=>{
-      const {voices,teacherAudioPath,audioPath} = await import("./js/widgets.js");
-      const urls = [...Object.keys(voices).map(teacherAudioPath),audioPath];
-      const timings = [];
-      for (let i=0;i<urls.length;i+=6) {
-        timings.push(...await Promise.all(urls.slice(i,i+6).map(url=>new Promise((resolve,reject)=>{
-          const audio = new Audio(url);
-          audio.preload = "metadata";
-          audio.addEventListener("loadedmetadata",()=>resolve(audio.duration),{once:true});
-          audio.addEventListener("error",()=>reject(new Error(url)),{once:true});
-        }))));
+    const media=await page.evaluate(async()=>{
+      const {voices,teacherAudioPath,audioPath}=await import("./js/widgets.js");
+      const ctx=new OfflineAudioContext(1,1,16000);
+      const durations=[];
+      for(const url of [...Object.keys(voices).map(teacherAudioPath),audioPath]){
+        const data=await (await fetch(url)).arrayBuffer();
+        durations.push((await ctx.decodeAudioData(data)).duration);
       }
-      return timings;
+      return durations;
     });
+    console.log("Decoded",media.length,"audio files");
     assert.equal(media.length,63);
     assert.ok(media.every(n=>Number.isFinite(n) && n>0));
     for (const width of [320,390,768,1280]) {
@@ -392,6 +428,7 @@ async function run() {
           assert.equal(await page.locator("#goal-cards li").count(),6);
           assert.equal(await page.locator("#orchard").isVisible(),false);
           await page.getByRole("heading",{name:"خريطة البستان المصورة",exact:true}).waitFor();
+          await page.locator(".orchard-map-image").scrollIntoViewIfNeeded();
           await page.locator(".orchard-map-image").evaluate(async image=>{ await image.decode(); });
           const markers = page.locator(".map-marker");
           assert.deepEqual(await markers.evaluateAll(links=>links.map(link=>link.hash.slice(1))),skillIds);
