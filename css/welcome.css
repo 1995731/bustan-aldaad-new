@@ -33,7 +33,20 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #ffffffe6;
 }
-.name-note { position:absolute; display:grid; place-items:center; background:#fffef4; color:#153920; font-size:3.2cqw; font-weight:bold; left:3%; top:3.9%; width:23%; height:5.6%; border-radius: 100vw; }
+/* Extend the canopy over the guide label printed in the original cover. */
+.welcome-cover::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto auto 0;
+  width: 34%;
+  height: 11.5%;
+  background: url("../1796901123015.jpg") left top / 900% 2700% no-repeat;
+  mask-image: radial-gradient(ellipse 74% 79% at 37% 40%,black 58%,transparent 100%),
+              linear-gradient(to right,black 74%,transparent),
+              linear-gradient(to bottom,black 81%,transparent);
+  mask-composite: intersect, intersect;
+}
 .cover-settings { right: 3.3%; top: 4.1%; width: 6.7%; height: 5%; border-radius: 50%; }
 .cover-start { left: 11.2%; right: 11.2%; top: 82.45%; height: 10.05%; border-radius: 100vw; }
 

@@ -372,8 +372,6 @@ function station(id) {
   hero.querySelector(".scene-picture img").fetchPriority = "high";
   const position = keys.indexOf(id);
   hero.querySelector("h1").before(node("div",{class:"station-heading-meta"},
-    node("span",{class:"station-scene","aria-hidden":"true"},
-      node("span",{class:"bustan-portrait"},node("img",{src:"1796901123015.jpg",alt:""}))),
     node("p",{class:"lesson-kicker"},trees[id]+" · "+skill.title)));
   const stationNav = node("nav",{class:"card station-pagination","aria-label":"التنقّل بين محطات الوحدة"},
     node("div",{class:"station-pagination-progress"},

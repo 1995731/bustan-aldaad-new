@@ -161,17 +161,6 @@
   }
   .interior .station-heading-meta { display:flex; align-items:center; gap:.55rem; }
   .interior .station-heading-meta .lesson-kicker { margin:0; }
-  .interior .station-scene {
-    flex:none;
-    display:grid;
-    place-items:center start;
-    width:3.8rem;
-    height:2.65rem;
-    padding:.22rem;
-    border-radius:.6rem;
-    background:var(--sage) url("../assets/images/scenes/orchard-growth.webp") center / cover;
-  }
-  .interior .station-scene .bustan-portrait { width:1.4rem; border-radius:.4rem; }
   .interior .station-pagination {
     display:flex;
     justify-content:space-between;

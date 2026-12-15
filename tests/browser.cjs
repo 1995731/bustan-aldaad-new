@@ -101,6 +101,7 @@ async function run() {
     await fallbackPage.close();
 
     await open("");
+    assert.equal(await page.getByText("الاسم اختياري",{exact:true}).count(),0);
     await page.locator(".welcome-art").evaluate(async image=>await image.decode());
     assert.deepEqual(await page.locator(".welcome-art").evaluate(image=>[image.naturalWidth,image.naturalHeight]),[1751,2336]);
     assert.equal(await page.locator(".station-link").count(),0);
@@ -389,6 +390,8 @@ async function run() {
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+" overflows at "+width);
         if (skillIds.includes(path.split("#")[1]) && path.startsWith("sections.html")) {
           const art = page.locator(".lesson-hero .scene-picture img");
+          assert.equal(await page.locator(".station-heading-meta img, .station-scene").count(),0);
+          assert.ok(await page.locator(".lesson-kicker").isVisible());
           await art.evaluate(image=>image.decode());
           assert.ok(await art.evaluate(image=>{
             const style = getComputedStyle(image);
