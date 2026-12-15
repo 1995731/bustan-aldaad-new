@@ -289,3 +289,33 @@ textarea { resize:vertical; }
   .lesson-hero { padding:.75rem; }
   .lesson-board > .card { padding:.8rem; }
 }
+
+/* Post-assessment banner */
+.scene-hero.post-hero {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: clamp(.5rem,3vw,2rem);
+  padding-block: 1rem;
+  text-align: center;
+}
+.post-hero .scene-picture {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.post-hero .scene-picture:has(.guide-teacher) > img:first-child:not(.guide-teacher) {
+  width: 100%;
+  max-height: 340px;
+}
+.post-hero .scene-picture > .guide-teacher {
+  width: 26%;
+  height: auto;
+  bottom: 0;
+  inset-inline-end: 0;
+  border-radius: 50%;
+}
+@media (max-width: 680px) {
+  .scene-hero.post-hero { grid-template-columns: minmax(0,1fr); }
+  .post-hero .scene-picture { width:min(100%,290px); justify-self:center; }
+  .post-hero h1 { font-size:clamp(1.6rem,7vw,2.3rem); }
+}

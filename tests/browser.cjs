@@ -278,7 +278,19 @@ async function run() {
     console.log("Verified guided treatment and formative mastery");
     await open("sections.html#certificate");
     await page.getByText("بعد إتقان المهارات الست",{exact:false}).waitFor();
-    await open("sections.html#assessment-skills");
+    for(const route of ["assessment","assessment-skills"]){
+      await open("sections.html#"+route);
+      await page.locator(".post-hero h1").waitFor();
+      assert.equal(await page.locator(".post-hero audio, .post-hero .voice-panel").count(),0);
+      assert.equal(await page.locator(".assessment-menu > li").count(),6);
+      for(const width of [390,1280]){
+        await page.setViewportSize({width,height:900});
+        const art=page.locator(".post-hero .scene-picture > img").first();
+        await art.evaluate(img=>img.decode());
+        assert.ok((await art.boundingBox()).height > (width===390 ? 180 : 265));
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
+    }
     for (const [i,id] of skillIds.entries()) {
       await position(i).getByRole("button").click();
       if (id==="handwriting") await rateHandwriting(5);

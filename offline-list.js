@@ -1,4 +1,4 @@
-const version="504ff87d9fa6dd3e", files=[
+const version="be081421d5985e4a", files=[
   "1796901123015.jpg",
   "1797060519359.jpg",
   "about.html",

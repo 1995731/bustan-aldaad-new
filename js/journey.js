@@ -75,9 +75,9 @@ const nameOf = id => trees[id] + " — " + skills[id].title;
 function assessment(final) {
   const id = final ? "assessment" : "diagnostic";
   const body = scene(final ? "التقويم البعدي" : "اكتشف قدراتك",
-    final ? {voice:id,art:"sections/assessment-checklist.webp"}
+    final ? {art:"sections/assessment-checklist.webp"}
       : {art:"scenes/orchard-growth.webp",showTeacher:false});
-  if (!final) main.querySelector(".scene-hero").classList.add("diagnostic-hero");
+  main.querySelector(".scene-hero").classList.add(final ? "post-hero" : "diagnostic-hero");
   const result = state[id] || {skills:{}, attempts:{}, details:{}};
   result.attempts ||= {};
   result.details ||= {};
