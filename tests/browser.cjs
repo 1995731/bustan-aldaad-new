@@ -201,6 +201,10 @@ async function run() {
         await open("sections.html#"+id);
         if(route===0){
           const goal=await page.evaluate(async id=>(await import("./content/activities.js")).skills[id].goal,id);
+          if(id==="handwriting"){
+            assert.equal(await page.locator(".printing-area audio").count(),0);
+            assert.match(await page.locator("#lesson-listen audio").getAttribute("src"),/handwriting\.mp3/);
+          }
           if(id==="expression") await checkExpressionAudio();
           const header=await page.locator(".lesson-hero").innerText();
           assert.ok(!header.includes(goal) && !header.includes("من حياتي"));
