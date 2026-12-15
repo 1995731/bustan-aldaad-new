@@ -308,7 +308,7 @@ function expression() {
         return node("label",{},check,text);
       })),
 
-    button("طِبَاعَةُ فِقْرَتِي",()=>window.print(),true),player("expression-guidance"),player("expression-feedback"));
+    button("طِبَاعَةُ فِقْرَتِي",()=>window.print(),true),player("expression-guidance"));
 }
 function bookExpression() {
   const title = node("input",{id:"book-cloze-title",required:"",maxlength:"80",value:state.selfChecks.clozeTitle || ""});
@@ -476,12 +476,14 @@ function station(id) {
       if (notes.situation) lesson.append(node("div",{class:"lesson-example expression-situation"},heading("h3","موقف التعبير"),
         paragraph(notes.situation),button("أكمل أحداث القصة",()=>jump(3),true)));
       lesson.id = "lesson-learn";
-      const listening = node("section",{id:"lesson-listen"},
-        player(id === "listening" ? listeningClip : id,{lessonControls:true}));
+      const clip = id==="expression" ? "expression-guidance" : id==="listening" ? listeningClip : id;
+      const listening = id==="expression" && stage===0 ? [] : [
+        node("section",{id:"lesson-listen"},player(clip,{lessonControls:true}))
+      ];
       const think = card(node("h2",{},gameIcon("leaf"),"فكّر أولًا"),paragraph(notes.reflection || skill.warmup));
       think.id = "lesson-think";
       const goals = card(node("h2",{},gameIcon("target"),"ماذا ستتعلم؟"),paragraph(skill.goal),paragraph(examples[id]));
-      learning.append(think,listening,goals,lesson);
+      learning.append(think,...listening,goals,lesson);
       if (id === "handwriting" && stage===0) learning.append(card(handwriting()));
       if (id === "expression" && stage===0) learning.append(card(expression()));
     }

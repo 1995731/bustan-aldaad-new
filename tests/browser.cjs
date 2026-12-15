@@ -19,6 +19,11 @@ async function run() {
     const next = () => quiz.locator(":scope > .actions button").last().click();
     const position = i => page.locator(".assessment-menu > li").nth(i);
     const finish = () => quiz.getByRole("button",{name:"تَسْلِيمُ الْإِجَابَاتِ"}).click();
+    async function checkExpressionAudio(){
+      const sources=await page.locator(".scene-content audio").evaluateAll(nodes=>nodes.map(n=>n.src).filter(src=>src.includes("/expression")));
+      assert.equal(sources.length,1);
+      assert.match(sources[0],/expression-guidance\.mp3/);
+    }
     const chooseStep = async index => {
       const steps = page.locator("#station-steps");
       assert.equal(await steps.isVisible(),false);
@@ -196,6 +201,7 @@ async function run() {
         await open("sections.html#"+id);
         if(route===0){
           const goal=await page.evaluate(async id=>(await import("./content/activities.js")).skills[id].goal,id);
+          if(id==="expression") await checkExpressionAudio();
           const header=await page.locator(".lesson-hero").innerText();
           assert.ok(!header.includes(goal) && !header.includes("من حياتي"));
           const goals=page.locator(".card").filter({has:page.getByRole("heading",{name:"ماذا ستتعلم؟",exact:true})}).last();
@@ -254,6 +260,7 @@ async function run() {
         for (const [i,value] of bookCloze.order.entries()) await page.locator(".book-cloze select").nth(i).selectOption(String(value));
         await page.getByRole("button",{name:"تحقّق من الفراغات"}).click();
         assert.match(await page.locator(".book-cloze .feedback").innerText(),/٩ من ٩/);
+        await checkExpressionAudio();
         await page.getByLabel("عنوان قصتي").fill("العصفور");
         await page.getByLabel("مسودتي").fill("رأيت عصفورًا. سقيتُ عصفورًا. تركتُه يشرب بأمان.");
       }
