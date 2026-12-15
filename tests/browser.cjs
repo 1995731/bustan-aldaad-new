@@ -194,6 +194,14 @@ async function run() {
       await page.reload();
       for (const id of skillIds) {
         await open("sections.html#"+id);
+        if(route===0){
+          const goal=await page.evaluate(async id=>(await import("./content/activities.js")).skills[id].goal,id);
+          const header=await page.locator(".lesson-hero").innerText();
+          assert.ok(!header.includes(goal) && !header.includes("من حياتي"));
+          const goals=page.locator(".card").filter({has:page.getByRole("heading",{name:"ماذا ستتعلم؟",exact:true})}).last();
+          assert.ok((await goals.innerText()).includes(goal));
+          assert.match(await goals.innerText(),/من حياتي/);
+        }
         await chooseStep(2);
         if (id==="reading" && route===0) assert.match(await page.locator(".lesson-example").last().innerText(),/مَوَاخِرُ/);
         if (id==="handwriting") assert.equal(await page.locator("canvas").count(),1);

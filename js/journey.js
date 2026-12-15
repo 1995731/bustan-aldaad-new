@@ -402,7 +402,7 @@ function station(id) {
   },true);
   stepsButton.setAttribute("aria-controls","station-steps");
   stepsButton.setAttribute("aria-expanded","false");
-  hero.querySelector(".scene-copy").append(paragraph(skill.goal),paragraph(examples[id]),
+  hero.querySelector(".scene-copy").append(
     actions(stepsButton,button("ابدأ التدريب",()=>jump(2)),button("التقويم القصير",()=>jump(4),true)));
   const labels = ["التَّمْهِيدُ","الشَّرْحُ وَالْمِثَالُ","تَدْرِيبٌ مُوَجَّهٌ","تَدْرِيبٌ مُسْتَقِلٌّ","التَّقْوِيمُ التَّكْوِينِيُّ"];
   function draw() {
