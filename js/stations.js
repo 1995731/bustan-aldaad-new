@@ -1,3 +1,4 @@
+import {guide} from "./narration.js";
 import { trees } from "../content/project.js?v=station-order";
 import { skills } from "../content/activities.js?v=source-story";
 import { state, growth, medals, stars, points, arabic } from "./progress.js";
@@ -70,6 +71,7 @@ const goalsLink = document.querySelector('.dashboard-header a[href="#goals"]');
 const skipLink = document.querySelector(".skip");
 
 function showActiveSection() {
+  stopAudio(); guide(location.hash==="#goals"?"guide-goals":"map","اختر مهارة");
   const showMap = location.hash === "#orchard-map";
   const showGoals = showMap || location.hash === "#goals";
   stationsSection.hidden = showGoals;
@@ -88,7 +90,6 @@ window.addEventListener("hashchange", showActiveSection);
 document.querySelector("#dashboard-percent").textContent = arabic(Math.round(100*medals()/Object.keys(trees).length))+"٪";
 document.querySelector("#dashboard-stars").textContent = arabic(stars());
 document.querySelector("#dashboard-points").textContent = arabic(points());
-window.addEventListener("hashchange", () => stopAudio());
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 
 document.body.append(rafiq(

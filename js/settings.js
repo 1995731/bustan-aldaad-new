@@ -10,7 +10,7 @@ function apply() {
   root.dataset.theme = state.theme;
   root.toggleAttribute("data-reduced", state.reduced);
   muteButton?.setAttribute("aria-pressed", String(state.muted));
-  for (const audio of document.querySelectorAll("audio")) {
+  for (const audio of document.querySelectorAll("audio,video")) {
     audio.volume = state.volume;
     audio.muted = state.muted;
   }
@@ -24,6 +24,7 @@ function apply() {
 
 function change(values) {
   Object.assign(state, values);
+  document.dispatchEvent(new Event("bustan:mutechange"));
   save();
   apply();
 }

@@ -1,3 +1,4 @@
+import {guide} from "./narration.js";
 import { state, save, arabic } from "./progress.js";
 import { guideAnswer } from "./guide.js";
 
@@ -89,7 +90,7 @@ export const recorded = Object.keys(voices);
 export const teacherAudioPath = id => "assets/audio/teacher/" + id + ".mp3?v=mona";
 
 export function stopAudio(except) {
-  for (const audio of document.querySelectorAll("audio")) {
+  for (const audio of document.querySelectorAll("audio,video")) {
     if (audio !== except) audio.pause();
   }
 }
@@ -307,7 +308,7 @@ export function quiz(questions, config = {}) {
       if (checked) { checked=false; report.replaceChildren(); }
     });
     const controls = node("div", {class:"actions"});
-    const following = button(index+1 === questions.length ? (formal ? "مُرَاجَعَةُ الْإِجَابَاتِ" : "عَرْضُ النَّتِيجَةِ") : "التَّالِي", () => {
+    const advance = (submit=false) => {
       const gate = canProceed?.();
       if (typeof gate === "string") { report.textContent = gate; return; }
       if (item.audio && !heardItems.has(index)) {
@@ -328,7 +329,8 @@ export function quiz(questions, config = {}) {
           if (missing >= 0) { index=missing; persist(); render(); return; }
           const unheard = questions.findIndex((q,i) => q.audio && !heardItems.has(i));
           if (unheard >= 0) { index=unheard; persist(); render(); return; }
-          review();
+          if (submit) onDone(score(),area);
+          else review();
         }
         else onDone(score(),area);
       } else {
@@ -338,7 +340,8 @@ export function quiz(questions, config = {}) {
         checked=false;
         render();
       }
-    });
+    };
+    const following = button(index+1 === questions.length ? (formal ? "مُرَاجَعَةُ الْإِجَابَاتِ" : "عَرْضُ النَّتِيجَةِ") : "التَّالِي", () => advance());
     function checkAnswer() {
       if (item.audio && !heardItems.has(index)) {
         report.textContent="استمع إلى الكلمة كاملةً أولًا.";
@@ -356,6 +359,7 @@ export function quiz(questions, config = {}) {
       onContext?.({item, attempts:attempts[index], formal, incorrect:!passed});
       stopAudio();
       const voice = feedback?.(passed);
+      guide(passed?"feedback-correct":"feedback-retry",passed?"أحسنت! تابع":"جرّب مرة أخرى",true);
       const response = passed ? "إجابة صحيحة: " + answerText(item) + " ⸺ " + (item.explain || item.hint || "")
         : attempts[index] === 1 ? "جرّب هذه الخطوة: " + (item.hint || "راجع المثال وجرّب مرة أخرى.")
         : "التصويب: " + answerText(item) + " ⸺ " + (item.explain || item.hint || "");
@@ -365,6 +369,7 @@ export function quiz(questions, config = {}) {
     }
     if (index > 0) controls.append(button("السَّابِقُ", () => { stopAudio(); index--; persist(); checked=false; render(); },true));
     if (!formal) controls.append(button("تَحَقَّقْ",checkAnswer,true));
+    if (formal && index===questions.length-1) controls.append(button("سلّم مباشرة",()=>advance(true),true));
     controls.append(following);
     resource ??= resources?.(item);
     const audioPanel = item.audio ? player(item.audio,{transcript:false}) : null;
@@ -379,6 +384,7 @@ export function quiz(questions, config = {}) {
     if (focus) title.focus();
   }
   function review() {
+
     const title = node("h3",{tabindex:"-1"},"رَاجِعْ إِجَابَاتِكَ");
     const summary = node("ol",{}, questions.map((q,i) => node("li",{},
       button("السُّؤَالُ " + arabic(i+1),() => { index=i; persist(); render(); },true),
@@ -386,6 +392,7 @@ export function quiz(questions, config = {}) {
         q.type === "order" ? answers[i].map(n => q.answers[n]).join(" ← ") :
         q.type === "match" ? q.pairs.map(([label],n) => label+" ← "+answers[i][n]).join(" • ") : answers[i])))));
     stopAudio();
+    guide("guide-review","راجع ثمّ سلّم");
     area.replaceChildren(title,summary,button("تَسْلِيمُ الْإِجَابَاتِ",() => onDone(score(),area)));
     title.focus();
   }

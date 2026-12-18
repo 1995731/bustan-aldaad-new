@@ -410,7 +410,7 @@ async function run() {
       return durations;
     });
     console.log("Decoded",media.length,"audio files");
-    assert.equal(media.length,63);
+    assert.equal(media.length,77);
     assert.ok(media.every(n=>Number.isFinite(n) && n>0));
     for (const width of [320,390,768,1280]) {
       await page.setViewportSize({width,height:880});
@@ -480,7 +480,7 @@ async function run() {
       }
     }
     assert.deepEqual(errors,[]);
-    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, all nine video-matched games, Rafiq, 63 audio assets, PDF/export, and 4 RTL widths.");
+    console.log("Passed: cover, navigation, assessments, 18 station routes, mastery recovery, all nine video-matched games, Rafiq, 77 audio assets, PDF/export, and 4 RTL widths.");
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

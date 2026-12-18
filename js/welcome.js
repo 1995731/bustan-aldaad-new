@@ -23,6 +23,4 @@ window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
 
-import("./widgets.js?v=inline-audio-player").then(({player})=>{
-  document.querySelector("#welcome-audio").append(player("welcome",{lessonControls:true,listenLabel:"استمع إلى الترحيب"}));
-});
+import "./narration.js";
