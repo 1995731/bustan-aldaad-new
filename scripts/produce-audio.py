@@ -40,6 +40,8 @@ def main():
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
     entries = json.loads((ROOT / "content/audio-scripts.json").read_text())
+    if any(clip.startswith("ask-") for clip in args.clips):
+        entries.update(json.loads((ROOT / "content/question-scripts.json").read_text()))
     selected = {clip: entries[clip] for clip in args.clips} if args.clips else entries
     if args.plan:
         print(f"{len(selected)} clips, {sum(map(len, selected.values()))} characters")

@@ -1,3 +1,5 @@
+import {readQuestion,compactRecording} from "./question-voice.js";
+import {written,blanks} from "../content/question-text.js";
 import {films} from "../content/films.js";
 import {guide as narrate,feedback} from "./narration.js";
 import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
@@ -150,7 +152,7 @@ function assessmentMedia(skill, draftKey) {
       if (pre && skill==="reading") return paragraph(passage);
       if (skill === "reading") return node("details",{},node("summary",{},"اقرأ الآيات"),quran(false));
       if (skill !== "listening") return null;
-      const panel = player(pre ? "listening-check" : listeningClip,{transcript:false});
+      const panel = compactRecording(player(pre ? "listening-check" : listeningClip,{transcript:false}),"استمع إلى الحكاية");
       panel.querySelector("audio").addEventListener("ended",()=>{
         heard = true;
         if (draftKey) {
@@ -183,7 +185,7 @@ function handwritingAssessment(form, finish) {
     rating.addEventListener("change",update);
 
     errorLabel.hidden = rating.value !== "0";
-    return node("fieldset",{},node("legend",{},"اكتب «"+task+"» بخط النسخ"),
+    return node("fieldset",{},node("legend",{},"اكتب «"+task+"» بخط النسخ",readQuestion(written(task),"استمع إلى مهمّة الخط")),
       node("label",{},"تقدير المعلم",rating),errorLabel);
   });
   return node("form",{class:"card rubric printing-area",onsubmit:async event=>{
@@ -194,7 +196,7 @@ function handwritingAssessment(form, finish) {
     delete state.drafts[draftKey];
     finish(score(details),details);
   }},node("h2",{tabindex:"-1"},"مهمة الخط للطالب والمعلم"),
-    player("assessment-handwriting",{transcript:false}),
+    compactRecording(player("assessment-handwriting",{transcript:false}),"استمع إلى تعليمات الخط"),
     paragraph("اكتب كل نموذج في دفترك. يمنح المعلم درجة لكل بند يحقّق شكل الحرف والنقطة والاتصال والسطر والوضوح."),
     evidence("handwriting"),displays,button("اطبع مهام الخط",()=>window.print(),true),
     node("label",{},node("input",{type:"checkbox",required:""}),"أؤكّد أنني المعلم وراجعت الكتابة."),
@@ -319,7 +321,7 @@ function expression() {
         return node("label",{},check,text);
       })),
 
-    button("طِبَاعَةُ فِقْرَتِي",()=>window.print(),true),player("expression-guidance"));
+    button("طِبَاعَةُ فِقْرَتِي",()=>window.print(),true),compactRecording(player("expression-guidance"),"استمع إلى إرشادات التعبير"));
 }
 function bookExpression() {
   const title = node("input",{id:"book-cloze-title",required:"",maxlength:"80",value:state.selfChecks.clozeTitle || ""});
@@ -345,7 +347,7 @@ function bookExpression() {
     feedback.replaceChildren(...[paragraph("صحيح: "+arabic(fields.length-missed.length)+" من "+arabic(fields.length)),
       missed.length ? paragraph("راجع المعنى قبل هذه الفراغات وبعدها: "+missed.map(i=>arabic(i+1)).join("، ")) : paragraph("اطلب من معلمك مراجعة عنوانك."),
       missed.length && state.selfChecks.clozeAttempts >= 2 ? paragraph(missed.map(i=>arabic(i+1)+" ← "+bookCloze.bank[bookCloze.order[i]]).join(" · ")) : null].filter(Boolean));
-  }},heading("h3","أكمل نصّ الكتاب · ص ١٢"),
+  }},node("h3",{},"أكمل نصّ الكتاب · ص ١٢",readQuestion(blanks(bookCloze),"استمع إلى النصّ وخيارات الفراغات")),
     node("label",{for:"book-cloze-title"},"عنواني المقترح"),title,
     node("p",{class:"cloze-text"},bookCloze.segments.flatMap((part,i)=>[part," ",fields[i] || null," "])),
     node("button",{type:"submit",class:"button"},"تحقّق من الفراغات"),feedback,
@@ -366,7 +368,7 @@ function lessonMedia(id, stage) {
 function award(id, into) {
   const trophy = node("div",{class:"award",role:"status"},fruitArt(id),img("rewards/wicker-basket.webp"),
     id === "comprehension" ? img("rewards/gold-star.jpg","نَجْمَةٌ ذَهَبِيَّةٌ") : null,
-    node("p",{},voices[id+"-mastery"] || "أَحْسَنْتَ! حَصَلْتَ عَلَى ثَمَرَةِ الْمَحَطَّةِ."),id === "listening" ? null : player("feedback-mastery",{transcript:false}),
+    node("p",{},voices[id+"-mastery"] || "أَحْسَنْتَ! حَصَلْتَ عَلَى ثَمَرَةِ الْمَحَطَّةِ."),id === "listening" ? null : compactRecording(player("feedback-mastery",{transcript:false}),"استمع إلى التهنئة"),
     link("إِلَى سَلَّةِ الْإِنْجَازِ",screen("achievements")));
   into.append(trophy);
 
@@ -378,7 +380,7 @@ function filmLesson(id) {
   film.muted=state.muted;
   film.volume=state.volume;
   const result=node("p",{role:"status"});
-  const task=node("fieldset",{},node("legend",{},question),options.map((text,index)=>button(text,()=>{
+  const task=node("fieldset",{},node("legend",{},question,readQuestion({prompt:question,answers:options})),options.map((text,index)=>button(text,()=>{
     film.pause();
     const ok=index===answer;
     result.textContent=ok ? "أحسنت! "+text+" إجابة صحيحة." : hint;
@@ -474,7 +476,7 @@ function station(id) {
     }
     function exercise(questions, assess=false) {
       return quiz(questions,{formal:assess, ...assess ? assessmentMedia(id) : {
-        resources:()=>id === "listening" ? player(route===0 && stage===2 ? "listening-excerpt" : listeningClip,{transcript:false}) :
+        resources:()=>id === "listening" ? compactRecording(player(route===0 && stage===2 ? "listening-excerpt" : listeningClip,{transcript:false}),"استمع إلى الحكاية") :
           id === "reading" ? node("details",{},node("summary",{},"اقرأ الآيات"),quran(false)) : null,
       }, feedback:id === "listening" ? undefined : passed=>passed ? "feedback-correct" : "feedback-retry",
       hints:stage===2, support:skill.example, onContext:value=>{activeQuestion=value;},
@@ -515,7 +517,7 @@ function station(id) {
       const listening = id==="expression" && stage===0 ? [] : [
         node("section",{id:"lesson-listen"},player(clip,{lessonControls:true}))
       ];
-      const think = card(node("h2",{},gameIcon("leaf"),"فكّر أولًا"),paragraph(notes.reflection || skill.warmup));
+      const think = card(node("h2",{},gameIcon("leaf"),"فكّر أولًا"),node("p",{},notes.reflection || skill.warmup,readQuestion(notes.reflection || skill.warmup)));
       think.id = "lesson-think";
       const goals = card(node("h2",{},gameIcon("target"),"ماذا ستتعلم؟"),paragraph(skill.goal),paragraph(examples[id]));
       learning.classList.add("overview");
@@ -706,7 +708,7 @@ function choiceGame(id) {
     const baskets = Boolean(item.word);
     let selected = null;
     let attempts = 0;
-    const title = node("h2", {tabindex:"-1"}, item.prompt);
+    const title = node("h2", {tabindex:"-1","aria-label":item.prompt}, item.prompt,readQuestion(item));
     const report = node("p", {class:"harvest-feedback", role:"status"});
     const sentence = ordering ? sentenceTiles(item, () => { report.textContent = ""; }) : null;
     function select(option) {
@@ -860,6 +862,8 @@ function vocabularyGame() {
 
   function startRound() {
     const {pairs} = questions[round];
+    panel.querySelector(".listen-question")?.remove();
+    tally.after(readQuestion(questions[round],"استمع إلى الكلمات والمعاني"));
     let selected = null;
     let remaining = pairs.length;
     const wordButtons = pairs.map(([word], index) =>

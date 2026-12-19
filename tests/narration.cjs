@@ -25,7 +25,7 @@ const assert=require('node:assert/strict');
   await page.waitForFunction(()=>document.querySelector('video').currentTime>3.1);
   assert(await page.locator('.mona audio').evaluate(a=>a.paused));
   if(id==='reading'&&process.env.SCREEN)await page.screenshot({path:'/tmp/reading-check.png',fullPage:true});
-  const choice=page.locator('.film button');
+  const choice=page.locator('.film button:not(.listen-question)');
   const files=[];
   for(const n of [0,1]){
    await choice.nth(n).click();

@@ -1,3 +1,5 @@
+import {tasks} from "../content/challenges.js";
+import {readQuestion} from "./question-voice.js";
 import {node,paragraph,button} from "./widgets.js";
 import {state,save} from "./progress.js";
 
@@ -46,25 +48,17 @@ export const examples={
  handwriting:"من حياتي • أكتب لافتة «حديقة الحيّ جميلة» بخط النسخ.",
  expression:"من حياتي • أصف كيف أحافظ على ماء البيت عند غسل يديّ."
 };
-const tasks={
- listening:["هل كان صاحب الرغيفين كريمًا؟ اذكر فعلين يدعمان رأيك.","نعم، أطعم الكلب رغيفيه ثم وهب الثمار للفقراء."],
- reading:["اختر نعمة من الآيات واكتب دليلًا يربطها بطعامك.","أكلت زيتونًا. تذكر الآية ١١ أن الله ينبت الزيتون بالماء."],
- grammar:["اكتب جملة عن المطر، ثم صنّف كلماتها إلى اسم وفعل وحرف.","نزل المطر في الحقل. نزل فعل، المطر والحقل اسمان، وفي حرف."],
- spelling:["اكتب جملة فيها لام شمسية وأخرى قمرية وحدّد كلتيهما.","أضاءت الشّمس الْبيت. الشمس شمسية والبيت قمرية."],
- handwriting:["اكتب عبارة تجمع الجيم والحاء على الورق، ثم صف الفرق بين الحرفين.","حَصَدَ جَدّي القمح. للجيم نقطة داخل الجوف والحاء بلا نقطة."],
- expression:["اقترح عنوانًا وخاتمة لقصة طفل وجد صنبورًا مفتوحًا.","كل قطرة ثمينة. أغلق الطفل الصنبور وذكّر زملاءه بحفظ الماء."]
-};
 export function challenge(id){
   const [prompt,model]=tasks[id];
   const responses=state.selfChecks.challenges ||= {};
   const input=node("textarea",{rows:3,maxlength:800,style:"width:100%","aria-label":"إجابتي عن التحدي"},responses[id]||"");
-  const answer=paragraph(model);
+  const answer=node("p",{},model,readQuestion(model,"استمع إلى الإجابة النموذجية"));
   answer.hidden=true;
   const compare=button("قارن بالنموذج",()=>{answer.hidden=false;});
   const update=()=>{compare.disabled=!input.value.trim();answer.hidden=true;};
   update();
   input.oninput=()=>{responses[id]=input.value;save();update();};
-  return node("section",{class:"card"},node("h3",{},"تحدّي الإثمار"),paragraph(prompt),input,compare,answer);
+  return node("section",{class:"card"},node("h3",{},"تحدّي الإثمار"),node("p",{},prompt,readQuestion(prompt)),input,compare,answer);
 }
 export function evidence(id){
   if(id==="expression")return node("section",{},node("h4",{},"نصّي وعنوانه"),paragraph(state.selfChecks.storyTitle||""),paragraph(state.writing||"بانتظار كتابة ثلاث جمل في المحطة."));

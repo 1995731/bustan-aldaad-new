@@ -31,3 +31,19 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 @media(max-width:600px){.mona{font-size:.86rem;gap:.25rem}.mona button{padding:.2rem .55rem}.mona span{width:100%;text-align:center;line-height:1.3}.welcome #welcome-audio{grid-row:1;padding:.25rem}.welcome #welcome-audio :is(h2,ol){display:none}}
 }
 @media print{.mona,.film{display:none!important}}
+/* Read-aloud controls are outside answer inputs and never submit a form. */
+.interior button.listen-question {
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+  min-width:40px;min-height:40px;width:auto;max-width:100%;padding:.45rem;gap:.35rem;
+  margin-inline:.35rem;border-radius:2rem;border:1px solid #b2cfba;
+  background:#edf6ee;color:#165337;font-family:inherit;font-weight:600;font-size:1rem;line-height:1.3;cursor:pointer;
+}
+.interior button.listen-question svg{width:21px;height:21px;flex:none}
+.interior button.listen-question:is(:hover,.speaking){background:#155234;color:white}
+.interior button.listen-question:focus-visible{outline:3px solid #c48320;outline-offset:3px}
+.listen-question span:empty{display:none}
+.listen-question span{font:normal .9rem/1.3 sans-serif}
+.interior .voice-panel.question-media{display:block;padding:0;border:0;background:transparent;box-shadow:none}
+.interior .question-media audio[hidden],#question-reader{display:none!important}
+.interior .question-media button.listen-question{font-size:1rem;padding-inline:.9rem}
+@media print{.interior button.listen-question{display:none!important}}

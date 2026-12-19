@@ -24,6 +24,8 @@ const assert=require("node:assert/strict");
  });
  await p.goto(base+"orchard.html");
  await p.goto(base+"sections.html#handwriting");
+ await p.locator("#lesson-think .listen-question").click();
+ await p.waitForFunction(()=>document.querySelector("#question-reader").currentTime>0);
  await p.getByRole("button",{name:"خطوات المحطة",exact:true}).click();
  await p.locator("#station-steps .steps button").nth(2).click();
  const canvas=p.locator("canvas");

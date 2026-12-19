@@ -1,3 +1,4 @@
+import {readQuestion,compactRecording} from "./question-voice.js";
 import {guide} from "./narration.js";
 import { state, save, arabic } from "./progress.js";
 import { guideAnswer } from "./guide.js";
@@ -298,7 +299,7 @@ export function quiz(questions, config = {}) {
     const item = questions[index];
     const itemIndex = index;
     onContext?.({item, attempts:attempts[index] || 0, formal});
-    const title = node("h3", { tabindex:"-1" }, item.prompt);
+    const title = node("h3", { tabindex:"-1", "aria-label":item.prompt }, item.prompt, readQuestion(item));
     const report = node("div",{class:"feedback", role:"status"});
     const step = node("p", {}, "السُّؤَالُ " + arabic(index+1) + " مِنْ " + arabic(questions.length));
     const progress = node("progress",{max:questions.length,value:index+1,"aria-label":"تَقَدُّمُ الْأَسْئِلَةِ"});
@@ -365,14 +366,14 @@ export function quiz(questions, config = {}) {
         : "التصويب: " + answerText(item) + " ⸺ " + (item.explain || item.hint || "");
       report.replaceChildren(...[paragraph(response),
         !passed && attempts[index] >= 2 && support ? paragraph(support) : null,
-        voice ? player(voice,{transcript:false}) : null].filter(Boolean));
+        voice ? compactRecording(player(voice,{transcript:false}),"أعد سماع الملاحظة") : null].filter(Boolean));
     }
     if (index > 0) controls.append(button("السَّابِقُ", () => { stopAudio(); index--; persist(); checked=false; render(); },true));
     if (!formal) controls.append(button("تَحَقَّقْ",checkAnswer,true));
     if (formal && index===questions.length-1) controls.append(button("سلّم مباشرة",()=>advance(true),true));
     controls.append(following);
     resource ??= resources?.(item);
-    const audioPanel = item.audio ? player(item.audio,{transcript:false}) : null;
+    const audioPanel = item.audio ? compactRecording(player(item.audio,{transcript:false}),"استمع إلى الكلمة") : null;
     audioPanel?.querySelector("audio")?.addEventListener("ended",()=>{
       heardItems.add(itemIndex);
       persist();
