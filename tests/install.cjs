@@ -13,6 +13,14 @@ const assert=require("node:assert/strict");
   assert.equal(JSON.parse(manifest.data).display,"standalone");
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   if(process.env.SCREEN)await p.screenshot({path:"/tmp/install-phone.png",fullPage:true});
+  await p.setViewportSize({width:980,height:1640});
+  assert(await p.locator(".install-card").evaluate(card=>getComputedStyle(card).display==="block"));
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await p.evaluate(()=>{
+    window.dispatchEvent(new Event("appinstalled"));
+    window.dispatchEvent(new Event("beforeinstallprompt"));
+  });
+  assert(await p.locator("#install-button").isHidden());
   await p.click("#download-lessons");
   await p.waitForFunction(()=>/جاهز بدون إنترنت|لم يكتمل/.test(document.querySelector("#download-status").textContent),null,{timeout:90000});
   assert.match(await p.innerText("#download-status"),/جاهز بدون إنترنت/);
@@ -20,6 +28,7 @@ const assert=require("node:assert/strict");
   console.log("Installability",errors);
   assert.equal(errors.installabilityErrors.length,0);
   if(process.env.SCREEN){
+    await p.screenshot({path:"/tmp/wide-phone.png",fullPage:true});
     await p.setViewportSize({width:1366,height:800});
     await p.screenshot({path:"/tmp/install-pc.png",fullPage:true});
   }

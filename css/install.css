@@ -13,3 +13,16 @@
 #download-status{font-weight:bold;color:#23563c}
 #app-progress{width:100%;accent-color:#23563c}
 @media(max-width:680px){.install-card{display:block}.install-art{height:7rem;background-position:center 42%}.install-art img{width:6.6rem;bottom:auto;top:.2rem;right:6%}.install-card .button{width:100%}}
+/* Some phone browsers expose a desktop-width viewport in portrait mode. */
+@media (orientation:portrait) and (max-aspect-ratio: 4/5) and (min-width:681px){
+  html:has(.install-page){font-size:clamp(18px,4vw,46px)}
+  .install-page{padding:3vw;align-items:start}
+  .install-card{display:block;border-radius:1rem}
+  .install-art{height:23vw;background-position:center 42%}
+  .install-art img{width:21vw;bottom:auto;top:.2rem;right:6%}
+  .install-card section{padding:1rem}
+  .install-card h1{font-size:1.65rem}
+  .install-card .button{width:100%;font-size:1rem;min-height:2.85rem}
+}
+.install-page button:disabled{opacity:.75;cursor:progress}
+.install-page #open-lessons{margin-bottom:.5rem}

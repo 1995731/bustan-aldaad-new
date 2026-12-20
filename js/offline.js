@@ -29,7 +29,9 @@ function verify(worker){
   });
 }
 async function download(){
-  if(control)control.disabled=true;
+  const previousText=control?.textContent;
+  if(control){control.disabled=true;control.textContent="جارٍ تنزيل الدروس…";}
+  if(progress){progress.removeAttribute("value"); progress.hidden=false;}
   if(start)start.hidden=true;
   message.textContent="جارٍ تجهيز الدروس والصوت والفيديو…";
   const update=({data})=>{
@@ -52,6 +54,7 @@ async function download(){
     if(start)start.hidden=false;
     if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   }catch{
+    if(control)control.textContent=previousText;
     message.textContent="لم يكتمل الحفظ. تأكّد من الاتصال والمساحة المتاحة، ثم أعد المحاولة من المتصفّح.";
     if(home){
       const retry=document.createElement("a");
