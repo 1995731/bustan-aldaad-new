@@ -3,6 +3,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -20,8 +21,14 @@ def generate(entry, target, key):
         return f"{clip}: exists"
     settings = {"stability": 0.54, "similarity_boost": 0.75, "speed": 0.93, "use_speaker_boost": True}
     payload = {"text": text, "model_id": MODEL, "voice_settings": settings}
+    url = URL
+    if clip.startswith("ask-"):
+        url = URL.replace("44100_64", "44100_128")
+        payload.update(model_id="eleven_multilingual_v2", language_code="ar",
+            previous_text="يَقْرَأُ الطُّلَّابُ بِاللُّغَةِ الْعَرَبِيَّةِ الْفُصْحَى، وَيَنْطِقُونَ الذَّالَ نُطْقًا سَلِيمًا.",
+            voice_settings=dict(stability=.5, similarity_boost=.85, speed=.93))
     body = json.dumps(payload, ensure_ascii=False)
-    request = urllib.request.Request(URL, data=body.encode(), headers={
+    request = urllib.request.Request(url, data=body.encode(), headers={
         "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg",
     })
     with urllib.request.urlopen(request, timeout=90) as response:
@@ -42,7 +49,12 @@ def main():
     args = parser.parse_args()
     entries = json.loads((ROOT / "content/audio-scripts.json").read_text())
     if any(clip.startswith("ask-") for clip in args.clips):
-        entries.update(json.loads((ROOT / "content/question-scripts.json").read_text()))
+        for name, text in json.loads((ROOT / "content/question-scripts.json").read_text()).items():
+            entries[name] = re.sub(r"\s+", " ", text.replace(".،", "،").replace("..", ".").replace("«", "").replace("»", "")).strip()
+        # Read punctuation options by name instead of passing bare symbols.
+        formal = json.loads((ROOT / "content/question-fusha.json").read_text())
+        for name in ("ask-054", "ask-059"):
+            entries[name] = formal[name]
     selected = {clip: entries[clip] for clip in args.clips} if args.clips else entries
     if args.plan:
         print(f"{len(selected)} clips, {sum(map(len, selected.values()))} characters")
