@@ -20,9 +20,6 @@ def generate(entry, target, key):
         return f"{clip}: exists"
     settings = {"stability": 0.54, "similarity_boost": 0.75, "speed": 0.93, "use_speaker_boost": True}
     payload = {"text": text, "model_id": MODEL, "voice_settings": settings}
-    if clip.startswith("ask-"):
-        settings.update(stability=1.0, speed=0.89)
-        payload["language_code"] = "ar"
     body = json.dumps(payload, ensure_ascii=False)
     request = urllib.request.Request(URL, data=body.encode(), headers={
         "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg",
@@ -45,7 +42,7 @@ def main():
     args = parser.parse_args()
     entries = json.loads((ROOT / "content/audio-scripts.json").read_text())
     if any(clip.startswith("ask-") for clip in args.clips):
-        entries.update(json.loads((ROOT / "content/question-fusha.json").read_text()))
+        entries.update(json.loads((ROOT / "content/question-scripts.json").read_text()))
     selected = {clip: entries[clip] for clip in args.clips} if args.clips else entries
     if args.plan:
         print(f"{len(selected)} clips, {sum(map(len, selected.values()))} characters")
