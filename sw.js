@@ -1,39 +1,96 @@
 importScripts("./offline-list.js");
 const prefix="bustan-"+self.registration.scope+"-";
 const cacheName=prefix+version;
-async function cacheLessons(){
-  const cache=await caches.open(cacheName);
-  const present=new Set((await cache.keys()).map(req=>req.url));
-  const missing=files.map(path=>new URL(path,self.registration.scope).href).filter(url=>!present.has(url));
-  for(let i=0;i<missing.length;i+=8){
-    const batch=missing.slice(i,i+8);
-    for(let attempt=0;;attempt++){
-      try {
-        await cache.addAll(batch.map(url=>new Request(url,{cache:"reload"})));
-        break;
-      } catch (err){
-        if(attempt>=2 || err.name==="QuotaExceededError") throw err;
-        await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)));
-      }
-    }
-    for(const client of await self.clients.matchAll({includeUncontrolled:true,type:"window"})){
-      if(client.url.startsWith(self.registration.scope)) client.postMessage({
-        type:"bustan-download",done:files.length-missing.length+i+batch.length,total:files.length
-      });
-    }
+const assetURL=path=>new URL(path,self.registration.scope).href;
+const oldNames=async()=> (await caches.keys()).filter(name=>name.startsWith(prefix)&&name!==cacheName);
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+// The worker must be ready even when one of the lesson downloads fails.
+self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
+
+async function recover(url,hash,previous) {
+  for(const cache of previous) {
+    const hit=await cache.match(url);
+    if(!hit)continue;
+    const bytes=await hit.clone().arrayBuffer();
+    const digest=await crypto.subtle.digest("SHA-256",bytes);
+    const key=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+    if(key===hash)return hit;
   }
 }
-self.addEventListener("install",event=>event.waitUntil(cacheLessons().then(()=>self.skipWaiting())));
-self.addEventListener("message",event=>{
-  if(event.data==="check-lessons" && event.ports[0]){
-    event.waitUntil(cacheLessons().then(()=>event.ports[0].postMessage(true),
-                                        ()=>event.ports[0].postMessage(false)));
+
+async function downloadOne(cache,url) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),75000);
+  try{
+    const res=await fetch(url,{cache:"reload",signal:controller.signal});
+    if(res.status!==200)throw new Error("HTTP "+res.status);
+    // Wait for a complete response before writing it, including on slow links.
+    const data=await res.blob();
+    if(!data.size)throw new Error("empty");
+    await cache.put(url,new Response(data,{headers:{"Content-Type":res.headers.get("Content-Type")||data.type}}));
+  }finally{clearTimeout(timer);}
+}
+
+const listeners=new Set();
+async function saveAll(){
+  const cache=await caches.open(cacheName);
+  const previous=await Promise.all((await oldNames()).map(name=>caches.open(name)));
+  const present=new Set((await cache.keys()).map(req=>req.url));
+  let missing=files.filter(path=>!present.has(assetURL(path)));
+  let done=files.length-missing.length;
+  let fatal;
+  function progress(){
+    for(const port of listeners)port.postMessage({type:"progress",done,total:files.length});
   }
+  progress();
+  // Independent writes survive a dropped connection, a closed tab or a retry.
+  for(let attempt=0;attempt<3 && missing.length;attempt++){
+    if(attempt)await delay(1000*attempt);
+    const queue=missing;
+    missing=[];
+    let cursor=0;
+    async function next(){
+      while(cursor<queue.length && !fatal){
+        const path=queue[cursor++];
+        const url=assetURL(path);
+        try{
+          const prior=attempt===0 && previous.length && await recover(url,hashes[path],previous);
+          if(prior)await cache.put(url,prior);
+          else await downloadOne(cache,url);
+          done++;
+          progress();
+        }catch(error){
+          missing.push(path);
+          if(error.name==="QuotaExceededError" || error.name==="SecurityError")fatal=error.name;
+          else if(!self.navigator.onLine)fatal="offline";
+        }
+      }
+    }
+    await Promise.all(Array.from({length:attempt?2:4},next));
+    if(fatal)break;
+  }
+  const saved=new Set((await cache.keys()).map(r=>r.url));
+  const left=files.filter(path=>!saved.has(assetURL(path)));
+  if(left.length)return {ok:false,reason:fatal||"network",left:left.length,total:files.length};
+  for(const name of await oldNames())await caches.delete(name);
+  return {ok:true,total:files.length};
+}
+let saving;
+self.addEventListener("message",event=>{
+  const port=event.ports[0];
+  if(!port || !["check-lessons","save-lessons"].includes(event.data))return;
+  listeners.add(port);
+  const legacy=event.data==="check-lessons";
+  if(legacy)listeners.delete(port);
+  saving ??= saveAll().catch(err=>({ok:false,reason:err.name})).finally(()=>{saving=null;});
+  event.waitUntil(saving.then(result=>{
+    listeners.delete(port);
+    port.postMessage(legacy?result.ok:result);
+    port.close();
+  }));
 });
-self.addEventListener("activate",event=>event.waitUntil((async()=>{
-  for(const id of await caches.keys()) if(id.startsWith(prefix)&&id!==cacheName) await caches.delete(id);
-  await self.clients.claim();
-})()));
 self.addEventListener("fetch",event=>{
   const req=event.request;
   if(req.method!=="GET" || !req.url.startsWith(self.registration.scope))return;
@@ -41,7 +98,11 @@ self.addEventListener("fetch",event=>{
     const url=new URL(req.url);
     if(url.pathname.endsWith("/"))url.pathname+="index.html";
     const cache=await caches.open(cacheName);
-    const hit=await cache.match(url,{ignoreSearch:true});
+    let hit=await cache.match(url,{ignoreSearch:true});
+    if(!hit)for(const name of await oldNames()){
+      hit=await (await caches.open(name)).match(url,{ignoreSearch:true});
+      if(hit)break;
+    }
     if(!hit)return fetch(req);
     const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get("range"));
     if(!range)return hit;

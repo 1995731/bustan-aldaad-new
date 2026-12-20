@@ -138,3 +138,7 @@
 ## وضوح التثبيت على الهاتف
 - أُضيف تنسيق رأسي عند استخدام نافذة بعرض سطح المكتب على الهاتف، ومؤشر انتظار قبل بدء وصول الملفات، وزر الدخول بعد رسالة النجاح مباشرة. مُنع عرض زر التثبيت بعد تأكيد التثبيت في الصفحة نفسها.
 - اجتاز tests/install.cjs فحص العرض ٩٨٠ × ١٦٤٠ ومحاكاة حدث التثبيت، وإعادة الفتح مع قطع الشبكة. نجح tests/offline.cjs في فحص الملفات الصوتية والتقويم وتقرير الخط.
+
+### Resumable offline lessons
+- Separated worker installation from saving 408 resources. Retain completed downloads, retry individual failures, show remaining counts and allow manual recovery through save.html.
+- Chromium tests/install.cjs and tests/offline.cjs passed including offline restart, six lesson videos, questions, games, audio range and assessment. tests/resume.cjs forced a 503 for one MP3, verified one file left, only that MP3 requested on resume and available offline.
