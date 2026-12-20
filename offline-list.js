@@ -1,4 +1,4 @@
-const version="d15a4126099333ac", files=[
+const version="fc8183a56caff62c", files=[
   "1796901123015.jpg",
   "1797060519359.jpg",
   "about.html",
@@ -358,6 +358,7 @@ const version="d15a4126099333ac", files=[
   "content/lesson-notes.js",
   "content/listening.txt",
   "content/project.js",
+  "content/question-fusha.json",
   "content/question-scripts.json",
   "content/question-text.js",
   "content/quran.json",

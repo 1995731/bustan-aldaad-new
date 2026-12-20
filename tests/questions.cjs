@@ -18,7 +18,7 @@ const skills=["listening","reading","grammar","spelling","handwriting","expressi
       await control.click();
       await page.waitForFunction(id=>{
         const audio=document.querySelector("#question-reader");
-        return audio.src.endsWith(id+".mp3") && !audio.paused && audio.currentTime>0;
+        return new URL(audio.src,location.href).pathname.endsWith(id+".mp3") && !audio.paused && audio.currentTime>0;
       },id);
       assert(await reader.isHidden());
       assert.equal(await page.locator("audio,video").evaluateAll(nodes=>nodes.filter(x=>!x.paused).length),1);
@@ -69,9 +69,11 @@ const skills=["listening","reading","grammar","spelling","handwriting","expressi
     if(process.env.CHECK_ALL){
       const count=await page.evaluate(async()=>{
         const scripts=await (await fetch("content/question-scripts.json")).json();
+        const spoken=await (await fetch("content/question-fusha.json")).json();
+        if(Object.keys(scripts).some(id=>!spoken[id]?.trim())) throw new Error("Missing Arabic script");
         const ctx=new OfflineAudioContext(1,1,16000);
         for(const id of Object.keys(scripts)){
-          const response=await fetch("assets/audio/teacher/"+id+".mp3");
+          const response=await fetch("assets/audio/teacher/"+id+".mp3?v=fusha");
           if (!response.ok) throw new Error(id+" unavailable");
           const decoded=await ctx.decodeAudioData(await response.arrayBuffer());
           if (!(decoded.duration>0)) throw new Error(id+" invalid");
