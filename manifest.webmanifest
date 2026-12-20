@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "رحلة في بستان الضاد",
+  "short_name": "بستان الضاد",
+  "description": "دروس اللغة العربية وألعابها للصف الخامس الأساسي، الوحدة الأولى عظمة الخالق.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f1",
+  "theme_color": "#174830",
+  "categories": ["education", "kids"],
+  "icons": [
+    {"src":"assets/icons/bustan-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icons/bustan-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"assets/icons/maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

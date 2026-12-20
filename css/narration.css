@@ -47,3 +47,6 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 .interior .question-media audio[hidden],#question-reader{display:none!important}
 .interior .question-media button.listen-question{font-size:1rem;padding-inline:.9rem}
 @media print{.interior button.listen-question{display:none!important}}
+.install-link,#standalone-status{display:block;color:#164831;text-align:center;font-weight:700;font-size:1rem;padding:.45rem;text-decoration:underline;text-underline-offset:.25em}
+#standalone-status{background:#edf6e8;text-decoration:none}
+@media(display-mode:standalone){.install-link{display:none}}

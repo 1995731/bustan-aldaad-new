@@ -1,11 +1,35 @@
 importScripts("./offline-list.js");
 const prefix="bustan-"+self.registration.scope+"-";
 const cacheName=prefix+version;
-self.addEventListener("install",event=>event.waitUntil((async()=>{
+async function cacheLessons(){
   const cache=await caches.open(cacheName);
-  for(let i=0;i<files.length;i+=8) await cache.addAll(files.slice(i,i+8).map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})));
-  await self.skipWaiting();
-})()));
+  const present=new Set((await cache.keys()).map(req=>req.url));
+  const missing=files.map(path=>new URL(path,self.registration.scope).href).filter(url=>!present.has(url));
+  for(let i=0;i<missing.length;i+=8){
+    const batch=missing.slice(i,i+8);
+    for(let attempt=0;;attempt++){
+      try {
+        await cache.addAll(batch.map(url=>new Request(url,{cache:"reload"})));
+        break;
+      } catch (err){
+        if(attempt>=2 || err.name==="QuotaExceededError") throw err;
+        await new Promise(resolve=>setTimeout(resolve,600*(attempt+1)));
+      }
+    }
+    for(const client of await self.clients.matchAll({includeUncontrolled:true,type:"window"})){
+      if(client.url.startsWith(self.registration.scope)) client.postMessage({
+        type:"bustan-download",done:files.length-missing.length+i+batch.length,total:files.length
+      });
+    }
+  }
+}
+self.addEventListener("install",event=>event.waitUntil(cacheLessons().then(()=>self.skipWaiting())));
+self.addEventListener("message",event=>{
+  if(event.data==="check-lessons" && event.ports[0]){
+    event.waitUntil(cacheLessons().then(()=>event.ports[0].postMessage(true),
+                                        ()=>event.ports[0].postMessage(false)));
+  }
+});
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   for(const id of await caches.keys()) if(id.startsWith(prefix)&&id!==cacheName) await caches.delete(id);
   await self.clients.claim();

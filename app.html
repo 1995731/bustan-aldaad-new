@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تثبيت تطبيق بستان الضاد</title>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/install.css">
+<link rel="icon" href="assets/icons/bustan-192.png">
+<script defer src="js/install.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/bustan-180.png">
+<meta name="theme-color" content="#174830">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body class="install-page">
+<main class="install-card">
+  <div class="install-art"><img src="assets/images/identity/cartoon-teacher.webp" alt=""></div>
+  <section>
+    <a class="home" href="./index.html">العودة إلى البستان ←</a>
+    <h1>بستان الضاد بدون إنترنت</h1>
+    <p>احفظ المحطات الست والألعاب وصوت منى والفيديوهات على هذا الجهاز. تحتاج إلى الإنترنت عند التنزيل الأول فقط، ولزيارة الروابط الخارجية.</p>
+    <h2>١. احفظ الدروس</h2>
+    <p>حجم التنزيل نحو ٤٤ ميغابايت. اترك الصفحة مفتوحة حتى يكتمل الحفظ.</p>
+    <button class="button" id="download-lessons">تنزيل الدروس على جهازي</button>
+    <progress hidden id="app-progress" aria-label="تقدّم الحفظ"></progress>
+    <p role="status" id="download-status"></p>
+    <h2>٢. ثبّت التطبيق</h2>
+    <button class="button" id="install-button" hidden>تثبيت بستان الضاد</button>
+    <p id="platform"></p>
+    <details><summary>التثبيت على الأجهزة الأخرى</summary>
+      <p id="android">على أندرويد، افتح الصفحة في Chrome، ثم من قائمة ⋮ اختر «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».</p>
+      <p id="ios">على آيفون وآيباد، افتح الصفحة في Safari واضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». افتح الأيقونة وأنت متصل بالإنترنت وانتظر ظهور رسالة الجاهزية.</p>
+      <p id="desktop">على الحاسوب، افتح الصفحة في Chrome أو Edge واضغط رمز التثبيت في شريط العنوان. وفي Safari على ماك اختر «ملف» ثم «إضافة إلى شريط التطبيقات».</p>
+    </details>
+    <a href="./index.html" class="button" id="open-lessons" hidden>ابدأ رحلتك</a>
+    <small>يُحفظ تقدّمك على هذا الجهاز. حذف بيانات التطبيق يزيل الدروس المحفوظة والتقدّم.</small>
+  </section>
+</main>
+<script type="module" src="js/offline.js"></script>
+</body></html>

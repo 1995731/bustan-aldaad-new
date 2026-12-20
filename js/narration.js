@@ -9,6 +9,11 @@ const welcome = document.querySelector("#welcome-audio");
 if (welcome) {
   welcome.innerHTML = '<h2>كيف أبدأ رحلتي؟</h2><ol><li>اضغط على «ابدأ رحلتك».</li><li>اختر مهارة واحدة واستمع إلى الدرس.</li><li>جرّب التدريب وتابع تقدّمك.</li></ol>';
   welcome.append(bar);
+  const install=document.createElement("a");
+  install.className="install-link";
+  install.href="app.html";
+  install.textContent="تثبيت التطبيق للعمل دون إنترنت";
+  welcome.append(install);
 } else if(document.querySelector("#station-cards,.journey-main")) document.querySelector(".site-header")?.after(bar);
 
 let current, instruction;
