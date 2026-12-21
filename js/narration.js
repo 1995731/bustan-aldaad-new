@@ -12,7 +12,13 @@ if (welcome) {
   const install=document.createElement("a");
   install.className="install-link";
   install.href="app.html";
-  install.textContent="تثبيت التطبيق للعمل دون إنترنت";
+  const apk=document.createElement("a");
+  apk.className="apk-download";
+  apk.href="downloads/Bustan-1.2.apk";
+  apk.download="Bustan-1.2.apk";
+  apk.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>تحميل التطبيق للأندرويد (APK)<small>استمتع برحلتك في البستان دون إنترنت</small></span>';
+  welcome.append(apk);
+  install.textContent="التثبيت من المتصفح للآيفون والكمبيوتر والأجهزة الأخرى";
   welcome.append(install);
 } else if(document.querySelector("#station-cards,.journey-main")) document.querySelector(".site-header")?.after(bar);
 

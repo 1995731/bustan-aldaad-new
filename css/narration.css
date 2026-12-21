@@ -50,3 +50,14 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 .install-link,#standalone-status{display:block;color:#164831;text-align:center;font-weight:700;font-size:1rem;padding:.45rem;text-decoration:underline;text-underline-offset:.25em}
 #standalone-status{background:#edf6e8;text-decoration:none}
 @media(display-mode:standalone){.install-link{display:none}}
+
+#welcome-audio .apk-download {
+  display:flex; align-items:center; justify-content:center; gap:.7rem;
+  padding:.75rem 1rem; margin:1rem auto .25rem; border-radius:1rem;
+  background:#174830; color:#fff; font-size:1rem; font-weight:700;
+  line-height:1.65; text-align:center; text-decoration:none;
+}
+.apk-download svg {flex:none;color:#f5d584}
+.apk-download small {display:block;font-weight:400;color:#edf6e8;font-size:.875rem}
+#welcome-audio .apk-download:hover {background:#0d3924}
+#welcome-audio .apk-download:focus-visible {outline:3px solid #ab7310;outline-offset:3px}
