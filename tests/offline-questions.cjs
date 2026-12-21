@@ -10,8 +10,24 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
   });
   await p.click('#download-lessons');
   await p.getByText(/تم الحفظ/).waitFor({timeout:90000});
+  await p.evaluate(async()=>{
+   const key=(await caches.keys()).find(name=>name.startsWith('bustan-'));
+   const current=await caches.open(key);
+   await current.put('assets/audio/teacher/ask-002.mp3',new Response('wrong recording'));
+  });
+  await p.goto(base+'voices.html');
+  await p.click('#download-lessons');
+  await p.getByText(/تم التحقق/).waitFor({timeout:90000});
   await c.setOffline(true);
   await p.goto(base+'sections.html#diagnostic');
+  await p.evaluate(async()=>{
+    const {readQuestion}=await import('./js/question-voice.js');
+    const scripts=await (await fetch('content/question-scripts.json')).json();
+    document.body.append(readQuestion(scripts['ask-002']));
+  });
+  await p.locator('[data-clip="ask-002"]').last().click();
+  await p.waitForFunction(()=>document.querySelector('#question-reader').currentTime>0);
+  console.log('Offline button plays approved question');
   const result=await p.evaluate(async()=>{
    const ids=Object.keys(await (await fetch('content/question-scripts.json')).json());
    const out={};

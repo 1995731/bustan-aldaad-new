@@ -9,26 +9,31 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
 
+const isQuestion=path=>/^assets\/audio\/teacher\/ask-\d+\.mp3$/.test(path);
+async function valid(bytes,hash){
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("")===hash;
+}
 async function recover(url,hash,previous) {
   for(const cache of previous) {
     const hit=await cache.match(url);
     if(!hit)continue;
     const bytes=await hit.clone().arrayBuffer();
-    const digest=await crypto.subtle.digest("SHA-256",bytes);
-    const key=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
-    if(key===hash)return hit;
+    if(await valid(bytes,hash))return hit;
   }
 }
 
-async function downloadOne(cache,url) {
+async function downloadOne(cache,url,path,attempt) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),75000);
   try{
-    const res=await fetch(url,{cache:"reload",signal:controller.signal});
+    const source=attempt && isQuestion(path)?url+"?revision="+hashes[path]:url;
+    const res=await fetch(source,{cache:"reload",signal:controller.signal});
     if(res.status!==200)throw new Error("HTTP "+res.status);
     // Wait for a complete response before writing it, including on slow links.
     const data=await res.blob();
     if(!data.size)throw new Error("empty");
+    if(isQuestion(path) && !await valid(await data.arrayBuffer(),hashes[path]))throw new Error("stale audio");
     await cache.put(url,new Response(data,{headers:{"Content-Type":res.headers.get("Content-Type")||data.type}}));
   }finally{clearTimeout(timer);}
 }
@@ -38,6 +43,14 @@ async function saveAll(){
   const cache=await caches.open(cacheName);
   const previous=await Promise.all((await oldNames()).map(name=>caches.open(name)));
   const present=new Set((await cache.keys()).map(req=>req.url));
+  // A file with the right name may still contain an older recording.
+  for(const path of files.filter(isQuestion)){
+    const url=assetURL(path);
+    if(present.has(url) && !(await recover(url,hashes[path],[cache]))){
+      await cache.delete(url);
+      present.delete(url);
+    }
+  }
   let missing=files.filter(path=>!present.has(assetURL(path)));
   let done=files.length-missing.length;
   let fatal;
@@ -58,7 +71,7 @@ async function saveAll(){
         try{
           const prior=attempt===0 && previous.length && await recover(url,hashes[path],previous);
           if(prior)await cache.put(url,prior);
-          else await downloadOne(cache,url);
+          else await downloadOne(cache,url,path,attempt);
           done++;
           progress();
         }catch(error){
@@ -75,7 +88,7 @@ async function saveAll(){
   const left=files.filter(path=>!saved.has(assetURL(path)));
   if(left.length)return {ok:false,reason:fatal||"network",left:left.length,total:files.length};
   for(const name of await oldNames())await caches.delete(name);
-  return {ok:true,total:files.length};
+  return {ok:true,total:files.length,verified:files.filter(isQuestion).length};
 }
 let saving;
 self.addEventListener("message",event=>{
