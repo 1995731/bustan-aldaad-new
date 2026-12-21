@@ -20,19 +20,36 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
   await p.getByText(/تم التحقق/).waitFor({timeout:90000});
   await c.setOffline(true);
   await p.goto(base+'sections.html#diagnostic');
-  await p.evaluate(async()=>{
-    const {readQuestion}=await import('./js/question-voice.js');
-    const scripts=await (await fetch('content/question-scripts.json')).json();
-    document.body.append(readQuestion(scripts['ask-002']));
-  });
-  await p.locator('[data-clip="ask-002"]').last().click();
-  await p.waitForFunction(()=>document.querySelector('#question-reader').currentTime>0);
-  console.log('Offline button plays approved question');
+  await p.locator(".assessment-menu li").first().locator("button").click();
+  const quiz=p.locator(".quiz");
+  for(let n=61;n<=66;n++){
+    const id="ask-0"+n;
+    const speaker=quiz.locator("h3 .listen-question");
+    assert.equal(await speaker.getAttribute("data-clip"),id);
+    await speaker.click();
+    await p.waitForFunction(clip=>{
+      const a=document.querySelector("#question-reader");
+      return a.currentTime>0 && a.src.includes(clip+".mp3");
+    },id);
+    await speaker.click();
+    const story=quiz.locator("audio").first();
+    assert.match(await story.evaluate(a=>a.src),/listening-check/);
+    if(n===61){
+      await quiz.locator(".question-media button").first().click();
+      await p.waitForFunction(()=>document.querySelector(".quiz audio").currentTime>0);
+      await story.evaluate(a=>{a.pause();a.dispatchEvent(new Event("ended"));});
+    }
+    if(n<66){
+      await quiz.locator("input").first().check();
+      await quiz.locator(":scope > .actions button").last().click();
+    }
+  }
+  console.log("Diagnostic listening questions 61–66 and separate story passed offline");
   const result=await p.evaluate(async()=>{
    const ids=Object.keys(await (await fetch('content/question-scripts.json')).json());
    const out={};
    for(const id of ids){
-    const data=await (await fetch('assets/audio/teacher/'+id+'.mp3?v=mona-msa-v2')).arrayBuffer();
+    const data=await (await fetch('assets/audio/teacher/'+id+'.mp3?v=mona-msa-v3')).arrayBuffer();
     out[id]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
    }
    return out;

@@ -87,7 +87,7 @@ export function readQuestion(question,label) {
   const id=clips.get(speechFor(question));
   if (!id) return null;
   label ||= question.answers || question.pairs ? "استمع إلى السؤال والخيارات" : "استمع إلى السؤال";
-  const control=controlFor(reader,"assets/audio/teacher/"+id+".mp3?v=mona-msa-v2",label);
+  const control=controlFor(reader,"assets/audio/teacher/"+id+".mp3?v=mona-msa-v3",label);
   control.dataset.clip=id;
   return control;
 }

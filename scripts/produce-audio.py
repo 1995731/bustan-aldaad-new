@@ -27,6 +27,8 @@ def generate(entry, target, key):
         payload.update(model_id="eleven_multilingual_v2", language_code="ar",
             previous_text="يَقْرَأُ الطُّلَّابُ بِاللُّغَةِ الْعَرَبِيَّةِ الْفُصْحَى، وَيَنْطِقُونَ الذَّالَ نُطْقًا سَلِيمًا.",
             voice_settings=dict(stability=.5, similarity_boost=.85, speed=.93))
+    if clip in {"ask-061", "ask-062", "ask-064", "ask-065", "ask-066"}:
+        payload["previous_text"] = "اِسْتَمِعْ إِلَى الْقِصَّةِ، ثُمَّ أَجِبْ عَنِ الْأَسْئِلَةِ بِاللُّغَةِ الْعَرَبِيَّةِ الْفُصْحَى. تَقْرَأُ الْمُعَلِّمَةُ بِوُضُوحٍ."
     body = json.dumps(payload, ensure_ascii=False)
     request = urllib.request.Request(url, data=body.encode(), headers={
         "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg",
@@ -55,6 +57,7 @@ def main():
         formal = json.loads((ROOT / "content/question-fusha.json").read_text())
         for name in ("ask-054", "ask-059"):
             entries[name] = formal[name]
+        entries.update(json.loads((ROOT / "content/listening-pronunciation.json").read_text()))
     selected = {clip: entries[clip] for clip in args.clips} if args.clips else entries
     if args.plan:
         print(f"{len(selected)} clips, {sum(map(len, selected.values()))} characters")

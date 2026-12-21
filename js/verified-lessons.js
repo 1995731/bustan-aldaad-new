@@ -65,7 +65,7 @@ async function download(){
     if(!sw || !window.caches)throw new Error("unsupported");
     let reg=await sw.getRegistration("./");
     if(navigator.onLine || !reg?.active){
-      try{reg=await sw.register(repair?"./sw.js?voices=2":"./sw.js",{updateViaCache:"none"});}
+      try{reg=await sw.register(repair?"./sw.js?voices=3":"./sw.js",{updateViaCache:"none"});}
       catch(error){if(!reg?.active)throw new Error("activation");}
     }
     const worker=await activated(reg.installing||reg.waiting||reg.active);
