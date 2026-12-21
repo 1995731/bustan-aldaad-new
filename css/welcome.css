@@ -1,14 +1,16 @@
 .welcome {
   display: grid;
   place-items: center;
-  grid-template-rows: minmax(calc(100svh - 1rem), auto) auto;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  row-gap: .75rem;
   min-height: 100svh;
   padding-block: .5rem;
   background: var(--paper);
 }
 .welcome-cover {
   position: relative;
-  width: min(100%, 48rem, max(20rem, 72svh));
+  width: min(100%, 48rem, max(20rem, calc(75svh - 7rem)));
   container-type: inline-size;
   color: #153920;
 }
@@ -83,12 +85,10 @@
 .garden-map > summary:focus-visible { outline:3px solid #622b05; outline-offset:2px; }
 
 .cover-start:disabled { background:#f7f8ef66; cursor:default; }
-@media (max-width:700px) {
-  .welcome { grid-template-rows:auto auto; padding-block:0; align-content:space-between; }
-  .welcome-cover { width:min(100%,48rem); }
-}
-
 #welcome-audio {
-  width:min(100% - 2rem,36rem);
-  padding-block:.4rem;
+  width:min(calc(100% - 2rem),21rem);
+  padding:0;
 }
+#welcome-audio:empty { display:none }
+.welcome .site-footer { width:100%; margin-top:0 }
+#standalone-status {text-align:center;font-size:.9rem}

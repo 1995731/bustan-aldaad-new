@@ -5,17 +5,11 @@
 .mona audio{display:none}
 body:has(.mona) .site-header{position:relative}
 html:has(.mona){scroll-padding-top:6rem}
-#welcome-audio{background:#fffdf6;color:#163f2b;padding:1.4rem;border-radius:1.4rem;border:1px solid #dae2cb;box-shadow:0 12px 36px #24381910}
-#welcome-audio ol{line-height:2;margin-block:1rem;padding-inline-start:1.5rem}
 .film video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:.6rem auto;border-radius:14px;background:#134b39}
 .film summary{cursor:pointer;color:inherit}
 .film fieldset{border:0;padding:0;min-width:0}
 .film button{margin:.25rem}
 @media(min-width:1000px){
-body.welcome{grid-template-columns:minmax(0,min(49vw,71svh)) minmax(0,38rem);grid-template-rows:auto auto;justify-content:center;gap:2vw;background:linear-gradient(125deg,#f9f5e6,#e2efdd)}
-.welcome .welcome-cover{width:100%}
-.welcome .site-footer{grid-column:1/-1;width:100%}
-#welcome-audio{font-size:clamp(1.1rem,1.45vw,1.55rem)}
 body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98rem)}
 .lesson-board.overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
 .lesson-board.overview>*{margin:0;min-width:0}
@@ -28,7 +22,7 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 .overview>.card:not([id],.film,.lesson-goal){grid-column:1/-1}
 .overview #lesson-train{grid-column:1/-1}
 }
-@media(max-width:600px){.mona{font-size:.86rem;gap:.25rem}.mona button{padding:.2rem .55rem}.mona span{width:100%;text-align:center;line-height:1.3}.welcome #welcome-audio{grid-row:1;padding:.25rem}.welcome #welcome-audio :is(h2,ol){display:none}}
+@media(max-width:600px){.mona{font-size:.86rem;gap:.25rem}.mona button{padding:.2rem .55rem}.mona span{width:100%;text-align:center;line-height:1.3}}
 }
 @media print{.mona,.film{display:none!important}}
 /* Read-aloud controls are outside answer inputs and never submit a form. */
@@ -47,17 +41,14 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 .interior .question-media audio[hidden],#question-reader{display:none!important}
 .interior .question-media button.listen-question{font-size:1rem;padding-inline:.9rem}
 @media print{.interior button.listen-question{display:none!important}}
-.install-link,#standalone-status{display:block;color:#164831;text-align:center;font-weight:700;font-size:1rem;padding:.45rem;text-decoration:underline;text-underline-offset:.25em}
 #standalone-status{background:#edf6e8;text-decoration:none}
-@media(display-mode:standalone){.install-link{display:none}}
 
 #welcome-audio .apk-download {
   display:flex; align-items:center; justify-content:center; gap:.7rem;
-  padding:.75rem 1rem; margin:1rem auto .25rem; border-radius:1rem;
+  padding:.75rem 1rem; margin:0 auto; border-radius:2rem;
   background:#174830; color:#fff; font-size:1rem; font-weight:700;
   line-height:1.65; text-align:center; text-decoration:none;
 }
 .apk-download svg {flex:none;color:#f5d584}
-.apk-download small {display:block;font-weight:400;color:#edf6e8;font-size:.875rem}
 #welcome-audio .apk-download:hover {background:#0d3924}
 #welcome-audio .apk-download:focus-visible {outline:3px solid #ab7310;outline-offset:3px}

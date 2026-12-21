@@ -9,12 +9,13 @@ const assert=require('node:assert/strict');
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);
+ assert.equal(await page.locator('#welcome-audio .mona').count(),0);
+ await page.locator('#start-journey').click();
+ await page.locator('#goal-cards li').first().waitFor();
  const replay=page.locator('.mona button').first(),mute=page.locator('.mona button').last();
  await replay.click();
  await page.waitForFunction(()=>document.querySelector('.mona audio').currentTime>0);
  await mute.click();
- await page.locator('#start-journey').click();
- await page.locator('#goal-cards li').first().waitFor();
  assert(await page.locator('.mona audio').evaluate(a=>a.muted&&a.paused));
  await mute.click();
  for(const id of ['reading','grammar','listening','spelling','handwriting','expression']){

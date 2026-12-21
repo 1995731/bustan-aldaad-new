@@ -10,11 +10,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.setViewportSize({width,height:800});
    const box=await button.boundingBox();
    assert(box.x>=0 && box.x+box.width<=width && box.height>=44);
-   assert.equal(await p.locator('.install-link').getAttribute('href'),'app.html');
+   assert.equal(await p.locator('#welcome-audio > :not(.apk-download)').count(),0);
+   const cover=await p.locator('.welcome-cover').boundingBox();
+   assert(Math.abs(box.y-cover.y-cover.height)<25);
   }
   const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
-  assert.equal(download.suggestedFilename(),'Bustan-1.2.apk');
-  assert(fs.readFileSync(await download.path()).equals(fs.readFileSync('downloads/Bustan-1.2.apk')));
+  assert.equal(download.suggestedFilename(),'Bustan-1.3.apk');
+  assert(fs.readFileSync(await download.path()).equals(fs.readFileSync('downloads/Bustan-1.3.apk')));
   console.log('APK download matched the signed file, four widths passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
