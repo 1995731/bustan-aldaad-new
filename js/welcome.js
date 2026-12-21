@@ -1,9 +1,12 @@
 import { state, save } from "./progress.js";
+import { setupGreeting } from "./narration.js?v=greeting";
 
 const destination = new URL("orchard.html", location.href);
 if (["#orchard", "#goals"].includes(location.hash)) {
   destination.hash = location.hash;
   location.replace(destination);
+} else {
+  setupGreeting(document.querySelector(".cover-greeting"));
 }
 
 const form = document.querySelector("#welcome-form");
@@ -22,5 +25,3 @@ form.addEventListener("submit", event => {
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
-
-import "./narration.js";

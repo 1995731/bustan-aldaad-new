@@ -23,15 +23,15 @@ function sync() {
   voice.muted = state.muted;
   if (state.muted) voice.pause();
 }
-function toggle() {
-  state.muted = !state.muted;
+function setMuted(muted) {
+  state.muted = muted;
   if (!state.muted && !state.volume) state.volume=1;
   save();
   document.dispatchEvent(new Event("bustan:mutechange"));
   if (!state.muted) play();
 }
 function play() {
-  if (!current || state.muted) return;
+  if (!current || state.muted || !state.volume) return;
   for(const other of document.querySelectorAll("audio,video")) if(other!==voice) other.pause();
   voice.currentTime=0;
   voice.play().catch(error=>{
@@ -56,9 +56,45 @@ export function guide(id,text,temporary=false) {
 export function feedback(ok) {
   guide(ok?"feedback-correct":"feedback-retry",ok?"أحسنت! تابع":"حاول مرة أخرى",true);
 }
+
+// Use the same Mona recording and sound preferences without showing the lesson bar.
+export function setupGreeting(button) {
+  if (!button) return;
+  const cover = button.closest(".welcome-cover");
+  voice.hidden = true;
+  button.after(voice);
+  function updateButton() {
+    const playing = !voice.paused;
+    const silent = state.muted || !state.volume;
+    const title = playing ? "إيقاف الترحيب" : silent ? "تشغيل الصوت والاستماع إلى الترحيب" : "استمع إلى الترحيب";
+    button.classList.toggle("playing", playing);
+    button.setAttribute("aria-label", title);
+    button.title = title;
+  }
+  // If autoplay is blocked, the first tap on the cover can start the greeting.
+  function firstTap(event) {
+    if (!event.target.closest("button, a") && voice.paused && !state.muted) play();
+  }
+  cover.addEventListener("click", firstTap);
+  voice.addEventListener("play", () => {
+    cover.removeEventListener("click", firstTap);
+    updateButton();
+  });
+  voice.addEventListener("pause", updateButton);
+  document.addEventListener("bustan:mutechange", updateButton);
+  button.onclick = () => {
+    if (!voice.paused) voice.pause();
+    else if (state.muted || !state.volume) setMuted(false);
+    else play();
+  };
+  button.hidden = false;
+  guide("guide-start", "مرحبًا بك");
+  updateButton();
+}
+
 voice.onended=()=>{label.textContent=instruction;};
-replay.onclick=()=>{display(); if(state.muted) toggle(); else play();};
-mute.onclick=toggle;
+replay.onclick=()=>{display(); if(state.muted) setMuted(false); else play();};
+mute.onclick=()=>setMuted(!state.muted);
 document.addEventListener("bustan:mutechange",sync);
 document.addEventListener("play",e=>{
   if (e.target===voice || e.target.paused || !e.target.matches?.("audio,video")) return;

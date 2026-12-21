@@ -50,6 +50,27 @@
   mask-composite: intersect, intersect;
 }
 .cover-settings { right: 3.3%; top: 4.1%; width: 6.7%; height: 5%; border-radius: 50%; }
+.cover-greeting {
+  top: 6.6%;
+  right: 17.5%;
+  transform: translate(50%, -50%);
+  display: grid;
+  place-items: center;
+  width: max(44px, 8cqi);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #174830;
+}
+.cover-greeting svg {
+  width: max(30px, 6.7cqi);
+  padding: max(5px, 1.1cqi);
+  background: #fbfff3;
+  border: 1px solid #adbd9e;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #183e3233;
+}
+.cover-greeting.playing svg { color: white; background: #174830; }
+.cover-greeting.playing path, .cover-greeting:not(.playing) rect { display: none; }
 .cover-start { left: 11.2%; right: 11.2%; top: 82.45%; height: 10.05%; border-radius: 100vw; }
 
 .cover-name {
