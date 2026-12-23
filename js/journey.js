@@ -185,7 +185,7 @@ function handwritingAssessment(form, finish) {
     rating.addEventListener("change",update);
 
     errorLabel.hidden = rating.value !== "0";
-    return node("fieldset",{},node("legend",{},"اكتب «"+task+"» بخط النسخ",readQuestion(written(task),"استمع إلى مهمّة الخط")),
+    return node("fieldset",{},node("legend",{},"اُكْتُبْ «"+task+"» بِخَطِّ النَّسْخِ",readQuestion(written(task),"استمع إلى مهمّة الخط")),
       node("label",{},"تقدير المعلم",rating),errorLabel);
   });
   return node("form",{class:"card rubric printing-area",onsubmit:async event=>{
@@ -197,7 +197,7 @@ function handwritingAssessment(form, finish) {
     finish(score(details),details);
   }},node("h2",{tabindex:"-1"},"مهمة الخط للطالب والمعلم"),
     compactRecording(player("assessment-handwriting",{transcript:false}),"استمع إلى تعليمات الخط"),
-    paragraph("اكتب كل نموذج في دفترك. يمنح المعلم درجة لكل بند يحقّق شكل الحرف والنقطة والاتصال والسطر والوضوح."),
+    paragraph("اُكْتُبْ كُلَّ نَمُوذَجٍ فِي دَفْتَرِكَ. يمنح المعلم درجة لكل بند يحقّق شكل الحرف والنقطة والاتصال والسطر والوضوح."),
     evidence("handwriting"),displays,button("اطبع مهام الخط",()=>window.print(),true),
     node("label",{},node("input",{type:"checkbox",required:""}),"أؤكّد أنني المعلم وراجعت الكتابة."),
     gateFields(),node("button",{class:"button",type:"submit"},"احفظ تقدير المعلم"));
@@ -244,7 +244,7 @@ function handwritingVerse() {
   readQuran.then(verses => line.replaceChildren(...verses.filter(verse=>[6,13,14].includes(verse.id))
     .map(verse=>paragraph(verse.text+" ﴿"+arabic(verse.id)+"﴾"))));
   return node("details",{},node("summary",{},"نموذج النسخ من الكتاب · ص ١١"),
-    paragraph("انسخ الآية ٦ ثم الآيتين ١٣ و١٤ في دفترك."),line,
+    paragraph("اِنْسَخِ الْآيَةَ ٦ ثُمَّ الْآيَتَيْنِ ١٣ وَ١٤ فِي دَفْتَرِكَ."),line,
     node("a",{href:"مضغوط_S_الوحدة الاولى.pdf#page=15",target:"_blank",rel:"noopener"},"افتح النموذج الأصلي في الكتاب"));
 }
 function handwriting() {
@@ -308,7 +308,7 @@ function expression() {
   const printed = paragraph(state.writing);
   printed.className="print-only";
   input.addEventListener("input",()=>{printed.textContent=input.value;});
-  return node("div",{class:"printing-area"},heading("h3","اكتب ثلاث جمل وعنوانًا"),paragraph("اكتب ثلاث جمل عن موقف ترحم فيه حيوانًا، ثم ضع عنوانًا قصيرًا يعبّر عن الفكرة."),
+  return node("div",{class:"printing-area"},heading("h3","اُكْتُبْ ثَلَاثَ جُمَلٍ وَعُنْوَانًا"),paragraph("اُكْتُبْ ثَلَاثَ جُمَلٍ عَنْ مَوْقِفٍ تَرْحَمُ فِيهِ حَيَوَانًا، ثُمَّ ضَعْ عُنْوَانًا قَصِيرًا يُعَبِّرُ عَنِ الْفِكْرَةِ."),
     node("label",{},"عنوان قصتي",node("input",{type:"text",maxlength:90,value:state.selfChecks.storyTitle||"",oninput:e=>{state.selfChecks.storyTitle=e.target.value;save();}})),
     node("label",{for:"writing-draft"},"مسودتي"),input,printed,node("fieldset",{},heading("legend","أُرَاجِعُ عَمَلِي"),
       reminders.map((text,index)=>{
@@ -347,7 +347,7 @@ function bookExpression() {
     feedback.replaceChildren(...[paragraph("صحيح: "+arabic(fields.length-missed.length)+" من "+arabic(fields.length)),
       missed.length ? paragraph("راجع المعنى قبل هذه الفراغات وبعدها: "+missed.map(i=>arabic(i+1)).join("، ")) : paragraph("اطلب من معلمك مراجعة عنوانك."),
       missed.length && state.selfChecks.clozeAttempts >= 2 ? paragraph(missed.map(i=>arabic(i+1)+" ← "+bookCloze.bank[bookCloze.order[i]]).join(" · ")) : null].filter(Boolean));
-  }},node("h3",{},"أكمل نصّ الكتاب · ص ١٢",readQuestion(blanks(bookCloze),"استمع إلى النصّ وخيارات الفراغات")),
+  }},node("h3",{},"أَكْمِلْ نَصَّ الْكِتَابِ · ص ١٢",readQuestion(blanks(bookCloze),"استمع إلى النصّ وخيارات الفراغات")),
     node("label",{for:"book-cloze-title"},"عنواني المقترح"),title,
     node("p",{class:"cloze-text"},bookCloze.segments.flatMap((part,i)=>[part," ",fields[i] || null," "])),
     node("button",{type:"submit",class:"button"},"تحقّق من الفراغات"),feedback,
@@ -547,7 +547,7 @@ function station(id) {
       const media=lessonMedia(id,stage);
       if (media) panel.append(media);
       if (id==="spelling") panel.append(exercise([skill.questions[4],...["water","sky","ships"].map((clip,i)=>({
-        type:"fill",prompt:"استمع إلى الكلمة ثم اكتبها.",correct:[["الماء","السماء","الفلك"][i]],audio:"dictation-"+clip,
+        type:"fill",prompt:"اِسْتَمِعْ إِلَى الْكَلِمَةِ ثُمَّ اكْتُبْهَا.",correct:[["الماء","السماء","الفلك"][i]],audio:"dictation-"+clip,
         hint:"تذكّر كتابة اللام في «الـ» التعريف.",subskill:"كتابة اللام",skill:id,
       }))]));
       else if (!media) {
@@ -778,7 +778,7 @@ function choiceGame(id) {
           feedback(false);
           report.dataset.kind = "hint";
           report.textContent = sentence
-            ? "جرّب مرة أخرى. اقرأ ما قبل الفراغ وما بعده. حدّد ما تحتاجه الجملة: فعلًا أم اسمًا؟"
+            ? "جَرِّبْ مَرَّةً أُخْرَى. اِقْرَأْ مَا قَبْلَ الْفَرَاغِ وَمَا بَعْدَهُ. حَدِّدْ مَا تَحْتَاجُهُ الْجُمْلَةُ: فِعْلًا أَمِ اسْمًا؟"
             : "جرّب مرة أخرى.";
           return;
         }

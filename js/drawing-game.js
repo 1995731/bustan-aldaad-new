@@ -199,7 +199,7 @@ export function drawingBoard() {
   return node("section", {class:"card harvest-panel drawing-board","aria-labelledby":"drawing-board-heading"},
     node("h2", {id:"drawing-board-heading"}, "لوحة الخط"),
     node("p", {id:"drawing-instructions"},
-      "اختر نموذجًا وتتبع الحرف. يمكنك استخدام الفأرة أو لمس اللوحة، أو التحرّك بالأسهم واستخدام المسافة لرفع القلم وخفضه."),
+      "اِخْتَرْ نَمُوذَجًا وَتَتَبَّعِ الْحَرْفَ. يمكنك استخدام الفأرة أو لمس اللوحة، أو التحرّك بالأسهم واستخدام المسافة لرفع القلم وخفضه."),
     node("div", {class:"drawing-forms",role:"group","aria-label":"اختر نموذج النسخ"}, selectors),
     node("div", {class:"drawing-sample"}, node("span", {}, "نموذج النسخ"), sample),
     node("div", {class:"drawing-direction"},
