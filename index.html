@@ -9,10 +9,10 @@
   <link rel="stylesheet" href="css/site.css?v=shared-footer">
   <link rel="stylesheet" href="css/journey.css?v=inline-audio-player">
   <link rel="stylesheet" href="css/settings.css">
-  <link rel="stylesheet" href="css/welcome.css?v=greeting">
-  <script type="module" src="js/settings.js"></script>
-  <script type="module" src="js/welcome.js?v=1.4"></script>
-<link rel="stylesheet" href="css/narration.css?v=apk13">
+  <link rel="stylesheet" href="css/welcome.css?v=screen15">
+  <script type="module" src="js/settings.js?v=screen15"></script>
+  <script type="module" src="js/welcome.js?v=1.5"></script>
+<link rel="stylesheet" href="css/narration.css?v=screen15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/bustan-180.png">
 <meta name="theme-color" content="#174830">
@@ -21,30 +21,38 @@
 </head>
 <body class="welcome">
   <main class="welcome-cover" id="main">
-    <img class="welcome-art" src="1796901123015.jpg" width="1751" height="2336" alt="" fetchpriority="high">
-    <div class="visually-hidden">
-      <h1>رحلة في بستان الضاد</h1>
-      <p>اللغة العربية للصف الخامس الأساسي. الوحدة الأولى «عظمة الخالق».</p>
-      <p>إعداد الطالبة فاطمة نعيم قبلان</p>
-      <p>إشراف الأستاذ الدكتور مجدي عقل</p>
+    <h1 class="visually-hidden">رحلة في بستان الضاد</h1>
+    <div class="cover-picture">
+      <div class="cover-artwork">
+        <img class="welcome-art" src="1796901123015.jpg" width="1751" height="2336" alt="" fetchpriority="high">
+        <button class="cover-hit cover-settings" type="button" data-settings aria-haspopup="dialog">
+          <span class="visually-hidden">الإعدادات</span>
+        </button>
+        <button class="cover-hit cover-greeting" type="button" aria-label="استمع إلى الترحيب" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4 5.5 9H2.5v6h3l5.5 5zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>
+            <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
     </div>
-    <button class="cover-hit cover-settings" type="button" data-settings aria-haspopup="dialog">
-      <span class="visually-hidden">الإعدادات</span>
-    </button>
-    <button class="cover-hit cover-greeting" type="button" aria-label="استمع إلى الترحيب" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M11 4 5.5 9H2.5v6h3l5.5 5zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>
-        <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
-      </svg>
-    </button>
     <form id="welcome-form" action="orchard.html#goals">
+      <div class="cover-unit visually-hidden">
+        <img src="assets/images/identity/book-tree-logo.webp" alt="" width="64" height="64">
+        <p>اللُّغَةُ الْعَرَبِيَّةُ · الصَّفُّ الْخَامِسُ الْأَسَاسِيُّ</p>
+        <h2>الْوَحْدَةُ الْأُولَى<span>عَظَمَةُ الْخَالِقِ</span></h2>
+      </div>
       <label class="cover-name">
         <span class="visually-hidden">اسمك الأول أو اسم مستعار (اختياري)</span>
-        <input id="learner-name" type="text" autocomplete="off" maxlength="32" placeholder=" ">
+        <input id="learner-name" type="text" autocomplete="off" maxlength="32" placeholder="اُكْتُبِ اسْمَكَ هُنَا…">
       </label>
       <button class="cover-hit cover-start" id="start-journey" type="submit">
         <span class="visually-hidden">ابدأ رحلتك في البستان</span>
       </button>
+      <div class="cover-credits visually-hidden">
+        <p>إعداد الطالبة فاطمة نعيم قبلان</p>
+        <p>إشراف الأستاذ الدكتور مجدي عقل</p>
+      </div>
     </form>
   </main>
 <div class="wrap" id="welcome-audio"></div>

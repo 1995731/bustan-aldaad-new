@@ -15,8 +15,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    assert(Math.abs(box.y-cover.y-cover.height)<25);
   }
   const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
-  assert.equal(download.suggestedFilename(),'Bustan-1.4.apk');
-  assert(fs.readFileSync(await download.path()).equals(fs.readFileSync('downloads/Bustan-1.4.apk')));
+  assert.equal(download.suggestedFilename(),'Bustan-1.5.apk');
+  assert(fs.readFileSync(await download.path()).equals(fs.readFileSync('downloads/Bustan-1.5.apk')));
   console.log('APK download matched the signed file, four widths passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

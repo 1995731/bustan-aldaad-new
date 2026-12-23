@@ -428,3 +428,126 @@
 @media print {
   .teacher-guide .guide-index { display:none !important; }
 }
+
+/* Keep the question, its illustration and the help button in separate areas. */
+@media screen {
+  .interior .quiz { min-inline-size:0; }
+  .interior .quiz > progress { display:block; height:.62rem; margin-block:.55rem 1rem; }
+  .interior .quiz > h3 { line-height:1.7; margin:0; scroll-margin-block-start:6rem; }
+  .interior .quiz > h3:focus { outline:none; }
+  .interior .quiz > h3 + p { line-height:1.95; margin-block:.4rem 1rem; }
+  .interior .quiz > .actions { margin-block:.8rem 0; }
+  .interior .quiz fieldset.choices {
+    margin-inline:0; padding:0; border:none; min-inline-size:0;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  }
+  .interior .quiz fieldset.choices label {
+    display:flex; align-items:center; min-height:48px; line-height:1.7; cursor:pointer;
+    padding:.5em .65em; overflow-wrap:anywhere;
+  }
+  .interior .quiz fieldset.choices label:has(:checked) { box-shadow:inset 0 0 0 1px var(--leaf); }
+  .interior .quiz fieldset.choices input { margin:0; margin-inline-end:.6em; }
+  .interior .detail-main:has(> .scene-content > .quiz) {
+    padding-block:1rem; --section-gap:1rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) {
+    grid-template-columns:minmax(0,1fr) 34%; padding:.7rem 1rem; gap:.6rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) h1 {
+    font-size:clamp(1.35rem,4vw,2rem);
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) .scene-picture {
+    width:100%; border-radius:.7rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) .scene-picture > img:first-child {
+    max-height:7rem;
+  }
+  .interior:has(.quiz) .rafiq-float {
+    position:relative; inset:auto; justify-self:end; width:fit-content; margin-inline-start:auto;
+  }
+  .interior:has(.quiz) .detail-main > .rafiq-float { margin-top:1rem; }
+}
+@media screen and (min-width:960px), screen and (min-width:720px) and (max-height:530px) {
+  .interior .detail-main:has(> .scene-content > .quiz) {
+    display:grid; grid-template-columns:minmax(0,1fr) 28%;
+    grid-template-areas:"questions banner" "questions helper";
+    grid-template-rows:auto 1fr; align-items:start; gap:0 1.4rem;
+    max-width:82rem; padding-block:clamp(1.2rem,4vh,3rem);
+  }
+  .interior .detail-main:has(> .scene-content > .quiz) .scene-content {
+    grid-area:questions; margin:0;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) {
+    grid-area:banner; grid-template-columns:minmax(0,1fr); text-align:center;
+    padding:1.3rem; gap:1.15rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) .scene-picture > img:first-child {
+    max-height:16rem;
+  }
+  .interior .detail-main:has(> .scene-content > .quiz) > .rafiq-float { grid-area:helper; }
+  .interior .detail-main:has(> .scene-content > .quiz) > .rafiq-float .rafiq-panel {
+    bottom:auto; top:calc(100% + .5rem); max-height:45vh;
+  }
+}
+@media screen and (max-width:959px) {
+  .interior .rafiq-float {
+    position:relative; inset:auto; width:fit-content; margin-inline-start:auto; justify-self:end;
+  }
+  .interior > .rafiq-float { margin:1rem; margin-inline-start:auto; }
+  .interior:has(.rafiq-float) .site-footer { margin-block-end:0; }
+  .interior .rafiq-panel { width:min(21rem,90vw); }
+}
+@media screen and (max-width:660px) {
+  .interior .dashboard-header .header-row { position:relative; gap:0; padding-block:.2rem; }
+  .interior .dashboard-header nav { gap:0; justify-content:space-between; }
+  .interior .dashboard-header nav a { padding-inline:.2em; font-size:clamp(.78rem,3.75vw,.875rem); }
+  .interior .dashboard-header nav a:has(.achievement-cup) {
+    position:absolute; inset-inline-end:0; top:0; font-size:.93rem;
+  }
+  .interior .dashboard-header .brand { min-height:44px; }
+  .interior .quiz > .actions .button { flex:1 1 auto; }
+  .interior .quiz fieldset.choices { grid-template-columns:1fr; }
+  .interior .quiz fieldset.choices label { min-height:46px; padding-block:.3rem; }
+  .interior .detail-main:has(> .scene-content > .quiz) { padding-block:.65rem; --section-gap:.65rem; }
+  .interior .dashboard-goals .goal-cards { grid-template-columns:1fr; }
+}
+@media screen and (max-width:660px), screen and (min-width:1100px) {
+  .interior .dashboard-goals .goal-cards li { flex-direction:row; align-items:center; }
+  .interior .dashboard-goals .goal-art { width:30%; height:100%; object-fit:contain; }
+  .interior .dashboard-goals .goal-cards li div { min-width:0; }
+}
+
+/* A wide station card can show the artwork next to the activity and its progress. */
+@media screen and (min-width:1100px) {
+  .interior #orchard { --section-gap:1rem; padding-block:1.2rem; }
+  .interior #orchard .section-head h1 { font-size:2.15rem; }
+  .interior #orchard .section-head p { margin:0; font-size:1.12rem; }
+  .interior .orchard-controls { width:auto; gap:1.1rem; }
+  .interior .orchard-controls .assessment-link { font-size:1rem; padding-inline:1rem; }
+  .interior .station-card { flex-direction:row; --station-space:.8rem; }
+  .interior .station-cover {
+    width:35%; block-size:clamp(14rem,17vw,17rem); border:none;
+    box-shadow:-1px 0 var(--line); align-self:center;
+  }
+  .interior .station-art { padding:.35rem; }
+  .interior .station-order { width:1.9rem; height:1.9rem; font-size:1rem; inset:.3rem .3rem auto auto; }
+  .interior .station-body { gap:.35rem; }
+  .interior .station-title h3 { font-size:clamp(1.12rem,1.5vw,1.4rem); }
+  .interior .station-title .station-icon { width:1.8rem; height:1.8rem; }
+  .interior .station-topic { font-size:1.05rem; margin:0; }
+  .interior .station-meta { flex-wrap:wrap; font-size:.9rem; }
+  .interior #orchard .station-card .station-link { margin-block-start:.35rem; font-size:1.05rem; }
+  .interior .dashboard-goals .goal-cards p { font-size:1.13rem; }
+}
+@media screen and (min-width:720px) and (max-height:530px) {
+  .interior .detail-main:has(> .scene-content > .quiz) {
+    grid-template-columns:minmax(0,1fr) 26%; gap:0 .8rem; padding-block:.7rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) {
+    padding:.65rem; gap:.6rem;
+  }
+  .interior :is(.diagnostic-hero,.post-hero):has(+ .scene-content > .quiz) h1 { font-size:1.3rem; }
+  .interior .quiz { padding:.8rem; }
+  .interior .quiz > progress { margin-block:.25rem .5rem; }
+  .interior .quiz fieldset.choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

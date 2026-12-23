@@ -17,12 +17,13 @@ function apply() {
   if (!dialog) return;
   dialog.querySelector("#settings-font").value = state.fontSize;
   dialog.querySelector("#settings-font-value").value = arabic(state.fontSize) + "٪";
-  dialog.querySelector("#settings-sound").checked = !state.muted;
+  dialog.querySelector("#settings-sound").checked = !state.muted && state.volume > 0;
   dialog.querySelector("#settings-motion").checked = state.reduced;
   dialog.querySelector("input[name=theme][value=" + state.theme + "]").checked = true;
 }
 
 function change(values) {
+  if (values.muted === false && !state.volume) state.volume = 1;
   Object.assign(state, values);
   document.dispatchEvent(new Event("bustan:mutechange"));
   save();

@@ -9,19 +9,20 @@ const welcome = document.querySelector("#welcome-audio");
 if (welcome) {
   const apk=document.createElement("a");
   apk.className="apk-download";
-  apk.href="downloads/Bustan-1.4.apk";
-  apk.download="Bustan-1.4.apk";
+  apk.href="downloads/Bustan-1.5.apk";
+  apk.download="Bustan-1.5.apk";
   apk.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>تثبيت التطبيق للأندرويد</span>';
   welcome.append(apk);
 } else if(document.querySelector("#station-cards,.journey-main")) document.querySelector(".site-header")?.after(bar);
 
 let current, instruction;
+function silent() { return state.muted || !state.volume; }
 function sync() {
-  mute.textContent = state.muted ? "تشغيل الصوت" : "كتم الصوت";
-  mute.setAttribute("aria-pressed", String(state.muted));
+  mute.textContent = silent() ? "تشغيل الصوت" : "كتم الصوت";
+  mute.setAttribute("aria-pressed", String(silent()));
   voice.volume = state.volume;
   voice.muted = state.muted;
-  if (state.muted) voice.pause();
+  if (silent()) voice.pause();
 }
 function setMuted(muted) {
   state.muted = muted;
@@ -65,8 +66,8 @@ export function setupGreeting(button) {
   button.after(voice);
   function updateButton() {
     const playing = !voice.paused;
-    const silent = state.muted || !state.volume;
-    const title = playing ? "إيقاف الترحيب" : silent ? "تشغيل الصوت والاستماع إلى الترحيب" : "استمع إلى الترحيب";
+    button.classList.toggle("silent",silent());
+    const title = playing ? "إيقاف الترحيب" : silent() ? "تشغيل الصوت والاستماع إلى الترحيب" : "استمع إلى الترحيب";
     button.classList.toggle("playing", playing);
     button.setAttribute("aria-label", title);
     button.title = title;
@@ -93,8 +94,8 @@ export function setupGreeting(button) {
 }
 
 voice.onended=()=>{label.textContent=instruction;};
-replay.onclick=()=>{display(); if(state.muted) setMuted(false); else play();};
-mute.onclick=()=>setMuted(!state.muted);
+replay.onclick=()=>{display(); if(silent()) setMuted(false); else play();};
+mute.onclick=()=>setMuted(!silent());
 document.addEventListener("bustan:mutechange",sync);
 document.addEventListener("play",e=>{
   if (e.target===voice || e.target.paused || !e.target.matches?.("audio,video")) return;

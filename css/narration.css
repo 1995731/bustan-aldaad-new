@@ -52,3 +52,13 @@ body.interior .wrap,body .dashboard-goals.wrap,.orchard>.wrap{width:min(94%,98re
 .apk-download svg {flex:none;color:#f5d584}
 #welcome-audio .apk-download:hover {background:#0d3924}
 #welcome-audio .apk-download:focus-visible {outline:3px solid #ab7310;outline-offset:3px}
+
+@media screen {
+  .mona button,.interior button.listen-question { min-height:44px; min-width:44px; }
+  .mona button[aria-pressed="true"] {
+    border:2px solid #9d620f; background:#fff3cf; color:#673a06;
+  }
+}
+@media screen and (min-width:360px) and (max-width:600px) {
+  .mona span { width:auto; }
+}
