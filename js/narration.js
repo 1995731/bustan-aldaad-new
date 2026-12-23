@@ -9,8 +9,8 @@ const welcome = document.querySelector("#welcome-audio");
 if (welcome) {
   const apk=document.createElement("a");
   apk.className="apk-download";
-  apk.href="downloads/Bustan-1.3.apk";
-  apk.download="Bustan-1.3.apk";
+  apk.href="downloads/Bustan-1.4.apk";
+  apk.download="Bustan-1.4.apk";
   apk.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>تثبيت التطبيق للأندرويد</span>';
   welcome.append(apk);
 } else if(document.querySelector("#station-cards,.journey-main")) document.querySelector(".site-header")?.after(bar);

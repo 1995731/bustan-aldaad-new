@@ -1,6 +1,6 @@
-import {tasks} from "../content/challenges.js";
-import {readQuestion} from "./question-voice.js";
-import {node,paragraph,button} from "./widgets.js";
+import {tasks} from "../content/challenges.js?v=marks14";
+import {readQuestion} from "./question-voice.js?v=marks14";
+import {node,paragraph,button} from "./widgets.js?v=marks14";
 import {state,save} from "./progress.js";
 
 const key="bustan-teacher-code-v1";

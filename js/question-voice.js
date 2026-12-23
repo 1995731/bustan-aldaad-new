@@ -10,7 +10,7 @@ reader.id = "question-reader";
 const clips = new Map();
 if (document.querySelector(".journey-main")) {
   document.body.append(reader);
-  const response = await fetch("content/question-scripts.json").catch(()=>null);
+  const response = await fetch("content/question-scripts.json?v=marks14").catch(()=>null);
   if (response?.ok) {
     for (const [id,text] of Object.entries(await response.json())) clips.set(text,id);
   }

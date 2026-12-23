@@ -1,7 +1,7 @@
-import {readQuestion,compactRecording} from "./question-voice.js";
+import {readQuestion,compactRecording} from "./question-voice.js?v=marks14";
 import {guide} from "./narration.js";
 import { state, save, arabic } from "./progress.js";
-import { guideAnswer } from "./guide.js";
+import { guideAnswer } from "./guide.js?v=marks14";
 
 export function node(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);

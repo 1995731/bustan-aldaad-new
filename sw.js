@@ -5,8 +5,12 @@ const assetURL=path=>new URL(path,self.registration.scope).href;
 const oldNames=async()=> (await caches.keys()).filter(name=>name.startsWith(prefix)&&name!==cacheName);
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
-// The worker must be ready even when one of the lesson downloads fails.
-self.addEventListener("install",event=>event.waitUntil(self.skipWaiting()));
+// Update saved screens together, before the new worker serves any of them.
+// Older lesson audio and videos remain available until a complete save succeeds.
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+  if (self.registration.active) await refreshSavedScreens();
+  await self.skipWaiting();
+})()));
 self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()));
 
 const isQuestion=path=>/^assets\/audio\/teacher\/ask-\d+\.mp3$/.test(path);
@@ -23,17 +27,32 @@ async function recover(url,hash,previous) {
   }
 }
 
-async function downloadOne(cache,url,path,attempt) {
+async function refreshSavedScreens() {
+  const previous=await Promise.all((await oldNames()).map(name=>caches.open(name)));
+  if (!previous.length) return;
+  const cache=await caches.open(cacheName);
+  const screens=files.filter(path=>/\.(html|js|json|css)$/.test(path));
+  for(let i=0;i<screens.length;i+=4) {
+    await Promise.all(screens.slice(i,i+4).map(async path=>{
+      const url=assetURL(path);
+      const saved=await recover(url,hashes[path],[cache,...previous]);
+      if(saved) await cache.put(url,saved);
+      else await downloadOne(cache,url,path,0,true);
+    }));
+  }
+}
+
+async function downloadOne(cache,url,path,attempt,refresh=false) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),75000);
   try{
-    const source=attempt && isQuestion(path)?url+"?revision="+hashes[path]:url;
+    const source=refresh || (attempt && isQuestion(path)) ? url+"?revision="+hashes[path] : url;
     const res=await fetch(source,{cache:"reload",signal:controller.signal});
     if(res.status!==200)throw new Error("HTTP "+res.status);
     // Wait for a complete response before writing it, including on slow links.
     const data=await res.blob();
     if(!data.size)throw new Error("empty");
-    if(isQuestion(path) && !await valid(await data.arrayBuffer(),hashes[path]))throw new Error("stale audio");
+    if((refresh || isQuestion(path)) && !await valid(await data.arrayBuffer(),hashes[path]))throw new Error("stale file");
     await cache.put(url,new Response(data,{headers:{"Content-Type":res.headers.get("Content-Type")||data.type}}));
   }finally{clearTimeout(timer);}
 }

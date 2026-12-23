@@ -1,5 +1,5 @@
 import { state, save } from "./progress.js";
-import { setupGreeting } from "./narration.js?v=greeting";
+import { setupGreeting } from "./narration.js?v=1.4";
 
 const destination = new URL("orchard.html", location.href);
 if (["#orchard", "#goals"].includes(location.hash)) {

@@ -1,19 +1,19 @@
-import {readQuestion,compactRecording} from "./question-voice.js";
+import {readQuestion,compactRecording} from "./question-voice.js?v=marks14";
 import {written,blanks} from "../content/question-text.js";
-import {films} from "../content/films.js";
+import {films} from "../content/films.js?v=marks14";
 import {guide as narrate,feedback} from "./narration.js";
-import { skills, games, routes, bookCloze } from "../content/activities.js?v=source-story";
+import { skills, games, routes, bookCloze } from "../content/activities.js?v=marks14";
 import { state, save, restart, threshold, track, arabic, medals, stars, points, logAttempt, updateMastery, routeFrom, updateCertificate, canCertify, isScore, improvement } from "./progress.js";
-import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=inline-audio-player";
+import { node, link, button, img, paragraph, player, stopAudio, voices, quiz, hasNewAudio, rafiq, rafiqPortrait, teacherAudioPath } from "./widgets.js?v=marks14";
 
-import { drawingBoard } from "./drawing-game.js";
-import { lessonNotes } from "../content/lesson-notes.js?v=station-layout";
+import { drawingBoard } from "./drawing-game.js?v=marks14";
+import { lessonNotes } from "../content/lesson-notes.js?v=marks14";
 import { project, trees, rubricRequired } from "../content/project.js?v=station-order";
-import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js";
-import { remedies } from "./guide.js";
+import { questionsFor, handwritingTasks, listeningClip } from "../content/assessment.js?v=marks14";
+import { remedies } from "./guide.js?v=marks14";
 
-import { passage } from "../content/assessment.js";
-import {gateFields, teacherGate, challenge, examples, evidence} from "./portfolio.js";
+import { passage } from "../content/assessment.js?v=marks14";
+import {gateFields, teacherGate, challenge, examples, evidence} from "./portfolio.js?v=marks14";
 
 const main = document.querySelector("#main");
 const home = "orchard.html#orchard";
@@ -392,7 +392,8 @@ function filmLesson(id) {
   return section;
 }
 
-let requestedSkill;
+const initialSkill = new URLSearchParams(location.search).get("skill");
+let requestedSkill = location.hash === "#diagnostic" && keys.includes(initialSkill) ? initialSkill : null;
 function station(id) {
   const skill = skills[id];
   const notes = lessonNotes[id] || {};

@@ -1,4 +1,4 @@
-import { node, button } from "./widgets.js?v=rafiq-portrait";
+import { node, button } from "./widgets.js?v=marks14";
 import { arabic, save, state } from "./progress.js";
 
 const forms = ["ج","ح","جـ","حـ","ـجـ","ـحـ","ـج","ـح"];
